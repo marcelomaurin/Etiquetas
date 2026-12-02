@@ -30,6 +30,8 @@ type
       caminho de um arquivo escolhido pelo usuário. }
     FFundoValor: string;
     FFundoIdxAnterior: Integer;
+    FTopoValor: string;
+    FTopoIdxAnterior: Integer;
     FPainelBanco: TPainelBancoFinalidade;
     { Relatório Windows (FortesReport): uma página por etiqueta renderizada. }
     FPaginasRel: TList;
@@ -42,6 +44,7 @@ type
     function PastaBackground(const Sub: string): string;
     procedure FundoImgChange(Sender: TObject);
     procedure AplicarFundoValor(const Valor: string);
+    procedure AplicarTopoValor(const Valor: string);
     procedure ExecutarWizardQR(const OpcaoPapel: TOpcaoPapelWizard;
       Modo: TModoImpressaoWizard; Repeticoes: Integer;
       const Registros: TListaLinhasTabela; ApenasPrevia: Boolean);
@@ -68,14 +71,27 @@ implementation
 
 const
   PontosMM = 8; // 203 dpi: native resolution of common thermal printers.
-  ArquivosFundos: array[1..4] of string = ('saude-clinica.png', 'saude-laboratorio.png',
-    'varejo-mercado.png', 'varejo-loja.png');
+  ArquivosFundos: array[1..10] of string = (
+    'saude-clinica.png', 'saude-laboratorio.png',
+    'varejo-mercado.png', 'varejo-loja.png',
+    'alimentacao-restaurante.png', 'atendimento-whatsapp.png',
+    'tecnologia-wifi.png', 'oficina-assistencia.png',
+    'educacao-curso.png', 'eventos-ingresso.png'
+  );
   { Imagens de fundo padrão (background\fundos\fundo-<chave>.png). }
-  ChavesFundo: array[1..9] of string = ('saude', 'logistica', 'empresa', 'teatro',
-    'educacao', 'alimentacao', 'tecnologia', 'eventos', 'neutro');
-  NomesFundo: array[1..9] of string = ('Saúde', 'Logística', 'Empresa', 'Teatro',
-    'Educação', 'Alimentação', 'Tecnologia', 'Eventos', 'Neutro');
-  IdxFundoEscolher = 10;
+  ChavesFundo: array[1..14] of string = (
+    'saude', 'logistica', 'empresa', 'teatro',
+    'educacao', 'alimentacao', 'tecnologia', 'eventos', 'neutro',
+    'gastronomia', 'oficina', 'ecologico', 'promocao', 'odonto'
+  );
+  NomesFundo: array[1..14] of string = (
+    'Saúde', 'Logística', 'Empresa', 'Teatro',
+    'Educação', 'Alimentação', 'Tecnologia', 'Eventos', 'Neutro',
+    'Gastronomia / Café', 'Oficina / Indústria', 'Eco / Sustentável',
+    'Promoção / Sazonal', 'Odonto / Estética'
+  );
+  IdxFundoEscolher = 15;
+  IdxTopoEscolher = 11;
 
 constructor TfrmQRMidia.CreateParaImpressora(AOwner: TComponent; Tipo: Integer);
 var
@@ -183,14 +199,23 @@ begin
   Y := 20;
   Legenda('Conteúdo do QR Code');
   FFinalidade := Lista;
-  FFinalidade.Items.AddStrings(['Manual / instruções', 'Vídeo / tutorial', 'Saúde / orientações', 'Livre / divulgação']);
+  FFinalidade.Items.AddStrings([
+    'Manual / instruções',
+    'Vídeo / tutorial',
+    'Saúde / orientações',
+    'Cardápio / catálogo',
+    'Wi-Fi / visitantes',
+    'WhatsApp / atendimento',
+    'Avaliação / satisfação',
+    'Livre / divulgação'
+  ]);
   FFinalidade.ItemIndex := 0;
   FFinalidade.OnChange := @FinalidadeChange;
-  Legenda('Link público do manual, vídeo ou página');
+  Legenda('Conteúdo do QR Code (link, texto, código, Wi-Fi...)');
   FLink := Entrada;
   FLink.Name := 'LinkConteudo';
   FLink.Text := '';
-  FLink.TextHint := 'https://...';
+  FLink.TextHint := 'https://... ou qualquer texto';
   FLink.MaxLength := 1200;
   Legenda('Título');
   FTitulo := Entrada;
@@ -213,8 +238,20 @@ begin
   Legenda('Imagem de topo');
   FFundo := Lista;
   FFundo.Name := 'ImagemTopo';
-  FFundo.Items.AddStrings(['Nenhuma', 'Saúde · clínica', 'Saúde · laboratório',
-    'Varejo · supermercado', 'Varejo · loja e entregas']);
+  FFundo.Items.AddStrings([
+    'Nenhuma',
+    'Saúde · clínica',
+    'Saúde · laboratório',
+    'Varejo · supermercado',
+    'Varejo · loja e entregas',
+    'Alimentação · restaurante / café',
+    'Atendimento · WhatsApp / suporte',
+    'Tecnologia · Wi-Fi / acesso rápido',
+    'Oficina · assistência técnica',
+    'Educação · escola / curso',
+    'Eventos · convite / palco',
+    'Escolher imagem...'
+  ]);
   FFundo.ItemIndex := 0;
   FFundo.OnChange := @FundoChange;
   Legenda('Imagem de fundo');
@@ -361,14 +398,12 @@ begin
 end;
 
 procedure TfrmQRMidia.Validar;
-var U: TURI; S: string;
+var S: string;
 begin
   FErro := '';
   S := Trim(FLink.Text);
-  U := ParseURI(S);
-  if not ((LowerCase(U.Protocol) = 'https') or (LowerCase(U.Protocol) = 'http'))
-    or (U.Host = '') or (Pos(' ', S) > 0) or (Pos(#9, S) > 0) then
-    FErro := 'Informe um link completo começando com https:// ou http://.';
+  if S = '' then
+    FErro := 'Informe o conteúdo do QR Code (link, texto, código, Wi-Fi, etc.).';
   if Trim(FTitulo.Text) = '' then FErro := 'Informe um título para a etiqueta.';
 end;
 
@@ -501,10 +536,29 @@ end;
 
 procedure TfrmQRMidia.FinalidadeChange(Sender: TObject);
 const
-  Titulos: array[0..3] of string = ('Manual de instruções', 'Assista ao vídeo', 'Orientações de saúde', 'Saiba mais');
-  Chamadas: array[0..3] of string = ('Aponte a câmera e acesse o manual', 'Aponte a câmera e veja o tutorial',
-    'Aponte a câmera e leia as orientações', 'Aponte a câmera e descubra');
+  Titulos: array[0..7] of string = (
+    'Manual de instruções',
+    'Assista ao vídeo',
+    'Orientações de saúde',
+    'Confira nosso cardápio',
+    'Acesse nossa rede Wi-Fi',
+    'Fale com o atendimento',
+    'Avalie nosso atendimento',
+    'Saiba mais'
+  );
+  Chamadas: array[0..7] of string = (
+    'Aponte a câmera e acesse o manual',
+    'Aponte a câmera e veja o tutorial',
+    'Aponte a câmera e leia as orientações',
+    'Aponte a câmera e veja os itens disponíveis',
+    'Aponte a câmera para conectar',
+    'Aponte a câmera e inicie a conversa',
+    'Sua opinião leva menos de 1 minuto',
+    'Aponte a câmera e descubra'
+  );
 begin
+  if (FFinalidade.ItemIndex < Low(Titulos)) or (FFinalidade.ItemIndex > High(Titulos)) then
+    Exit;
   FAtualizando := True;
   FTitulo.Text := Titulos[FFinalidade.ItemIndex];
   FChamada.Text := Chamadas[FFinalidade.ItemIndex];
@@ -529,19 +583,92 @@ begin
   Atualizar(Self);
 end;
 
-procedure TfrmQRMidia.FundoChange(Sender: TObject);
-var Caminho: string;
+procedure TfrmQRMidia.AplicarTopoValor(const Valor: string);
+var
+  Idx: Integer;
+  Caminho, V: string;
 begin
-  if FFundo.ItemIndex = 0 then FArte.Clear
+  FArte.Clear;
+  FTopoValor := '';
+  Idx := 0;
+  V := Trim(Valor);
+  if (V <> '') and (V <> '0') then
+  begin
+    Idx := StrToIntDef(V, -1);
+    if (Idx >= 1) and (Idx <= High(ArquivosFundos)) then
+    begin
+      Caminho := PastaFundos + ArquivosFundos[Idx];
+      if FileExists(Caminho) then
+      begin
+        try
+          FArte.LoadFromFile(Caminho);
+          FTopoValor := IntToStr(Idx);
+        except
+          FArte.Clear;
+          Idx := 0;
+        end;
+      end
+      else
+        Idx := 0;
+    end
+    else
+    begin
+      Idx := IdxTopoEscolher;
+      Caminho := V;
+      if FileExists(Caminho) then
+      begin
+        try
+          FArte.LoadFromFile(Caminho);
+          FTopoValor := Caminho;
+        except
+          FArte.Clear;
+          Idx := 0;
+        end;
+      end
+      else
+        Idx := 0;
+    end;
+  end;
+  FFundo.OnChange := nil;
+  FFundo.ItemIndex := Idx;
+  FFundo.OnChange := @FundoChange;
+  FTopoIdxAnterior := Idx;
+end;
+
+procedure TfrmQRMidia.FundoChange(Sender: TObject);
+var
+  D: TOpenPictureDialog;
+  Caminho: string;
+begin
+  if FFundo.ItemIndex = IdxTopoEscolher then
+  begin
+    D := TOpenPictureDialog.Create(Self);
+    try
+      D.Title := 'Escolher imagem de topo';
+      D.Filter := 'Imagens (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|Todos os arquivos|*.*';
+      if not D.Execute then
+      begin
+        FFundo.OnChange := nil;
+        FFundo.ItemIndex := FTopoIdxAnterior;
+        FFundo.OnChange := @FundoChange;
+        Exit;
+      end;
+      Caminho := D.FileName;
+    finally
+      D.Free;
+    end;
+    AplicarTopoValor(Caminho);
+    if FTopoValor = '' then
+      ShowMessage('Não foi possível abrir a imagem de topo: ' + Caminho);
+  end
+  else if FFundo.ItemIndex <= 0 then
+    AplicarTopoValor('')
   else
   begin
-    Caminho := PastaFundos + ArquivosFundos[FFundo.ItemIndex];
-    if not FileExists(Caminho) then
-    begin
-      ShowMessage('Fundo não encontrado: ' + Caminho);
-      Exit;
-    end;
-    FArte.LoadFromFile(Caminho);
+    Caminho := IntToStr(FFundo.ItemIndex);
+    AplicarTopoValor(Caminho);
+    if FTopoValor = '' then
+      ShowMessage('Fundo não encontrado: ' + PastaFundos + ArquivosFundos[FFundo.ItemIndex]);
   end;
   Atualizar(Self);
 end;
@@ -593,14 +720,9 @@ begin
     if Length(Valores) > 3 then FTexto.Text := Valores[3];
     if Length(Valores) > 4 then FChamada.Text := Valores[4];
     if Length(Valores) > 5 then
-    begin
-      Idx := StrToIntDef(Valores[5], 0);
-      if (Idx >= 0) and (Idx < FFundo.Items.Count) then
-      begin
-        FFundo.ItemIndex := Idx;
-        FundoChange(nil);
-      end;
-    end;
+      AplicarTopoValor(Valores[5])
+    else
+      AplicarTopoValor('');
     if Length(Valores) > 6 then
     begin
       Idx := StrToIntDef(Valores[6], 0);
@@ -637,7 +759,7 @@ begin
   Valores[2] := Trim(FTitulo.Text);
   Valores[3] := Trim(FTexto.Text);
   Valores[4] := Trim(FChamada.Text);
-  Valores[5] := IntToStr(FFundo.ItemIndex);
+  Valores[5] := FTopoValor;
   Valores[6] := IntToStr(FFormato.ItemIndex);
   Valores[7] := IntToStr(FLargura.Value);
   Valores[8] := IntToStr(FAltura.Value);
@@ -646,10 +768,20 @@ begin
 end;
 
 procedure TfrmQRMidia.AbrirLink(Sender: TObject);
+var
+  S: string;
 begin
   Validar;
-  if FErro <> '' then ShowMessage(FErro)
-  else OpenURL(Trim(FLink.Text));
+  if FErro <> '' then
+  begin
+    ShowMessage(FErro);
+    Exit;
+  end;
+  S := Trim(FLink.Text);
+  if (Pos('http://', LowerCase(S)) = 1) or (Pos('https://', LowerCase(S)) = 1) then
+    OpenURL(S)
+  else
+    ShowMessage('Conteúdo do QR Code:' + LineEnding + LineEnding + S);
 end;
 
 procedure TfrmQRMidia.Salvar(Sender: TObject);

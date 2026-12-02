@@ -465,6 +465,8 @@ begin
   else
     begin
       { Codes: purpose * 100 + sheet model, matching etiquetaspimaco enums (Exclusivo Papel A4 / Carta). }
+      Modelo('Gerador de Recibos e Modelos', 'Gerador de recibos, receitas e dispensas médicas em A4', 'Varejo', 6, 1003);
+      Modelo('Calendário Empresarial A4', 'Calendário mensal com eventos, logo da empresa e background', 'Identificação', 6, 1004);
       Modelo('Mercado Livre · PDF A4', 'Importar etiqueta original PDF em folha A4', 'Logística', 5, 1002);
       Modelo('Etiqueta tipo ML em A4 (150 × 100 mm)', 'Exclusivo Papel A4 · 2 por folha (150 × 100 mm)', 'Logística', 5, 410);
       Modelo('Aviso / identificação A4', 'Exclusivo Papel A4 · folha A4 inteira para caixa/setor', 'Logística', 5, 609);

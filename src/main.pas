@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, StdCtrls,
   ExtCtrls, ComCtrls, Buttons, setmain, dmbase, registro, config, gondola, import,
   maladireta, etqlab, pix, pulseira, etiquetasmedicas, etfarm,
-  etiquetasnovas, etiquetaspimaco, inicio, qrmidia, mercadolivre;
+  etiquetasnovas, etiquetaspimaco, inicio, qrmidia, mercadolivre, notarecibo, calendario;
 
 const
   versao = '0123';
@@ -278,6 +278,14 @@ begin
       begin
         ML := TfrmMercadoLivre.CreateParaImpressora(Self, FInicio.TipoImpressora);
         try ML.ShowModal; finally ML.Free; end;
+      end;
+    1003:
+      begin
+        TfrmNotaRecibo.Create(Application).Show;
+      end;
+    1004:
+      begin
+        TfrmCalendario.Create(Application).Show;
       end;
   else
     if FInicio.TipoImpressora = 3 then

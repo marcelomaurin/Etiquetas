@@ -187,7 +187,7 @@ end;
 
 procedure TdmBase.EnsureSchema();
 const
-  DDLSelecao: array[0..2] of string = (
+  DDLSelecao: array[0..5] of string = (
     'CREATE TABLE IF NOT EXISTS selproduct (' +
     '  idproduto INTEGER PRIMARY KEY AUTOINCREMENT,' +
     '  productDesc char(20) not null,' +
@@ -215,6 +215,34 @@ const
     '  rotulo01 STRING(60),' +
     '  rotulo02 STRING(60),' +
     '  barcode STRING(20)' +
+    ')',
+    'CREATE TABLE IF NOT EXISTS nota (' +
+    '  id INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  nome VARCHAR(100) NOT NULL,' +
+    '  texto BLOB,' +
+    '  rotulo01 VARCHAR(20), rotulo02 VARCHAR(20), rotulo03 VARCHAR(20), rotulo04 VARCHAR(20), rotulo05 VARCHAR(20),' +
+    '  rotulo06 VARCHAR(20), rotulo07 VARCHAR(20), rotulo08 VARCHAR(20), rotulo09 VARCHAR(20), rotulo10 VARCHAR(20),' +
+    '  rotulo11 VARCHAR(20), rotulo12 VARCHAR(20), rotulo13 VARCHAR(20), rotulo14 VARCHAR(20), rotulo15 VARCHAR(20),' +
+    '  rotulo16 VARCHAR(20), rotulo17 VARCHAR(20), rotulo18 VARCHAR(20), rotulo19 VARCHAR(20), rotulo20 VARCHAR(20),' +
+    '  dtcad TEXT' +
+    ')',
+    'CREATE TABLE IF NOT EXISTS nota_dados (' +
+    '  id INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  nota_id INTEGER NOT NULL,' +
+    '  coluna01 VARCHAR(255), coluna02 VARCHAR(255), coluna03 VARCHAR(255), coluna04 VARCHAR(255), coluna05 VARCHAR(255),' +
+    '  coluna06 VARCHAR(255), coluna07 VARCHAR(255), coluna08 VARCHAR(255), coluna09 VARCHAR(255), coluna10 VARCHAR(255),' +
+    '  coluna11 VARCHAR(255), coluna12 VARCHAR(255), coluna13 VARCHAR(255), coluna14 VARCHAR(255), coluna15 VARCHAR(255),' +
+    '  coluna16 VARCHAR(255), coluna17 VARCHAR(255), coluna18 VARCHAR(255), coluna19 VARCHAR(255), coluna20 VARCHAR(255),' +
+    '  dtcad TEXT' +
+    ')',
+    'CREATE TABLE IF NOT EXISTS calendario_eventos (' +
+    '  id INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  dia INTEGER NOT NULL,' +
+    '  mes INTEGER NOT NULL,' +
+    '  ano INTEGER NOT NULL,' +
+    '  evento VARCHAR(255) NOT NULL,' +
+    '  cor VARCHAR(20),' +
+    '  dtcad TEXT' +
     ')'
   );
 var
