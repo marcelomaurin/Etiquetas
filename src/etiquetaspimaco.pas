@@ -145,7 +145,39 @@ begin
   Result := SpecsPimaco[AModelo];
 end;
 
-procedure DesenharCelulaPimaco(Report: TRLReport; const Spec: TSpecPimaco;
+type
+  TReportUmaPaginaHelper = class(TComponent)
+  private
+    FEmitido: Boolean;
+    procedure NeedData(Sender: TObject; var MoreData: Boolean);
+  end;
+
+procedure TReportUmaPaginaHelper.NeedData(Sender: TObject; var MoreData: Boolean);
+begin
+  MoreData := not FEmitido;
+  FEmitido := True;
+end;
+
+procedure ConfigurarPapelPimaco(R: TRLReport; const Spec: TSpecPimaco);
+begin
+  R.PageSetup.Orientation := poPortrait;
+  if (Abs(Spec.PapelW - 210.0) < 0.5) and (Abs(Spec.PapelH - 297.0) < 0.5) then
+    R.PageSetup.PaperSize := fpA4
+  else if (Abs(Spec.PapelW - 215.9) < 0.5) and (Abs(Spec.PapelH - 279.4) < 0.5) then
+    R.PageSetup.PaperSize := fpLetter
+  else
+  begin
+    R.PageSetup.PaperSize := fpCustom;
+    R.PageSetup.PaperWidth := Spec.PapelW;
+    R.PageSetup.PaperHeight := Spec.PapelH;
+  end;
+  R.Margins.LeftMargin := 0;
+  R.Margins.TopMargin := 0;
+  R.Margins.RightMargin := 0;
+  R.Margins.BottomMargin := 0;
+end;
+
+procedure DesenharCelulaPimaco(Container: TWinControl; const Spec: TSpecPimaco;
   const D: TDadosPimaco; X, Y: Double; const L1, L2, L3, L4, L5, Cod: string;
   IndiceVolume, TotalVolumes: Integer);
 var
@@ -164,8 +196,8 @@ var
     L: TRLLabel;
   begin
     if Trim(Txt) = '' then Exit;
-    L := TRLLabel.Create(Report);
-    L.Parent := Report;
+    L := TRLLabel.Create(Container);
+    L.Parent := Container;
     L.Font.Name := 'Arial';
     L.Font.Size := TamFonte;
     L.Font.Color := clBlack;
@@ -190,8 +222,8 @@ var
     for J := 1 to Length(CodigoStr) do
       if not (CodigoStr[J] in ['A'..'Z', 'a'..'z', '0'..'9', '-', '.', '/']) then
         Exit;
-    B := TRLBarcode.Create(Report);
-    B.Parent := Report;
+    B := TRLBarcode.Create(Container);
+    B.Parent := Container;
     ParNum := (Length(CodigoStr) mod 2 = 0);
     for J := 1 to Length(CodigoStr) do
       ParNum := ParNum and (CodigoStr[J] in ['0'..'9']);
@@ -217,8 +249,8 @@ begin
 
   if D.Modelo = pmCartazA4 then
   begin
-    Borda := TRLDraw.Create(Report);
-    Borda.Parent := Report;
+    Borda := TRLDraw.Create(Container);
+    Borda.Parent := Container;
     Borda.DrawKind := dkRectangle;
     Borda.Pen.Width := 3;
     Borda.SetBounds(MM(X), MM(Y), MM(W), MM(H));
@@ -340,8 +372,8 @@ begin
   end;
 
   // Etiquetas médias e grandes (Crachás 99x55.8 mm e Despacho 99x139 mm)
-  Borda := TRLDraw.Create(Report);
-  Borda.Parent := Report;
+  Borda := TRLDraw.Create(Container);
+  Borda.Parent := Container;
   Borda.DrawKind := dkRectangle;
   Borda.SetBounds(MM(X + 1.0), MM(Y + 1.0), MM(W - 2.0), MM(H - 2.0));
 
@@ -350,8 +382,8 @@ begin
     TopTexto := 3.0;
     if (D.CaminhoFoto <> '') and FileExists(D.CaminhoFoto) then
     begin
-      Img := TRLImage.Create(Report);
-      Img.Parent := Report;
+      Img := TRLImage.Create(Container);
+      Img.Parent := Container;
       Img.Stretch := True;
       Img.SetBounds(MM(X + 3.0), MM(Y + 4.0), MM(22.0), MM(28.0));
       ImgTempIn := TImage.Create(nil);
@@ -441,6 +473,8 @@ var
   SpecTab: TTabelaFinalidade;
   LinhasTab: TListaLinhasTabela;
   DadosItem: TDadosPimaco;
+  Banda: TRLBand;
+  Helper: TReportUmaPaginaHelper;
   function ValCampo(const Linha: TLinhaTabela; Idx: Integer): string;
   begin
     if Idx <= High(Linha.Valores) then
@@ -459,15 +493,15 @@ begin
 
   Result := TRLReport.Create(AOwner);
   try
-    Result.PageSetup.PaperSize := fpCustom;
-    Result.PageSetup.Orientation := poPortrait;
-    Result.PageSetup.PaperWidth := Spec.PapelW;
-    Result.PageSetup.PaperHeight := Spec.PapelH;
-    Result.Margins.LeftMargin := 0;
-    Result.Margins.TopMargin := 0;
-    Result.Margins.RightMargin := 0;
-    Result.Margins.BottomMargin := 0;
+    ConfigurarPapelPimaco(Result, Spec);
     Result.PrintDialog := True;
+    Helper := TReportUmaPaginaHelper.Create(Result);
+    Result.OnNeedData := @Helper.NeedData;
+
+    Banda := TRLBand.Create(Result);
+    Banda.Parent := Result;
+    Banda.BandType := btDetail;
+    Banda.Height := MM(Spec.PapelH);
 
     UsouBanco := False;
     if D.UsarBancoSelecionado and Assigned(fdmBase) then
@@ -489,7 +523,7 @@ begin
             DadosItem := D;
             if (D.Finalidade = fpCracha) and (ValCampo(LinhasTab[I], 6) <> '') then
               DadosItem.CaminhoFoto := ValCampo(LinhasTab[I], 6);
-            DesenharCelulaPimaco(Result, Spec, DadosItem, PosX, PosY,
+            DesenharCelulaPimaco(Banda, Spec, DadosItem, PosX, PosY,
               ValCampo(LinhasTab[I], 0), ValCampo(LinhasTab[I], 1),
               ValCampo(LinhasTab[I], 2), ValCampo(LinhasTab[I], 3),
               ValCampo(LinhasTab[I], 4), ValCampo(LinhasTab[I], 5), 1, 1);
@@ -515,7 +549,7 @@ begin
           L4 := fdmBase.zselproduct.FieldByName('price').AsString;
           L5 := '';
           Cod := fdmBase.zselproduct.FieldByName('Detail02').AsString;
-          DesenharCelulaPimaco(Result, Spec, D, PosX, PosY, L1, L2, L3, L4, L5, Cod, 1, 1);
+          DesenharCelulaPimaco(Banda, Spec, D, PosX, PosY, L1, L2, L3, L4, L5, Cod, 1, 1);
           Inc(SlotAtual);
           fdmBase.zselproduct.Next;
         end;
@@ -537,7 +571,7 @@ begin
           L4 := '';
           L5 := '';
           Cod := fdmBase.zseletqlab.FieldByName('barcode').AsString;
-          DesenharCelulaPimaco(Result, Spec, D, PosX, PosY, L1, L2, L3, L4, L5, Cod, 1, 1);
+          DesenharCelulaPimaco(Banda, Spec, D, PosX, PosY, L1, L2, L3, L4, L5, Cod, 1, 1);
           Inc(SlotAtual);
           fdmBase.zseletqlab.Next;
         end;
@@ -559,7 +593,7 @@ begin
           L4 := fdmBase.zselendereco.FieldByName('CEP').AsString + ' - ' + fdmBase.zselendereco.FieldByName('Cidade').AsString;
           L5 := fdmBase.zselendereco.FieldByName('Referencia').AsString;
           Cod := fdmBase.zselendereco.FieldByName('BARCODE').AsString;
-          DesenharCelulaPimaco(Result, Spec, D, PosX, PosY, L1, L2, L3, L4, L5, Cod, 1, 1);
+          DesenharCelulaPimaco(Banda, Spec, D, PosX, PosY, L1, L2, L3, L4, L5, Cod, 1, 1);
           Inc(SlotAtual);
           fdmBase.zselendereco.Next;
         end;
@@ -580,7 +614,7 @@ begin
         Col := SlotAtual mod Spec.Colunas;
         PosX := Spec.MargemEsq + Col * Spec.PassoH;
         PosY := Spec.MargemTopo + Lin * Spec.PassoV;
-        DesenharCelulaPimaco(Result, Spec, D, PosX, PosY,
+        DesenharCelulaPimaco(Banda, Spec, D, PosX, PosY,
           D.Linha1, D.Linha2, D.Linha3, D.Linha4, D.Linha5, D.CodigoBarras,
           I + 1, TotalItens);
       end;
@@ -972,6 +1006,8 @@ var
   ItensExpandidos: TListaLinhasTabela;
   I, TotalItens, PosLista, SlotAtual, Capacidade, Offset, QtdPagina: Integer;
   R: TRLReport;
+  Banda: TRLBand;
+  Helper: TReportUmaPaginaHelper;
   Dlg: TPrintDialog;
   DadosItem: TDadosPimaco;
   PosX, PosY: Double;
@@ -1035,15 +1071,15 @@ begin
       QtdPagina := Min(Capacidade - Offset, TotalItens - PosLista);
       R := TRLReport.Create(Self);
       try
-        R.PageSetup.PaperSize := fpCustom;
-        R.PageSetup.Orientation := poPortrait;
-        R.PageSetup.PaperWidth := Spec.PapelW;
-        R.PageSetup.PaperHeight := Spec.PapelH;
-        R.Margins.LeftMargin := 0;
-        R.Margins.TopMargin := 0;
-        R.Margins.RightMargin := 0;
-        R.Margins.BottomMargin := 0;
+        ConfigurarPapelPimaco(R, Spec);
         R.PrintDialog := False;
+        Helper := TReportUmaPaginaHelper.Create(R);
+        R.OnNeedData := @Helper.NeedData;
+
+        Banda := TRLBand.Create(R);
+        Banda.Parent := R;
+        Banda.BandType := btDetail;
+        Banda.Height := MM(Spec.PapelH);
 
         for I := 0 to QtdPagina - 1 do
         begin
@@ -1055,7 +1091,7 @@ begin
           DadosItem := D;
           if (D.Finalidade = fpCracha) and (ValCampo(ItensExpandidos[PosLista + I], 6) <> '') then
             DadosItem.CaminhoFoto := ValCampo(ItensExpandidos[PosLista + I], 6);
-          DesenharCelulaPimaco(R, Spec, DadosItem, PosX, PosY,
+          DesenharCelulaPimaco(Banda, Spec, DadosItem, PosX, PosY,
             ValCampo(ItensExpandidos[PosLista + I], 0),
             ValCampo(ItensExpandidos[PosLista + I], 1),
             ValCampo(ItensExpandidos[PosLista + I], 2),
