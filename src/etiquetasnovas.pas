@@ -9,7 +9,7 @@ uses
   Spin, Graphics, Dialogs, ExtDlgs, Printers, PrintersDlgs, LCLType,
   RLReport, RLBarcode, RLConsts, RLTypes,
   setmain, aiposprinter, imp_generico, aiserial, imagefilters,
-  tabelafinalidade, crudfinalidade, wizardimpressao, saidaimpressora;
+  tabelafinalidade, crudfinalidade, wizardimpressao, saidaimpressora, uIdioma;
 
 type
   TModoImpressoraEtiqueta = (
@@ -905,6 +905,7 @@ begin
   pcWizard.ActivePageIndex := 0;
   AtualizarInterface(nil);
   AtualizarWizardUI;
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmEtiquetasSetoriais.ObterValoresBanco(out Valores: TStringArray);

@@ -1,0 +1,402 @@
+# Etiquetas language pack: ar
+ selecionada. Os modelos ao lado serão abertos neste formato.	 محددة. ستُفتح القوالب المجاورة بهذا التنسيق.
+ · 150 mm comprimento × 100 mm altura	 · 150 مم طول × 100 مم ارتفاع
+ · amostra portátil	 · عينة محمولة
+ · beira-leito	 · بجانب السرير
+ · código EAN-13	 · رمز EAN-13
+ · despacho compacto	 · إرسال مدمج
+ · expedição em bobina 80 col	 · الشحن على لفة 80 عمود
+ · fracionamento	 · التجزئة
+ · funcionário / operador	 · موظف / مشغّل
+ · identificação UN 3373	 · تعريف UN 3373
+ · identificação compacta	 · تعريف مدمج
+ · identificação de amostras	 · تعريف العينات
+ · identificação hospitalar	 · تعريف المستشفى
+ · lote e conservação	 · التشغيلة والحفظ
+ · passe rápido	 · تصريح سريع
+ · portaria / funcionário	 · الاستقبال / موظف
+ · posologia	 · الجرعة
+ · preço por kg / litro	 · السعر لكل كغ / لتر
+ · visitante / acompanhante	 · زائر / مرافق
+ · volumes e destinatário	 · الطرود والمستلم
+ · volumes e destinatário (100×150 mm)	 · الطرود والمستلم (100×150 مم)
+%d porta(s) serial(is) detectada(s).	تم اكتشاف %d منفذ(منافذ) تسلسلي.
+&Cancelar	&إلغاء
+&Editar	&تعديل
+&Excluir	&حذف
+&Fechar	&إغلاق
+&Novo	&جديد
+&Salvar	&حفظ
++ Abrir Outro	+ فتح آخر
+0. Modelos	0. القوالب
+1  Tipo de impressora	1  نوع الطابعة
+1. Editor Visual (Layout HTML)	1. المحرر المرئي (HTML)
+1. Tipo de Impressora:	1. نوع الطابعة:
+1. Visual & Empresa	1. المظهر والشركة
+2  O que você quer imprimir?	2  ماذا تريد أن تطبع؟
+2. Eventos do Calendário	2. أحداث التقويم
+2. Modelo e Tamanho da Etiqueta:	2. نموذج وحجم الملصق:
+2. Máscara de Campos (Rótulos)	2. قناع الحقول (التسميات)
+3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.	3  أدخل المحتوى وعاين واطبع. اختر الجهاز والورق في نافذة الطباعة.
+3. Configurações de Saída e Cópias:	3. إعدادات الإخراج والنسخ:
+3. Dados do Modelo (CRUD)	3. بيانات القالب (CRUD)
+< Voltar	< رجوع
+A URL / Endpoint deve começar com http:// ou https://.	يجب أن يبدأ الرابط / نقطة النهاية بـ http:// أو https://.
+A importação do CSV terminou com erros em alguns registros.	انتهى استيراد CSV مع أخطاء في بعض السجلات.
+Abril	أبريل
+Abrir PDF para conferir e imprimir	فتح PDF للمراجعة والطباعة
+Abrir registros	فتح السجلات
+Address:	العنوان:
+Agosto	أغسطس
+Alternar início / tela clássica	تبديل البداية / العرض الكلاسيكي
+Altura (mm)	الارتفاع (مم)
+As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	تحتفظ الجداول بالسجلات المستخدمة عند طباعة كل قالب ملصق.
+Atendimento (Comanda / Senha)	الخدمة (الطلبات / الدور)
+Atenção	تنبيه
+Atualizar	تحديث
+Atualizar Lista	تحديث القائمة
+Avançar >	التالي >
+Aviso / identificação A4	إشعار / تعريف A4
+Background (Imagem de Fundo):	الخلفية (صورة):
+Bairro	الحي
+Banco do idioma:	قاعدة اللغة:
+Biblioteca SQLite não encontrada. Configurando...	لم يتم العثور على مكتبة SQLite. جارٍ التكوين...
+Bobina compacta 55/58 mm (40–55 col)	لفة مدمجة 55/58 مم (40-55 عمود)
+Bobina térmica 80 mm (PDV / balcão)	لفة حرارية 80 مم (نقاط البيع)
+Bolsas de sangue	أكياس الدم
+Buscar	بحث
+Buscar modelo de etiqueta...	ابحث عن قالب ملصق...
+Buscar modelo...	ابحث عن قالب...
+Buscar nos registros...	ابحث في السجلات...
+CONFIRMAR E IMPRIMIR	تأكيد وطباعة
+Cadastro	التسجيل
+Cadastro de Enderecos (Direct Mail)	دفتر العناوين (البريد المباشر)
+Cadastro de Rotulos / Farmacia	سجل الملصقات / الصيدلية
+Cadastros	السجلات
+Cadastros — Tabelas de apoio das etiquetas	السجلات — الجداول الداعمة للملصقات
+Calendário %s %d	تقويم %s %d
+Calendário Empresarial A4	التقويم التجاري A4
+Calendário de Atividades e Eventos	تقويم الأنشطة والأحداث
+Calendário mensal com eventos, logo da empresa e background	تقويم شهري مع الأحداث وشعار الشركة والخلفية
+Cancelar	إلغاء
+Cartaz de oferta A4	ملصق عرض A4
+Cidade	المدينة
+Close	إغلاق
+Clássicos	الكلاسيكية
+Coleta domiciliar	سحب منزلي
+Coluna inicial:	العمود الأول:
+Comanda e pedido 80 mm	طلب المطبخ 80 مم
+Comanda resumida 55 mm	طلب مختصر 55 مم
+Company or Person:	الشركة أو الشخص:
+Configurando...	جارٍ التكوين...
+Configuration	الإعدادات
+Configuração de IA de Imagem válida (%s / %s).	إعدادات ذكاء الصور صالحة (%s / %s).
+Configurações	الإعدادات
+Confirmar Exclusão	تأكيد الحذف
+Confirmar exclusão	تأكيد الحذف
+Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	هل تريد تبديل قاعدة البيانات النشطة إلى اللغة المحددة؟
+Conteúdo Digital: QR Code (Manuais e Vídeos)	محتوى رقمي: رمز QR (أدلة وفيديو)
+Conteúdo digital	محتوى رقمي
+Convencional · Papel A4	عادية · ورق A4
+Cor	اللون
+Crachá com foto	بطاقة بصورة
+Crachá de operador	بطاقة المشغّل
+Crachá de visitante	بطاقة زائر
+Crachá operador	بطاقة مشغّل
+Crachá: Funcionário / Operador c/ Foto IA	بطاقة: موظف بصورة
+Crachá: Visitante / Acompanhante Hospitalar	بطاقة: زائر / مرافق
+Crachás	البطاقات
+Crachás e identificação	البطاقات والتعريف
+Criar etiqueta  >	إنشاء ملصق  >
+Código de Barras	الباركود
+Código de Barras *	الباركود *
+Código de Barras EAN-13	باركود EAN-13
+Código de Barras EAN-13 *	باركود EAN-13 *
+Código de barras	الباركود
+DEL DB	حذف القاعدة
+DLL Library:	مكتبة DLL:
+DOMINGO	الأحد
+Data	التاريخ
+Data Base Connection Parameters\n\n\n\n\n 	معلمات اتصال قاعدة البيانات
+Data Base:	قاعدة البيانات:
+Data Nasc. / Idade / Sexo	تاريخ الميلاد / العمر / الجنس
+Database Operations:	عمليات قاعدة البيانات:
+Database deleted	تم حذف قاعدة البيانات
+Database not exist!	قاعدة البيانات غير موجودة!
+Descrição do Produto	وصف المنتج
+Descrição do Produto *	وصف المنتج *
+Desmarcar Todos	إلغاء تحديد الكل
+Desmarcar todos	إلغاء تحديد الكل
+Despacho médico e laboratorial — 100 × 150 mm	إرسال طبي ومختبري — 100 × 150 مم
+Destinatário	المستلم
+Dezembro	ديسمبر
+Dimensão:	الحجم:
+Documento	المستند
+Dose unitária	جرعة موحدة
+EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
+ESC/POS (térmica de bobina)	ESC/POS (لفة حرارية)
+Editar Modelo	تعديل القالب
+Emissão de Etiquetas — Assistente em 3 Etapas	طباعة الملصقات — معالج من 3 خطوات
+Endereço de Entrega	عنوان التسليم
+Envelopes e expedição	الأظرف والشحن
+Enviar ZPL à impressora Zebra	إرسال ZPL إلى طابعة Zebra
+Envio / sacola logística	شحن / حقيبة لوجستية
+Envio e despacho	الشحن والإرسال
+Escolher imagem...	اختر صورة...
+Escolher logo...	اختر الشعار...
+Etiqueta tipo ML (150 × 100 mm)	ملصق نوع ML (150 × 100 مم)
+Etiqueta tipo ML (80 mm)	ملصق نوع ML (80 مم)
+Etiqueta tipo ML em A4 (150 × 100 mm)	ملصق نوع ML على A4 (150 × 100 مم)
+Etiquetas	الملصقات
+Etiquetas Maurinsoft — Supermercados, Varejo, Hospitais e Laboratórios	Etiquetas Maurinsoft — السوبرماركت والتجزئة والمستشفيات والمختبرات
+Etiquetas adesivas com ou sem ribbon	ملصقات لاصقة مع أو بدون ريبون
+Evento	الحدث
+Exame / Material	الفحص / العينة
+Exame laboratorial — 51 × 25 mm	فحص مختبري — 51 × 25 مم
+Excluir	حذف
+Exclusivo 55/58 mm · entrega compacta	55/58 مم فقط · توصيل مدمج
+Exclusivo 55/58 mm · gôndola móvel	55/58 مم فقط · رف متنقل
+Exclusivo 55/58 mm · pedido portátil	55/58 مم فقط · طلب محمول
+Exclusivo 55/58 mm · portaria e fila	55/58 مم فقط · البوابة والدور
+Exclusivo Papel A4 / Carta (Laser e Jato)	ورق A4 / Letter فقط (ليزر ونفث الحبر)
+Exclusivo Papel A4 · 2 por folha (150 × 100 mm)	ورق A4 فقط · 2 بالورقة (150 × 100 مم)
+Exclusivo Papel A4 · folha A4 inteira para caixa/setor	ورق A4 فقط · ورقة كاملة للصندوق/القسم
+Exclusivo Papel A4 · folha inteira de oferta	ورق A4 فقط · ملصق عرض كامل
+Exclusivo Ribbon · UN 3373 (100×100 mm)	ريبون فقط · UN 3373 (100×100 مم)
+Exclusivo Ribbon · biópsia e citologia (25×15 mm)	ريبون فقط · الخزعة والخلايا (25×15 مم)
+Exclusivo Ribbon · etiqueta durável (50×25 mm)	ريبون فقط · ملصق متين (50×25 مم)
+Exclusivo Ribbon · hemoterapia (100×70 mm)	ريبون فقط · نقل الدم (100×70 مم)
+Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	ريبون/زيبرا فقط · حديثي الولادة 25 × 285 مم
+Exclusivo Térmica 80 col · cozinha e balcão	حرارية 80 عمود فقط · المطبخ
+Exclusivo Térmica 80 col · recepção e fila	حرارية 80 عمود فقط · الاستقبال والدور
+Exportar CSV	تصدير CSV
+Exportar CSV...	تصدير CSV...
+Exportação concluída	اكتمل التصدير
+Fail in Import CSV	فشل استيراد CSV
+Falha ao conectar ao banco de dados	فشل الاتصال بقاعدة البيانات
+Falha ao conectar ao banco de dados: 	فشل الاتصال بقاعدة البيانات: 
+Farmácia Hospitalar: Dose Unitária / Fracionamento	صيدلية المستشفى: الجرعة الموحدة
+Farmácia: Medicamento Avulso / Posologia	الصيدلية: دواء / جرعة
+Fechar	إغلاق
+Ferramentas	الأدوات
+Fevereiro	فبراير
+Filtrar	تصفية
+Gerador de Recibos e Modelos	مولد الإيصالات والنماذج
+Gerador de recibos, receitas e dispensas médicas em A4	منشئ الإيصالات والوصفات والشهادات الطبية بحجم A4
+Gerenciar registros — 	إدارة السجلات — 
+Gerenciar todas as tabelas...	إدارة جميع الجداول...
+Grupo Sanguíneo ABO / Fator Rh	فصيلة الدم ABO / Rh
+Hemocomponente	مكون الدم
+Hospital & Farmácia	المستشفى والصيدلية
+Hospitalar: Rótulo de Soro / Infusão EV	المستشفى: ملصق المحلول الوريدي
+IA de Imagem	ذكاء الصور
+Identificação	التعريف
+Idioma	اللغة
+Idioma do aplicativo	لغة التطبيق
+Idioma:	اللغة:
+Import Database Options	خيارات استيراد قاعدة البيانات
+Importar / Exportar CSV...	استيراد / تصدير CSV...
+Importar CSV	استيراد CSV
+Importar CSV...	استيراد CSV...
+Importar arquivo de etiqueta	استيراد ملف الملصق
+Importar dados (telas clássicas)	استيراد البيانات (الشاشات الكلاسيكية)
+Importar etiqueta  >	استيراد ملصق  >
+Importar etiqueta original PDF em folha A4	استيراد ملصق PDF الأصلي على ورق A4
+Importar etiqueta original PDF, ZIP ou ZPL	استيراد ملصق PDF أو ZIP أو ZPL الأصلي
+Importação concluída	اكتمل الاستيراد
+Importação do CSV de produtos concluída com sucesso.	تم استيراد ملف CSV للمنتجات بنجاح.
+Importação do CSV realizada com sucesso.	تم استيراد ملف CSV بنجاح.
+Impressoras	الطابعات
+Imprimir	طباعة
+Imprimir A4	طباعة A4
+Imprimir Direto (POS / ZPL)	طباعة مباشرة (POS / ZPL)
+Imprimir Gráfico (Windows)	طباعة رسومية (Windows)
+Informe a descrição do evento.	أدخل وصف الحدث.
+Informe ou selecione um modelo de IA de Imagem.	أدخل أو اختر نموذج ذكاء الصور.
+Inverter seleção	عكس التحديد
+Janeiro	يناير
+Julho	يوليو
+Junho	يونيو
+Laboratório	المختبر
+Laboratório: Bolsa de Sangue / Hemoterapia	المختبر: كيس الدم
+Laboratório: Lâmina de Biópsia / Citologia	المختبر: شريحة الخزعة
+Laboratório: Transporte Biológico UN 3373	المختبر: النقل البيولوجي UN 3373
+Laboratório: Tubo de Coleta / Vacutainer	المختبر: أنبوب العينة
+Largura (mm)	العرض (مم)
+Layout CSV not valid!	تنسيق CSV غير صالح!
+Limpar	مسح
+Limpar filtro	مسح التصفية
+Limpar tabela	مسح الجدول
+Linha inicial na folha:	الصف الأول في الورقة:
+Link, título, texto e imagem em uma etiqueta	رابط وعنوان ونص وصورة في ملصق واحد
+Localizar tabela:	بحث عن جدول:
+Logística	اللوجستيات
+Logística / Envio	اللوجستيات / الشحن
+Logística: Envio e Despacho de Produtos (Volumes)	اللوجستيات: الشحن والطرود
+Logística: Etiqueta Tipo ML (150 x 100 mm)	اللوجستيات: ملصق ML (150 × 100 مم)
+Lâminas de laboratório	شرائح المختبر
+Lâminas e microtubos	الشرائح والأنابيب الدقيقة
+Maio	مايو
+Mais ▾	المزيد ▾
+Mala direta	البريد المباشر
+Manuais e vídeos · QR Code	الأدلة والفيديو · رمز QR
+Marcar Todos	تحديد الكل
+Marcar todos	تحديد الكل
+Março	مارس
+Medicamento + Concentração	الدواء + التركيز
+Medicamentos	الأدوية
+Mercado Livre · PDF A4	Mercado Livre · PDF A4
+Mercado Livre · envios	Mercado Livre · الشحن
+Mercado Livre · importar etiqueta de envio	Mercado Livre · استيراد ملصق الشحن
+Modelo (selecione ou digite):	النموذج (اختر أو اكتب):
+Modelo personalizado "%s" no provedor %s.	نموذج مخصص "%s" لدى المزود %s.
+Mostrar apenas eventos do mês/ano selecionado	إظهار أحداث الشهر/السنة المحددة فقط
+Mostrar token	إظهار الرمز
+Máscara de rótulos salva e tags atualizadas.	تم حفظ قناع التسميات وتحديث الوسوم.
+Nenhum (branco)	بدون (أبيض)
+Nenhum logo carregado.	لم يتم تحميل شعار.
+Nenhum modelo encontrado. Altere a busca ou a finalidade.	لم يتم العثور على قوالب. غيّر البحث أو الفئة.
+Nenhum registro cadastrado	لا توجد سجلات
+Nenhuma	لا شيء
+Nenhuma porta serial detectada. Você pode digitar manualmente (ex: COM3).	لم يتم اكتشاف أي منفذ تسلسلي. يمكنك الكتابة يدوياً (مثل COM3).
+Nome	الاسم
+Nome do Modelo	اسم القالب
+Nome do Paciente	اسم المريض
+Nome do Paciente *	اسم المريض *
+Novembro	نوفمبر
+Novo	جديد
+Novo Evento	حدث جديد
+Novo Modelo	قالب جديد
+Novo Registro	سجل جديد
+Novo registro	سجل جديد
+Não foi possível criar a pasta do banco de dados	تعذر إنشاء مجلد قاعدة البيانات
+Não há registros cadastrados para imprimir.	لا توجد سجلات محفوظة للطباعة.
+O provedor %s exige Token / Chave API.	يتطلب المزود %s رمزاً / مفتاح API.
+Observação	ملاحظة
+Outros	أخرى
+Outubro	أكتوبر
+PIX Brazil	PIX البرازيل
+Padaria e açougue	المخبز والملحمة
+Padrão Windows (driver instalado)	افتراضي Windows (برنامج التشغيل)
+Passo 1	الخطوة 1
+Passo 1 de 3 — Impressora e Tamanho da Etiqueta	الخطوة 1 من 3 — الطابعة وحجم الملصق
+Passo 2	الخطوة 2
+Passo 2 de 3 — Dados, Cadastro (CRUD) e Seleção de Itens	الخطوة 2 من 3 — البيانات والسجلات والاختيار
+Passo 3	الخطوة 3
+Passo 3 de 3 — Pré-visualização e Impressão	الخطوة 3 من 3 — المعاينة والطباعة
+Patrimônio e ativo fixo	الأصول والممتلكات
+Personalizar QR Code  >	تخصيص رمز QR  >
+Pesquisar:	بحث:
+Pimaco 6180 · 30 por folha	Pimaco 6180 · 30 في الورقة
+Pimaco A4248 · 96 por folha A4	Pimaco A4248 · 96 في ورقة A4
+Pimaco A4251 · 65 por folha A4	Pimaco A4251 · 65 في ورقة A4
+Pimaco A4255 · 27 por folha A4	Pimaco A4255 · 27 في ورقة A4
+Pimaco A4260 · 21 por folha A4	Pimaco A4260 · 21 في ورقة A4
+Pimaco A4262 · 14 por folha A4	Pimaco A4262 · 14 في ورقة A4
+Pimaco A4263 · 10 por folha A4	Pimaco A4263 · 10 في ورقة A4
+Pimaco A4268 · 4 por folha A4	Pimaco A4268 · 4 في ورقة A4
+Pimaco Carta 6182 · 14 por folha	Pimaco Letter 6182 · 14 في الورقة
+Porta Serial:	المنفذ التسلسلي:
+Posologia / Instrução de Uso	الجرعة / التعليمات
+Preferências	التفضيلات
+Preço de Venda	سعر البيع
+Preço de Venda *	سعر البيع *
+Preço rápido corredor 55 mm	سعر سريع للممر 55 مم
+Preços e gôndola	الأسعار والرفوف
+Preços em folha Carta	الأسعار على ورق Letter
+Print Direct Mail	طباعة البريد المباشر
+Print Setup	إعداد الطباعة
+Print Setup:	إعداد الطباعة:
+Provedor:	المزود:
+Pré-visualizar	معاينة
+Pré-visualizar (FortesReport)	معاينة (FortesReport)
+Pré-visualizar / Imprimir Folha Pimaco	معاينة / طباعة ورقة Pimaco
+Prévia A4 (Report)	معاينة A4
+Pulseira de bebê — Zebra — 25 × 285,03 mm	سوار مولود — Zebra — 25 × 285.03 مم
+Pulseiras de bebê	أساور المواليد
+QR Code e PIX	رمز QR و PIX
+QUARTA	الأربعاء
+QUINTA	الخميس
+Qtd. de etiquetas:	عدد الملصقات:
+Qualidade:	الجودة:
+Rede TCP/IP	شبكة TCP/IP
+Registrar	تسجيل
+Registro	التسجيل
+Registro excluido com sucesso.	تم حذف السجل بنجاح.
+Registro salvo com sucesso!	تم حفظ السجل بنجاح!
+Registros	السجلات
+Remetente	المرسل
+Remover logo	إزالة الشعار
+Renomear	إعادة تسمية
+Requer Token/API Key	يتطلب رمز/مفتاح API
+Responsável / Setor	المسؤول / القسم
+Ribbon / Zebra: Patrimônio e Ativo Fixo (50 x 25 mm)	ريبون / زيبرا: بطاقة الأصول (50 × 25 مم)
+Rolo adesivo / Ribbon	لفة لاصقة / ريبون
+Rótulos Configurados	الحقول المكوّنة
+SEGUNDA	الاثنين
+SELECIONADA	محددة
+SEXTA	الجمعة
+Sacola e delivery 55 mm	حقيبة وتوصيل 55 مم
+Sair	خروج
+Salva no banco	حفظ في القاعدة
+Salvar	حفظ
+Salvar Modelo	حفظ القالب
+Salvar Máscara e Atualizar	حفظ القناع وتحديث
+Salvar PNG	حفظ PNG
+Salvar Registro	حفظ السجل
+Salvar imagem PNG	حفظ صورة PNG
+Salvar na tabela	حفظ في الجدول
+Save	حفظ
+Saúde	الصحة
+Selecionar	اختيار
+Selecionar Dados	اختر البيانات
+Selecionar Tipo de Impressora	اختر نوع الطابعة
+Selecione um modelo da lista ou digite o identificador desejado.	اختر نموذجاً من القائمة أو اكتب المعرّف المطلوب.
+Sender	المرسل
+Senha / ticket portátil 55 mm	تذكرة محمولة 55 مم
+Senha de atendimento 80 mm	تذكرة انتظار 80 مم
+Serial / USB-Serial	تسلسلي / USB-Serial
+Servidor local / sem API Key obrigatória	خادم محلي / مفتاح API اختياري
+Setembro	سبتمبر
+Setor	القسم
+Setup de Impressao	إعداد الطباعة
+Sobre	حول
+Soro e farmácia	المحاليل والصيدلية
+Soro e infusão	المحاليل الوريدية
+Supermercado / Varejo	السوبرماركت / التجزئة
+Supermercado/Saúde: Validade ANVISA RDC 216	السوبرماركت/الصحة: تاريخ الصلاحية
+Supermercado: Balança Padaria/Açougue (EAN-13)	السوبرماركت: ميزان المخبز/الملحمة (EAN-13)
+Supermercado: Gôndola Preço + Kg/Litro	السوبرماركت: سعر الرف + كغ/لتر
+SÁBADO	السبت
+TERÇA	الثلاثاء
+TSPL (TSC / Argox / Elgin)	TSPL (TSC / Argox / Elgin)
+Tabela limpa	تم مسح الجدول
+Texto de Apoio	نص داعم
+Tickets	التذاكر / الملصقات
+Todas as finalidades	جميع الأغراض
+Todos	الكل
+Token / Chave API:	الرمز / مفتاح API:
+Transporte biológico	النقل البيولوجي
+Tubos / comprovante coleta	أنابيب / إيصال سحب
+Tubos de coleta	أنابيب العينات
+Térmica 55 / 58 mm	حرارية 55 / 58 مم
+Térmica 55/58 mm: Comanda Resumida Portátil	حرارية 55/58 مم: طلب مختصر
+Térmica 55/58 mm: Preço Rápido de Corredor	حرارية 55/58 مم: سعر سريع
+Térmica 55/58 mm: Sacola / Delivery Compacta	حرارية 55/58 مم: توصيل
+Térmica 55/58 mm: Senha / Ticket Portátil	حرارية 55/58 مم: تذكرة محمولة
+Térmica 80 col: Comanda / Pedido de Cozinha e Balcão	حرارية 80 عمود: طلب المطبخ
+Térmica 80 col: Senha / Ficha de Atendimento	حرارية 80 عمود: تذكرة انتظار
+Térmica 80 mm (80 col)	حرارية 80 مم (80 عمود)
+Título	العنوان
+URL / Endpoint:	الرابط / نقطة النهاية:
+URL Padrão	الرابط الافتراضي
+Usar na Emissão	استخدام في الطباعة
+VOLTAR	رجوع
+Validade	تاريخ الانتهاء
+Validade de produtos	صلاحية المنتجات
+Validar configuração	التحقق من الإعدادات
+Varejo	التجزئة
+Ver modelos no início	عرض القوالب في البداية
+Wizard de Impressão	معالج الطباعة
+ZPL (Zebra)	ZPL (Zebra)
+Zebra / Ribbon (rolo)	زيبرا / ريبون (لفة)

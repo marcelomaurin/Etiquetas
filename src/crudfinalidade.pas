@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ExtCtrls, Grids, ComCtrls, Menus, LCLType, tabelafinalidade;
+  ExtCtrls, Grids, ComCtrls, Menus, LCLType, tabelafinalidade, uIdioma;
 
 type
   TCarregarValoresEvent = procedure(const Valores: array of string) of object;
@@ -573,6 +573,8 @@ begin
   FGrid.OnDblClick := @GradeDblClick;
 
   CarregarGrade('');
+  TraduzirFormulario(Self);
+  Caption := Tr('Gerenciar registros — ') + Tr(FSpec.Titulo);
 end;
 
 destructor TfrmCrudFinalidade.Destroy;
@@ -913,6 +915,8 @@ begin
   FTimerBusca.Enabled := False;
   FPrecisaRecarregar := False;
   CarregarGrade('');
+  TraduzirFormulario(Self);
+  Caption := Tr('Gerenciar registros — ') + Tr(FSpec.Titulo);
 end;
 
 procedure TfrmCrudFinalidade.GradeSelectCell(Sender: TObject; aCol, aRow: Integer;
@@ -1228,6 +1232,7 @@ begin
       end;
     end;
   AtualizarDetalhe;
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmGerenciadorTabelas.CarregarContagens;
@@ -1265,6 +1270,7 @@ begin
   if FArvore.Selected <> nil then
     FArvore.Selected.Text := TextoNo(Idx);
   AtualizarDetalhe;
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmGerenciadorTabelas.MontarArvore;
@@ -1338,11 +1344,13 @@ procedure TfrmGerenciadorTabelas.FiltroChange(Sender: TObject);
 begin
   MontarArvore;
   AtualizarDetalhe;
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmGerenciadorTabelas.ArvoreSelectionChanged(Sender: TObject);
 begin
   AtualizarDetalhe;
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmGerenciadorTabelas.ArvoreDblClick(Sender: TObject);
@@ -1448,6 +1456,7 @@ begin
   CriarItemMenu(Self, FMenuMais, 'Exportar CSV...', @ExportarClick);
   CriarItemMenu(Self, FMenuMais, '-', nil);
   CriarItemMenu(Self, FMenuMais, 'Limpar tabela (apagar todos)...', @LimparClick);
+  TraduzirControle(Self);
 end;
 
 function TPainelBancoFinalidade.ConexaoDisponivel: Boolean;

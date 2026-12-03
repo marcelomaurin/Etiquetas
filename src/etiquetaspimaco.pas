@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, Math, Forms, Controls, StdCtrls, ExtCtrls, Spin, Graphics,
   Dialogs, ExtDlgs, Printers, PrintersDlgs, DB, RLReport, RLBarcode, RLConsts, RLTypes,
-  dmbase, setmain, imagefilters, tabelafinalidade, crudfinalidade, wizardimpressao;
+  dmbase, setmain, imagefilters, tabelafinalidade, crudfinalidade, wizardimpressao, uIdioma;
 
 type
   TModeloPimaco = (
@@ -781,6 +781,7 @@ begin
 
   AtualizarLimitesPosicao(nil);
   AtualizarCampos(nil);
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmEtiquetasPimaco.CarregarValoresBanco(const Valores: array of string);

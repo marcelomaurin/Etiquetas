@@ -6,10 +6,19 @@ O projeto nasceu para facilitar a criação, seleção, importação e impressã
 
 ![Painel inicial com seleção visual de impressora](img/screens/inicio-visual.png)
 
+## Novidades da versão 0130
+
+Instalador: [`bin/setup_etiquetas_0130.exe`](bin/setup_etiquetas_0130.exe) ·
+histórico completo no [CHANGELOG](CHANGELOG.md).
+
+- **Multi-idioma completo (instalador, aplicativo e bancos de dados):** seletor de
+  idioma no instalador e diretamente na tela principal do aplicativo para 10 idiomas —
+  Português (Brasil), Inglês, Espanhol, Russo, Árabe, Francês, Alemão, Hindi,
+  Chinês Simplificado e Japonês — com bancos SQLite dedicados por idioma em `db/etiqueta_<idioma>.db`.
+
 ## Novidades da versão 0123
 
 Instalador: [`bin/setup_etiquetas_0123.exe`](bin/setup_etiquetas_0123.exe) ·
-histórico completo no [CHANGELOG](CHANGELOG.md).
 
 - **Menu Cadastros e gerenciador de tabelas:** todas as tabelas de apoio das
   etiquetas num só lugar, agrupadas por segmento, com contagem de registros,

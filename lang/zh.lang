@@ -1,0 +1,402 @@
+# Etiquetas language pack: zh
+ selecionada. Os modelos ao lado serão abertos neste formato.	 已选择。右侧模板将以该格式打开。
+ · 150 mm comprimento × 100 mm altura	 · 150 mm 长 × 100 mm 高
+ · amostra portátil	 · 便携样本
+ · beira-leito	 · 床旁
+ · código EAN-13	 · EAN-13 条码
+ · despacho compacto	 · 紧凑发货
+ · expedição em bobina 80 col	 · 80列热敏卷发货
+ · fracionamento	 · 分装
+ · funcionário / operador	 · 员工 / 操作员
+ · identificação UN 3373	 · UN 3373 标识
+ · identificação compacta	 · 紧凑标识
+ · identificação de amostras	 · 样本标识
+ · identificação hospitalar	 · 医院标识
+ · lote e conservação	 · 批次与保存
+ · passe rápido	 · 快速通行证
+ · portaria / funcionário	 · 门卫 / 员工
+ · posologia	 · 用法用量
+ · preço por kg / litro	 · 每公斤/升价格
+ · visitante / acompanhante	 · 访客 / 陪护
+ · volumes e destinatário	 · 包裹与收件人
+ · volumes e destinatário (100×150 mm)	 · 包裹与收件人 (100×150 mm)
+%d porta(s) serial(is) detectada(s).	检测到 %d 个串口。
+&Cancelar	取消(&C)
+&Editar	编辑(&E)
+&Excluir	删除(&D)
+&Fechar	关闭(&C)
+&Novo	新建(&N)
+&Salvar	保存(&S)
++ Abrir Outro	+ 打开另一个
+0. Modelos	0. 模板
+1  Tipo de impressora	1  打印机类型
+1. Editor Visual (Layout HTML)	1. 可视化编辑器 (HTML)
+1. Tipo de Impressora:	1. 打印机类型：
+1. Visual & Empresa	1. 外观与公司
+2  O que você quer imprimir?	2  您想打印什么？
+2. Eventos do Calendário	2. 日历日程
+2. Modelo e Tamanho da Etiqueta:	2. 标签型号与尺寸：
+2. Máscara de Campos (Rótulos)	2. 字段掩码（标签）
+3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.	3  填写内容、预览并打印。请在打印窗口中选择设备和纸张。
+3. Configurações de Saída e Cópias:	3. 输出设置与份数：
+3. Dados do Modelo (CRUD)	3. 模板数据 (CRUD)
+< Voltar	< 上一步
+A URL / Endpoint deve começar com http:// ou https://.	URL / 接口地址必须以 http:// 或 https:// 开头。
+A importação do CSV terminou com erros em alguns registros.	CSV 导入完成，但部分记录出错。
+Abril	四月
+Abrir PDF para conferir e imprimir	打开 PDF 核对并打印
+Abrir registros	打开记录
+Address:	地址：
+Agosto	八月
+Alternar início / tela clássica	切换首页 / 经典视图
+Altura (mm)	高度 (mm)
+As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	数据表保存用于打印各类标签模板的记录。
+Atendimento (Comanda / Senha)	服务（点单 / 叫号）
+Atenção	注意
+Atualizar	刷新
+Atualizar Lista	刷新列表
+Avançar >	下一步 >
+Aviso / identificação A4	A4 公告 / 标识
+Background (Imagem de Fundo):	背景图片：
+Bairro	区/街道
+Banco do idioma:	语言数据库：
+Biblioteca SQLite não encontrada. Configurando...	未找到 SQLite 库，正在配置...
+Bobina compacta 55/58 mm (40–55 col)	紧凑型 55/58 毫米纸卷（40–55列）
+Bobina térmica 80 mm (PDV / balcão)	80 毫米热敏纸卷（POS / 柜台）
+Bolsas de sangue	血袋
+Buscar	搜索
+Buscar modelo de etiqueta...	搜索标签模板...
+Buscar modelo...	搜索模板...
+Buscar nos registros...	在记录中搜索...
+CONFIRMAR E IMPRIMIR	确认并打印
+Cadastro	创建时间
+Cadastro de Enderecos (Direct Mail)	地址簿（直邮）
+Cadastro de Rotulos / Farmacia	标签 / 药房管理
+Cadastros	数据管理
+Cadastros — Tabelas de apoio das etiquetas	数据管理 — 标签支持表
+Calendário %s %d	%s %d 日历
+Calendário Empresarial A4	企业 A4 日历
+Calendário de Atividades e Eventos	活动与日程日历
+Calendário mensal com eventos, logo da empresa e background	带日程、公司徽标和背景的月历
+Cancelar	取消
+Cartaz de oferta A4	A4 促销海报
+Cidade	城市
+Close	关闭
+Clássicos	经典
+Coleta domiciliar	上门采样
+Coluna inicial:	起始列：
+Comanda e pedido 80 mm	80mm 点菜单
+Comanda resumida 55 mm	55mm 简版点菜单
+Company or Person:	公司或个人：
+Configurando...	正在配置...
+Configuration	设置
+Configuração de IA de Imagem válida (%s / %s).	AI 图像配置有效（%s / %s）。
+Configurações	设置
+Confirmar Exclusão	确认删除
+Confirmar exclusão	确认删除
+Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	是否将当前数据库切换为所选语言版本？
+Conteúdo Digital: QR Code (Manuais e Vídeos)	数字内容：二维码（手册与视频）
+Conteúdo digital	数字内容
+Convencional · Papel A4	常规 · A4 纸
+Cor	颜色
+Crachá com foto	带照片工牌
+Crachá de operador	操作员证
+Crachá de visitante	访客证
+Crachá operador	操作员证
+Crachá: Funcionário / Operador c/ Foto IA	工牌：带照片员工证
+Crachá: Visitante / Acompanhante Hospitalar	工牌：访客 / 陪护证
+Crachás	工牌 / 证件
+Crachás e identificação	工牌与身份标识
+Criar etiqueta  >	创建标签  >
+Código de Barras	条形码
+Código de Barras *	条形码 *
+Código de Barras EAN-13	EAN-13 条形码
+Código de Barras EAN-13 *	EAN-13 条形码 *
+Código de barras	条形码
+DEL DB	删除数据库
+DLL Library:	DLL 库：
+DOMINGO	星期日
+Data	日期
+Data Base Connection Parameters\n\n\n\n\n 	数据库连接参数
+Data Base:	数据库：
+Data Nasc. / Idade / Sexo	出生日期 / 年龄 / 性别
+Database Operations:	数据库操作：
+Database deleted	数据库已删除
+Database not exist!	数据库不存在！
+Descrição do Produto	产品描述
+Descrição do Produto *	产品描述 *
+Desmarcar Todos	取消全选
+Desmarcar todos	取消全选
+Despacho médico e laboratorial — 100 × 150 mm	医疗与实验室发货 — 100 × 150 mm
+Destinatário	收件人
+Dezembro	十二月
+Dimensão:	尺寸：
+Documento	证件号
+Dose unitária	单剂量
+EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
+ESC/POS (térmica de bobina)	ESC/POS（热敏纸卷）
+Editar Modelo	编辑模板
+Emissão de Etiquetas — Assistente em 3 Etapas	标签打印 — 3步向导
+Endereço de Entrega	收货地址
+Envelopes e expedição	信封与发货
+Enviar ZPL à impressora Zebra	发送 ZPL 到 Zebra 打印机
+Envio / sacola logística	发货 / 物流袋
+Envio e despacho	发货与配送
+Escolher imagem...	选择图片...
+Escolher logo...	选择徽标...
+Etiqueta tipo ML (150 × 100 mm)	ML 快递标签 (150 × 100 mm)
+Etiqueta tipo ML (80 mm)	ML 标签 (80 mm)
+Etiqueta tipo ML em A4 (150 × 100 mm)	A4 纸 ML 标签 (150 × 100 mm)
+Etiquetas	标签
+Etiquetas Maurinsoft — Supermercados, Varejo, Hospitais e Laboratórios	Etiquetas Maurinsoft — 超市、零售、医院与实验室标签系统
+Etiquetas adesivas com ou sem ribbon	带或不带碳带的不干胶标签
+Evento	事件
+Exame / Material	检验项目 / 样本
+Exame laboratorial — 51 × 25 mm	实验室检验 — 51 × 25 mm
+Excluir	删除
+Exclusivo 55/58 mm · entrega compacta	仅55/58mm · 紧凑配送
+Exclusivo 55/58 mm · gôndola móvel	仅55/58mm · 移动货架
+Exclusivo 55/58 mm · pedido portátil	仅55/58mm · 便携点单
+Exclusivo 55/58 mm · portaria e fila	仅55/58mm · 门卫与排队
+Exclusivo Papel A4 / Carta (Laser e Jato)	仅限 A4 / 信纸（激光与喷墨）
+Exclusivo Papel A4 · 2 por folha (150 × 100 mm)	仅A4纸 · 每页2张 (150 × 100 mm)
+Exclusivo Papel A4 · folha A4 inteira para caixa/setor	仅A4纸 · 整页A4箱体/部门标识
+Exclusivo Papel A4 · folha inteira de oferta	仅A4纸 · 整页促销海报
+Exclusivo Ribbon · UN 3373 (100×100 mm)	仅碳带 · UN 3373 (100×100 mm)
+Exclusivo Ribbon · biópsia e citologia (25×15 mm)	仅碳带 · 活检与细胞学 (25×15 mm)
+Exclusivo Ribbon · etiqueta durável (50×25 mm)	仅碳带 · 耐用标签 (50×25 mm)
+Exclusivo Ribbon · hemoterapia (100×70 mm)	仅碳带 · 输血科 (100×70 mm)
+Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	仅碳带/Zebra · 新生儿 25 × 285 mm
+Exclusivo Térmica 80 col · cozinha e balcão	仅80列热敏 · 厨房与柜台
+Exclusivo Térmica 80 col · recepção e fila	仅80列热敏 · 接待与排队
+Exportar CSV	导出 CSV
+Exportar CSV...	导出 CSV...
+Exportação concluída	导出完成
+Fail in Import CSV	CSV 导入失败
+Falha ao conectar ao banco de dados	连接数据库失败
+Falha ao conectar ao banco de dados: 	连接数据库失败：
+Farmácia Hospitalar: Dose Unitária / Fracionamento	医院药房：单剂量分装
+Farmácia: Medicamento Avulso / Posologia	药房：单药 / 用法用量
+Fechar	關閉
+Ferramentas	工具
+Fevereiro	二月
+Filtrar	筛选
+Gerador de Recibos e Modelos	收据与模板生成器
+Gerador de recibos, receitas e dispensas médicas em A4	A4 收据、处方和医疗证明生成器
+Gerenciar registros — 	管理记录 — 
+Gerenciar todas as tabelas...	管理所有数据表...
+Grupo Sanguíneo ABO / Fator Rh	ABO血型 / Rh因子
+Hemocomponente	血液成分
+Hospital & Farmácia	医院与药房
+Hospitalar: Rótulo de Soro / Infusão EV	医院：输液标签
+IA de Imagem	AI 图像
+Identificação	身份标识
+Idioma	语言
+Idioma do aplicativo	应用语言
+Idioma:	语言：
+Import Database Options	导入数据库选项
+Importar / Exportar CSV...	导入 / 导出 CSV...
+Importar CSV	导入 CSV
+Importar CSV...	导入 CSV...
+Importar arquivo de etiqueta	导入标签文件
+Importar dados (telas clássicas)	导入数据（经典界面）
+Importar etiqueta  >	导入标签  >
+Importar etiqueta original PDF em folha A4	导入 A4 纸上的原始 PDF 标签
+Importar etiqueta original PDF, ZIP ou ZPL	导入原始 PDF、ZIP 或 ZPL 标签
+Importação concluída	导入完成
+Importação do CSV de produtos concluída com sucesso.	产品 CSV 导入成功。
+Importação do CSV realizada com sucesso.	CSV 导入成功。
+Impressoras	打印机
+Imprimir	打印
+Imprimir A4	打印 A4
+Imprimir Direto (POS / ZPL)	直接打印 (POS / ZPL)
+Imprimir Gráfico (Windows)	图形打印 (Windows)
+Informe a descrição do evento.	请输入日程描述。
+Informe ou selecione um modelo de IA de Imagem.	请输入或选择一个 AI 图像模型。
+Inverter seleção	反选
+Janeiro	一月
+Julho	七月
+Junho	六月
+Laboratório	实验室
+Laboratório: Bolsa de Sangue / Hemoterapia	实验室：血袋 / 输血科
+Laboratório: Lâmina de Biópsia / Citologia	实验室：活检/细胞学载玻片
+Laboratório: Transporte Biológico UN 3373	实验室：生物样本运输 UN 3373
+Laboratório: Tubo de Coleta / Vacutainer	实验室：采血管
+Largura (mm)	宽度 (mm)
+Layout CSV not valid!	CSV 格式无效！
+Limpar	清空
+Limpar filtro	清除筛选
+Limpar tabela	清空表
+Linha inicial na folha:	纸张起始行：
+Link, título, texto e imagem em uma etiqueta	在一张标签中添加链接、标题、文本和图片
+Localizar tabela:	查找数据表：
+Logística	物流
+Logística / Envio	物流 / 发货
+Logística: Envio e Despacho de Produtos (Volumes)	物流：发货与包裹标签
+Logística: Etiqueta Tipo ML (150 x 100 mm)	物流：ML 快递标签 (150 x 100 mm)
+Lâminas de laboratório	实验室载玻片
+Lâminas e microtubos	载玻片与离心管
+Maio	五月
+Mais ▾	更多 ▾
+Mala direta	直邮地址标签
+Manuais e vídeos · QR Code	手册与视频 · 二维码
+Marcar Todos	全选
+Marcar todos	全选
+Março	三月
+Medicamento + Concentração	药品与规格
+Medicamentos	药品
+Mercado Livre · PDF A4	Mercado Livre · A4 PDF
+Mercado Livre · envios	Mercado Livre · 发货
+Mercado Livre · importar etiqueta de envio	Mercado Livre · 导入发货标签
+Modelo (selecione ou digite):	模型（选择或输入）：
+Modelo personalizado "%s" no provedor %s.	提供商 %s 上的自定义模型 "%s"。
+Mostrar apenas eventos do mês/ano selecionado	仅显示所选年月的日程
+Mostrar token	显示令牌
+Máscara de rótulos salva e tags atualizadas.	字段掩码已保存，标签已更新。
+Nenhum (branco)	无（白色）
+Nenhum logo carregado.	未加载徽标。
+Nenhum modelo encontrado. Altere a busca ou a finalidade.	未找到模板，请更改搜索条件或分类。
+Nenhum registro cadastrado	暂无记录
+Nenhuma	无
+Nenhuma porta serial detectada. Você pode digitar manualmente (ex: COM3).	未检测到串口。您可以手动输入（例如 COM3）。
+Nome	名称
+Nome do Modelo	模板名称
+Nome do Paciente	患者姓名
+Nome do Paciente *	患者姓名 *
+Novembro	十一月
+Novo	新建
+Novo Evento	新建日程
+Novo Modelo	新建模板
+Novo Registro	新建记录
+Novo registro	新建记录
+Não foi possível criar a pasta do banco de dados	无法创建数据库文件夹
+Não há registros cadastrados para imprimir.	没有可打印的记录。
+O provedor %s exige Token / Chave API.	提供商 %s 需要令牌 / API 密钥。
+Observação	备注
+Outros	其他
+Outubro	十月
+PIX Brazil	PIX 巴西
+Padaria e açougue	烘焙与肉类
+Padrão Windows (driver instalado)	Windows 默认（已安装驱动）
+Passo 1	第 1 步
+Passo 1 de 3 — Impressora e Tamanho da Etiqueta	第 1 步（共 3 步）— 打印机与标签尺寸
+Passo 2	第 2 步
+Passo 2 de 3 — Dados, Cadastro (CRUD) e Seleção de Itens	第 2 步（共 3 步）— 数据、管理与选择
+Passo 3	第 3 步
+Passo 3 de 3 — Pré-visualização e Impressão	第 3 步（共 3 步）— 预览与打印
+Patrimônio e ativo fixo	固定资产
+Personalizar QR Code  >	自定义二维码  >
+Pesquisar:	搜索：
+Pimaco 6180 · 30 por folha	Pimaco 6180 · 每页30枚
+Pimaco A4248 · 96 por folha A4	Pimaco A4248 · 每张A4纸96枚
+Pimaco A4251 · 65 por folha A4	Pimaco A4251 · 每张A4纸65枚
+Pimaco A4255 · 27 por folha A4	Pimaco A4255 · 每张A4纸27枚
+Pimaco A4260 · 21 por folha A4	Pimaco A4260 · 每张A4纸21枚
+Pimaco A4262 · 14 por folha A4	Pimaco A4262 · 每张A4纸14枚
+Pimaco A4263 · 10 por folha A4	Pimaco A4263 · 每张A4纸10枚
+Pimaco A4268 · 4 por folha A4	Pimaco A4268 · 每张A4纸4枚
+Pimaco Carta 6182 · 14 por folha	Pimaco Letter 6182 · 每页14枚
+Porta Serial:	串口：
+Posologia / Instrução de Uso	用法用量
+Preferências	首选项
+Preço de Venda	销售价格
+Preço de Venda *	销售价格 *
+Preço rápido corredor 55 mm	55mm 货架快价签
+Preços e gôndola	价格与货架标签
+Preços em folha Carta	Letter 纸价格标签
+Print Direct Mail	打印直邮标签
+Print Setup	打印设置
+Print Setup:	打印设置：
+Provedor:	提供商：
+Pré-visualizar	预览
+Pré-visualizar (FortesReport)	预览 (FortesReport)
+Pré-visualizar / Imprimir Folha Pimaco	预览 / 打印 Pimaco 整页标签
+Prévia A4 (Report)	A4 预览
+Pulseira de bebê — Zebra — 25 × 285,03 mm	婴儿腕带 — Zebra — 25 × 285.03 mm
+Pulseiras de bebê	婴儿腕带
+QR Code e PIX	二维码与 PIX
+QUARTA	星期三
+QUINTA	星期四
+Qtd. de etiquetas:	标签数量：
+Qualidade:	质量：
+Rede TCP/IP	TCP/IP 网络
+Registrar	注册
+Registro	注册
+Registro excluido com sucesso.	记录已删除。
+Registro salvo com sucesso!	记录保存成功！
+Registros	记录数
+Remetente	发件人
+Remover logo	移除徽标
+Renomear	重命名
+Requer Token/API Key	需要令牌/API密钥
+Responsável / Setor	负责人 / 部门
+Ribbon / Zebra: Patrimônio e Ativo Fixo (50 x 25 mm)	碳带/Zebra：固定资产标签 (50 x 25 mm)
+Rolo adesivo / Ribbon	不干胶卷 / 碳带
+Rótulos Configurados	已配置字段
+SEGUNDA	星期一
+SELECIONADA	已选择
+SEXTA	星期五
+Sacola e delivery 55 mm	55mm 外卖袋标签
+Sair	退出
+Salva no banco	保存到数据库
+Salvar	保存
+Salvar Modelo	保存模板
+Salvar Máscara e Atualizar	保存掩码并更新
+Salvar PNG	保存 PNG
+Salvar Registro	保存记录
+Salvar imagem PNG	保存 PNG 图片
+Salvar na tabela	保存到数据表
+Save	保存
+Saúde	医疗健康
+Selecionar	选择
+Selecionar Dados	选择数据
+Selecionar Tipo de Impressora	选择打印机类型
+Selecione um modelo da lista ou digite o identificador desejado.	请从列表中选择模型或输入所需的模型标识符。
+Sender	发件人
+Senha / ticket portátil 55 mm	55mm 便携叫号单
+Senha de atendimento 80 mm	80mm 叫号单
+Serial / USB-Serial	串口 / USB转串口
+Servidor local / sem API Key obrigatória	本地服务器 / 无需必填API密钥
+Setembro	九月
+Setor	部门
+Setup de Impressao	打印设置
+Sobre	关于
+Soro e farmácia	输液与药房
+Soro e infusão	输液与药液
+Supermercado / Varejo	超市 / 零售
+Supermercado/Saúde: Validade ANVISA RDC 216	超市/卫生：保质期标签
+Supermercado: Balança Padaria/Açougue (EAN-13)	超市：烘焙/肉类秤签 (EAN-13)
+Supermercado: Gôndola Preço + Kg/Litro	超市：货架价签 + 每公斤/升
+SÁBADO	星期六
+TERÇA	星期二
+TSPL (TSC / Argox / Elgin)	TSPL (TSC / Argox / Elgin)
+Tabela limpa	表已清空
+Texto de Apoio	辅助说明
+Tickets	价签 / 小票
+Todas as finalidades	全部分类
+Todos	全部
+Token / Chave API:	令牌 / API 密钥：
+Transporte biológico	生物样本运输
+Tubos / comprovante coleta	采血管 / 采集凭证
+Tubos de coleta	采血管
+Térmica 55 / 58 mm	热敏 55 / 58 毫米
+Térmica 55/58 mm: Comanda Resumida Portátil	55/58mm 热敏：便携点菜单
+Térmica 55/58 mm: Preço Rápido de Corredor	55/58mm 热敏：快速价签
+Térmica 55/58 mm: Sacola / Delivery Compacta	55/58mm 热敏：外卖包装袋
+Térmica 55/58 mm: Senha / Ticket Portátil	55/58mm 热敏：便携叫号单
+Térmica 80 col: Comanda / Pedido de Cozinha e Balcão	80列热敏：厨房/柜台点菜单
+Térmica 80 col: Senha / Ficha de Atendimento	80列热敏：叫号单
+Térmica 80 mm (80 col)	热敏 80 毫米（80列）
+Título	标题
+URL / Endpoint:	URL / 接口地址：
+URL Padrão	默认 URL
+Usar na Emissão	用于打印
+VOLTAR	返回
+Validade	有效期
+Validade de produtos	商品保质期
+Validar configuração	验证配置
+Varejo	零售
+Ver modelos no início	在首页查看模板
+Wizard de Impressão	打印向导
+ZPL (Zebra)	ZPL (Zebra)
+Zebra / Ribbon (rolo)	Zebra / 碳带（卷纸）

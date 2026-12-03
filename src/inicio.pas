@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
-  LCLType, LazUTF8;
+  LCLType, LazUTF8, uIdioma;
 
 type
   { Native, keyboard-accessible illustrated cards. No external image files. }
@@ -52,6 +52,7 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure SelecionarImpressora(Tipo: Integer);
+    procedure AtualizarIdioma;
     property TipoImpressora: Integer read FTipo;
     property AoAbrirModelo: TNotifyEvent read FAbrir write FAbrir;
   end;
@@ -257,10 +258,10 @@ begin
     if Selecionado then
     begin
       Canvas.Font.Style := [fsBold];
-      Canvas.TextRect(Rect(102, Height-24, Width-10, Height-6), 102, Height-24, 'SELECIONADA', Estilo);
+      Canvas.TextRect(Rect(102, Height-24, Width-10, Height-6), 102, Height-24, Tr('SELECIONADA'), Estilo);
     end
     else
-      Canvas.TextRect(Rect(102, Height-24, Width-10, Height-6), 102, Height-24, 'Selecionar', Estilo);
+      Canvas.TextRect(Rect(102, Height-24, Width-10, Height-6), 102, Height-24, Tr('Selecionar'), Estilo);
     Canvas.Brush.Style := bsSolid;
     Exit;
   end;
@@ -273,16 +274,16 @@ begin
   if Impressora then
   begin
     if Selecionado then
-      Canvas.TextRect(Rect(8, Height-27, Width-8, Height-7), 8, Height-27, 'SELECIONADA', Estilo)
+      Canvas.TextRect(Rect(8, Height-27, Width-8, Height-7), 8, Height-27, Tr('SELECIONADA'), Estilo)
     else
-      Canvas.TextRect(Rect(8, Height-27, Width-8, Height-7), 8, Height-27, 'Selecionar', Estilo);
+      Canvas.TextRect(Rect(8, Height-27, Width-8, Height-7), 8, Height-27, Tr('Selecionar'), Estilo);
   end
   else if Tag = 1002 then
-    Canvas.TextRect(Rect(8, Height-27, Width-8, Height-7), 8, Height-27, 'Importar etiqueta  >', Estilo)
+    Canvas.TextRect(Rect(8, Height-27, Width-8, Height-7), 8, Height-27, Tr('Importar etiqueta  >'), Estilo)
   else if Tag = 1000 then
-    Canvas.TextRect(Rect(8, Height-27, Width-8, Height-7), 8, Height-27, 'Personalizar QR Code  >', Estilo)
+    Canvas.TextRect(Rect(8, Height-27, Width-8, Height-7), 8, Height-27, Tr('Personalizar QR Code  >'), Estilo)
   else
-    Canvas.TextRect(Rect(8, Height-27, Width-8, Height-7), 8, Height-27, 'Criar etiqueta  >', Estilo);
+    Canvas.TextRect(Rect(8, Height-27, Width-8, Height-7), 8, Height-27, Tr('Criar etiqueta  >'), Estilo);
   Canvas.Brush.Style := bsSolid;
 end;
 
@@ -335,8 +336,8 @@ begin
   FArea.Color := Fundo;
   FArea.SetBounds(0, 0, 1000, 1000);
 
-  FCabecalho := Rotulo('Etiquetas', 22, True, FColuna);
-  FPasso1 := Rotulo('1  Tipo de impressora', 13, True, FColuna);
+  FCabecalho := Rotulo(Tr('Etiquetas'), 22, True, FColuna);
+  FPasso1 := Rotulo(Tr('1  Tipo de impressora'), 13, True, FColuna);
   for I := 0 to 3 do
   begin
     FImpressoras[I] := TCartaoInicio.Create(Self);
@@ -346,8 +347,8 @@ begin
       Impressora := True;
       Compacto := True;
       Ilustracao := I;
-      Titulo := NomesImp[I];
-      Detalhe := InfoImp[I];
+      Titulo := Tr(NomesImp[I]);
+      Detalhe := Tr(InfoImp[I]);
       Tag := I;
       OnClick := @ImpressoraClick;
       AccessibleName := Titulo;
@@ -356,19 +357,22 @@ begin
   end;
   FResumo := Rotulo('', 9, False, FColuna);
   FResumo.Font.Color := Suave;
-  FPasso2 := Rotulo('2  O que você quer imprimir?', 15, True);
+  FPasso2 := Rotulo(Tr('2  O que você quer imprimir?'), 15, True);
   FBusca := TEdit.Create(Self);
   FBusca.Parent := FArea;
-  FBusca.TextHint := 'Buscar modelo de etiqueta...';
+  FBusca.TextHint := Tr('Buscar modelo de etiqueta...');
   FBusca.OnChange := @Filtrar;
   FFiltro := TComboBox.Create(Self);
   FFiltro.Parent := FArea;
   FFiltro.Style := csDropDownList;
-  FFiltro.Items.AddStrings(['Todas as finalidades', 'Varejo', 'Saúde', 'Logística', 'Identificação', 'Conteúdo digital']);
+  FFiltro.Items.AddStrings([
+    Tr('Todas as finalidades'), Tr('Varejo'), Tr('Saúde'),
+    Tr('Logística'), Tr('Identificação'), Tr('Conteúdo digital')
+  ]);
   FFiltro.ItemIndex := 0;
   FFiltro.OnChange := @Filtrar;
-  FVazio := Rotulo('Nenhum modelo encontrado. Altere a busca ou a finalidade.', 12, False);
-  FRodape := Rotulo('3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.', 10, False);
+  FVazio := Rotulo(Tr('Nenhum modelo encontrado. Altere a busca ou a finalidade.'), 12, False);
+  FRodape := Rotulo(Tr('3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.'), 10, False);
   FRodape.Font.Color := Suave;
   SelecionarImpressora(0);
 end;
@@ -384,14 +388,14 @@ var C: TCartaoInicio;
 begin
   C := TCartaoInicio.Create(Self);
   C.Parent := FArea;
-  C.Titulo := Nome;
-  C.Detalhe := Info;
-  C.Categoria := Grupo;
+  C.Titulo := Tr(Nome);
+  C.Detalhe := Tr(Info);
+  C.Categoria := Tr(Grupo);
   C.Ilustracao := Icone;
   C.Tag := Codigo;
   C.OnClick := FAbrir;
-  C.AccessibleName := Nome;
-  C.AccessibleDescription := Info;
+  C.AccessibleName := C.Titulo;
+  C.AccessibleDescription := C.Detalhe;
   FModelos.Add(C);
 end;
 
@@ -407,60 +411,60 @@ begin
   case FTipo of
     0:
     begin
-      S := 'Rolo adesivo / Ribbon';
+      S := Tr('Rolo adesivo / Ribbon');
       Modelo('Mercado Livre · envios', 'Importar etiqueta original PDF, ZIP ou ZPL', 'Logística', 5, 1002);
-      Modelo('Preços e gôndola', S + ' · preço por kg / litro', 'Varejo', 0, 7);
-      Modelo('Padaria e açougue', S + ' · código EAN-13', 'Varejo', 1, 8);
-      Modelo('Validade de produtos', S + ' · lote e conservação', 'Varejo', 2, 9);
-      Modelo('Tubos de coleta', S + ' · identificação de amostras', 'Saúde', 3, 0);
+      Modelo('Preços e gôndola', S + Tr(' · preço por kg / litro'), 'Varejo', 0, 7);
+      Modelo('Padaria e açougue', S + Tr(' · código EAN-13'), 'Varejo', 1, 8);
+      Modelo('Validade de produtos', S + Tr(' · lote e conservação'), 'Varejo', 2, 9);
+      Modelo('Tubos de coleta', S + Tr(' · identificação de amostras'), 'Saúde', 3, 0);
       Modelo('Lâminas de laboratório', 'Exclusivo Ribbon · biópsia e citologia (25×15 mm)', 'Saúde', 3, 1);
       Modelo('Bolsas de sangue', 'Exclusivo Ribbon · hemoterapia (100×70 mm)', 'Saúde', 4, 2);
       Modelo('Transporte biológico', 'Exclusivo Ribbon · UN 3373 (100×100 mm)', 'Saúde', 5, 3);
-      Modelo('Medicamentos', S + ' · posologia', 'Saúde', 4, 4);
-      Modelo('Dose unitária', S + ' · fracionamento', 'Saúde', 4, 5);
-      Modelo('Soro e infusão', S + ' · identificação hospitalar', 'Saúde', 4, 6);
-      Modelo('Envio e despacho', S + ' · volumes e destinatário (100×150 mm)', 'Logística', 5, 10);
-      Modelo('Etiqueta tipo ML (150 × 100 mm)', S + ' · 150 mm comprimento × 100 mm altura', 'Logística', 5, 13);
+      Modelo('Medicamentos', S + Tr(' · posologia'), 'Saúde', 4, 4);
+      Modelo('Dose unitária', S + Tr(' · fracionamento'), 'Saúde', 4, 5);
+      Modelo('Soro e infusão', S + Tr(' · identificação hospitalar'), 'Saúde', 4, 6);
+      Modelo('Envio e despacho', S + Tr(' · volumes e destinatário (100×150 mm)'), 'Logística', 5, 10);
+      Modelo('Etiqueta tipo ML (150 × 100 mm)', S + Tr(' · 150 mm comprimento × 100 mm altura'), 'Logística', 5, 13);
       Modelo('Patrimônio e ativo fixo', 'Exclusivo Ribbon · etiqueta durável (50×25 mm)', 'Identificação', 1, 14);
-      Modelo('Crachá de visitante', S + ' · visitante / acompanhante', 'Identificação', 6, 11);
-      Modelo('Crachá com foto', S + ' · funcionário / operador', 'Identificação', 6, 12);
+      Modelo('Crachá de visitante', S + Tr(' · visitante / acompanhante'), 'Identificação', 6, 11);
+      Modelo('Crachá com foto', S + Tr(' · funcionário / operador'), 'Identificação', 6, 12);
       Modelo('Pulseiras de bebê', 'Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm', 'Saúde', 6, 1001);
     end;
     1:
     begin
-      S := 'Bobina térmica 80 mm';
+      S := Tr('Bobina térmica 80 mm');
       Modelo('Comanda e pedido 80 mm', 'Exclusivo Térmica 80 col · cozinha e balcão', 'Varejo', 1, 15);
       Modelo('Senha de atendimento 80 mm', 'Exclusivo Térmica 80 col · recepção e fila', 'Identificação', 6, 16);
-      Modelo('Preços e gôndola', S + ' · preço por kg / litro', 'Varejo', 0, 7);
-      Modelo('Padaria e açougue', S + ' · código EAN-13', 'Varejo', 1, 8);
-      Modelo('Validade de produtos', S + ' · lote e conservação', 'Varejo', 2, 9);
-      Modelo('Tubos / comprovante coleta', S + ' · identificação de amostras', 'Saúde', 3, 0);
-      Modelo('Transporte biológico', S + ' · identificação UN 3373', 'Saúde', 5, 3);
-      Modelo('Medicamentos', S + ' · posologia', 'Saúde', 4, 4);
-      Modelo('Dose unitária', S + ' · fracionamento', 'Saúde', 4, 5);
-      Modelo('Soro e infusão', S + ' · identificação hospitalar', 'Saúde', 4, 6);
-      Modelo('Envio e despacho', S + ' · volumes e destinatário', 'Logística', 5, 10);
-      Modelo('Etiqueta tipo ML (80 mm)', S + ' · expedição em bobina 80 col', 'Logística', 5, 13);
-      Modelo('Crachá de visitante', S + ' · visitante / acompanhante', 'Identificação', 6, 11);
-      Modelo('Crachá de operador', S + ' · portaria / funcionário', 'Identificação', 6, 12);
+      Modelo('Preços e gôndola', S + Tr(' · preço por kg / litro'), 'Varejo', 0, 7);
+      Modelo('Padaria e açougue', S + Tr(' · código EAN-13'), 'Varejo', 1, 8);
+      Modelo('Validade de produtos', S + Tr(' · lote e conservação'), 'Varejo', 2, 9);
+      Modelo('Tubos / comprovante coleta', S + Tr(' · identificação de amostras'), 'Saúde', 3, 0);
+      Modelo('Transporte biológico', S + Tr(' · identificação UN 3373'), 'Saúde', 5, 3);
+      Modelo('Medicamentos', S + Tr(' · posologia'), 'Saúde', 4, 4);
+      Modelo('Dose unitária', S + Tr(' · fracionamento'), 'Saúde', 4, 5);
+      Modelo('Soro e infusão', S + Tr(' · identificação hospitalar'), 'Saúde', 4, 6);
+      Modelo('Envio e despacho', S + Tr(' · volumes e destinatário'), 'Logística', 5, 10);
+      Modelo('Etiqueta tipo ML (80 mm)', S + Tr(' · expedição em bobina 80 col'), 'Logística', 5, 13);
+      Modelo('Crachá de visitante', S + Tr(' · visitante / acompanhante'), 'Identificação', 6, 11);
+      Modelo('Crachá de operador', S + Tr(' · portaria / funcionário'), 'Identificação', 6, 12);
     end;
     2:
     begin
-      S := 'Bobina 55 / 58 mm';
+      S := Tr('Bobina 55 / 58 mm');
       Modelo('Sacola e delivery 55 mm', 'Exclusivo 55/58 mm · entrega compacta', 'Logística', 5, 17);
       Modelo('Preço rápido corredor 55 mm', 'Exclusivo 55/58 mm · gôndola móvel', 'Varejo', 0, 18);
       Modelo('Comanda resumida 55 mm', 'Exclusivo 55/58 mm · pedido portátil', 'Varejo', 1, 19);
       Modelo('Senha / ticket portátil 55 mm', 'Exclusivo 55/58 mm · portaria e fila', 'Identificação', 6, 20);
-      Modelo('Preços e gôndola', S + ' · preço por kg / litro', 'Varejo', 0, 7);
-      Modelo('Padaria e açougue', S + ' · código EAN-13', 'Varejo', 1, 8);
-      Modelo('Validade de produtos', S + ' · lote e conservação', 'Varejo', 2, 9);
-      Modelo('Coleta domiciliar', S + ' · amostra portátil', 'Saúde', 3, 0);
-      Modelo('Medicamentos', S + ' · posologia', 'Saúde', 4, 4);
-      Modelo('Dose unitária', S + ' · beira-leito', 'Saúde', 4, 5);
-      Modelo('Soro e infusão', S + ' · identificação hospitalar', 'Saúde', 4, 6);
-      Modelo('Envio / sacola logística', S + ' · despacho compacto', 'Logística', 5, 10);
-      Modelo('Crachá de visitante', S + ' · passe rápido', 'Identificação', 6, 11);
-      Modelo('Crachá operador', S + ' · identificação compacta', 'Identificação', 6, 12);
+      Modelo('Preços e gôndola', S + Tr(' · preço por kg / litro'), 'Varejo', 0, 7);
+      Modelo('Padaria e açougue', S + Tr(' · código EAN-13'), 'Varejo', 1, 8);
+      Modelo('Validade de produtos', S + Tr(' · lote e conservação'), 'Varejo', 2, 9);
+      Modelo('Coleta domiciliar', S + Tr(' · amostra portátil'), 'Saúde', 3, 0);
+      Modelo('Medicamentos', S + Tr(' · posologia'), 'Saúde', 4, 4);
+      Modelo('Dose unitária', S + Tr(' · beira-leito'), 'Saúde', 4, 5);
+      Modelo('Soro e infusão', S + Tr(' · identificação hospitalar'), 'Saúde', 4, 6);
+      Modelo('Envio / sacola logística', S + Tr(' · despacho compacto'), 'Logística', 5, 10);
+      Modelo('Crachá de visitante', S + Tr(' · passe rápido'), 'Identificação', 6, 11);
+      Modelo('Crachá operador', S + Tr(' · identificação compacta'), 'Identificação', 6, 12);
     end;
   else
     begin
@@ -497,10 +501,46 @@ begin
     FImpressoras[I].Selecionado := I = Tipo;
     FImpressoras[I].Invalidate;
   end;
-  FResumo.Caption := NomesImp[Tipo] + ' selecionada. Os modelos ao lado serão abertos neste formato.';
+  FResumo.Caption := Tr(NomesImp[Tipo]) + Tr(' selecionada. Os modelos ao lado serão abertos neste formato.');
   Popular;
   OrganizarColuna(Self);
   Organizar(Self);
+end;
+
+procedure TInicio.AtualizarIdioma;
+var
+  I, SelFiltro: Integer;
+begin
+  FCabecalho.Caption := Tr('Etiquetas');
+  FPasso1.Caption := Tr('1  Tipo de impressora');
+  for I := 0 to 3 do
+  begin
+    FImpressoras[I].Titulo := Tr(NomesImp[I]);
+    FImpressoras[I].Detalhe := Tr(InfoImp[I]);
+    FImpressoras[I].AccessibleName := FImpressoras[I].Titulo;
+    FImpressoras[I].AccessibleDescription := FImpressoras[I].Detalhe;
+    FImpressoras[I].Invalidate;
+  end;
+  FPasso2.Caption := Tr('2  O que você quer imprimir?');
+  FBusca.TextHint := Tr('Buscar modelo de etiqueta...');
+  SelFiltro := FFiltro.ItemIndex;
+  FFiltro.Items.BeginUpdate;
+  try
+    FFiltro.Items.Clear;
+    FFiltro.Items.AddStrings([
+      Tr('Todas as finalidades'), Tr('Varejo'), Tr('Saúde'),
+      Tr('Logística'), Tr('Identificação'), Tr('Conteúdo digital')
+    ]);
+  finally
+    FFiltro.Items.EndUpdate;
+  end;
+  if (SelFiltro >= 0) and (SelFiltro < FFiltro.Items.Count) then
+    FFiltro.ItemIndex := SelFiltro
+  else
+    FFiltro.ItemIndex := 0;
+  FVazio.Caption := Tr('Nenhum modelo encontrado. Altere a busca ou a finalidade.');
+  FRodape.Caption := Tr('3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.');
+  SelecionarImpressora(FTipo);
 end;
 
 procedure TInicio.ImpressoraClick(Sender: TObject);

@@ -29,8 +29,8 @@
   <CompilerOptions>
     <Version Value="11"/>
     <SearchPaths>
-      <IncludeFiles Value="$(ProjOutDir);../../CHATGPT/pacote/AI Output;../../CHATGPT/pacote/AI Input/AISerial;../../CHATGPT/pacote/AI Image"/>
-      <OtherUnitFiles Value="../src;../../CHATGPT/pacote/AI Output;../../CHATGPT/pacote/AI Input/AISerial;../../CHATGPT/pacote/AI Image"/>
+      <IncludeFiles Value="$(ProjOutDir);../../CHATGPT/pacote/AI Output;../../CHATGPT/pacote/AI Input/AISerial;../../CHATGPT/pacote/AI Image;../../CHATGPT/pacote/AI"/>
+      <OtherUnitFiles Value="../src;../../CHATGPT/pacote/AI Output;../../CHATGPT/pacote/AI Input/AISerial;../../CHATGPT/pacote/AI Image;../../CHATGPT/pacote/AI"/>
       <UnitOutputDirectory Value="lib"/>
     </SearchPaths>
     <Target><Filename Value="testar_inicio"/></Target>

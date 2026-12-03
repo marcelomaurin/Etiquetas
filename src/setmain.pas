@@ -9,7 +9,7 @@ unit setmain;
 interface
 
 uses
-  Classes, SysUtils, funcoes;
+  Classes, SysUtils, {$IFDEF WINDOWS}Registry,{$ENDIF} funcoes, uIdioma;
 
 const
   filename = 'etiqueta.cfg';
@@ -46,6 +46,15 @@ type
     FLabCopies: integer;
     FLabSerialPort: string;
     FLabBaudRate: integer;
+    FIdioma: string;
+    // Parâmetros de IA para geração de imagens:
+    FIAImageProvider: string;
+    FIAImageModel: string;
+    FIAImageEndpoint: string;
+    FIAImageToken: string;
+    FIAImageWidth: integer;
+    FIAImageHeight: integer;
+    FIAImageQuality: string;
     procedure SetDevice(const Value: Boolean);
     procedure SetPOSX(value: integer);
     procedure SetPOSY(value: integer);
@@ -78,22 +87,113 @@ type
     property LabCopies: integer read FLabCopies write FLabCopies;
     property LabSerialPort: string read FLabSerialPort write FLabSerialPort;
     property LabBaudRate: integer read FLabBaudRate write FLabBaudRate;
+    property Idioma: string read FIdioma write FIdioma;
+    property IAImageProvider: string read FIAImageProvider write FIAImageProvider;
+    property IAImageModel: string read FIAImageModel write FIAImageModel;
+    property IAImageEndpoint: string read FIAImageEndpoint write FIAImageEndpoint;
+    property IAImageToken: string read FIAImageToken write FIAImageToken;
+    property IAImageWidth: integer read FIAImageWidth write FIAImageWidth;
+    property IAImageHeight: integer read FIAImageHeight write FIAImageHeight;
+    property IAImageQuality: string read FIAImageQuality write FIAImageQuality;
   end;
 
 var
   FSetMain: TSetMain;
 
-function BancoLocalPadrao: string;
+function BancoLocalPadrao(const AIdioma: string = ''): string;
+function EhBancoPadraoIdioma(const ACaminho: string): Boolean;
+function IdiomaInstaladorPadrao: string;
 
 implementation
 
-function BancoLocalPadrao: string;
-begin
+function IdiomaInstaladorPadrao: string;
+var
+  AppDir, ArqIdioma, Linha: string;
+  SL: TStringList;
+  I, P: Integer;
   {$IFDEF WINDOWS}
-  Result := 'C:\db\etiqueta.db';
-  {$ELSE}
-  Result := IncludeTrailingPathDelimiter(GetAppConfigDir(False)) + 'db' + PathDelim + 'etiqueta.db';
+  Reg: TRegistry;
   {$ENDIF}
+begin
+  Result := 'pt';
+  AppDir := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
+  for I := 0 to 1 do
+  begin
+    if I = 0 then
+      ArqIdioma := AppDir + 'idioma.cfg'
+    else
+      ArqIdioma := ExpandFileName(AppDir + '..' + PathDelim + 'idioma.cfg');
+
+    if FileExists(ArqIdioma) then
+    begin
+      SL := TStringList.Create;
+      try
+        SL.LoadFromFile(ArqIdioma);
+        for P := 0 to SL.Count - 1 do
+        begin
+          Linha := Trim(SL[P]);
+          if Pos('IDIOMA=', UpperCase(Linha)) = 1 then
+            Exit(NormalizarCodigoIdioma(Copy(Linha, 8, MaxInt)));
+          if Pos('IDIOMA:', UpperCase(Linha)) = 1 then
+            Exit(NormalizarCodigoIdioma(Copy(Linha, 8, MaxInt)));
+          if (Linha <> '') and (Linha[1] <> '#') and (Linha[1] <> ';') then
+            Exit(NormalizarCodigoIdioma(Linha));
+        end;
+      finally
+        SL.Free;
+      end;
+    end;
+  end;
+
+  {$IFDEF WINDOWS}
+  Reg := TRegistry.Create(KEY_READ);
+  try
+    Reg.RootKey := HKEY_CURRENT_USER;
+    if Reg.OpenKeyReadOnly('\Software\Maurinsoft\Etiquetas') and Reg.ValueExists('Language') then
+      Exit(NormalizarCodigoIdioma(Reg.ReadString('Language')));
+    Reg.CloseKey;
+    Reg.RootKey := HKEY_LOCAL_MACHINE;
+    if Reg.OpenKeyReadOnly('\Software\Maurinsoft\Etiquetas') and Reg.ValueExists('Language') then
+      Exit(NormalizarCodigoIdioma(Reg.ReadString('Language')));
+  finally
+    Reg.Free;
+  end;
+  {$ENDIF}
+end;
+
+function BancoLocalPadrao(const AIdioma: string = ''): string;
+var
+  Cod, NomeArq: string;
+begin
+  Cod := NormalizarCodigoIdioma(AIdioma);
+  if (Trim(AIdioma) = '') or (Cod = 'pt') then
+    NomeArq := 'etiqueta.db'
+  else
+    NomeArq := 'etiqueta_' + Cod + '.db';
+
+  {$IFDEF WINDOWS}
+  Result := 'C:\db\' + NomeArq;
+  {$ELSE}
+  Result := IncludeTrailingPathDelimiter(GetAppConfigDir(False)) + 'db' + PathDelim + NomeArq;
+  {$ENDIF}
+end;
+
+function EhBancoPadraoIdioma(const ACaminho: string): Boolean;
+var
+  S: string;
+  I: Integer;
+begin
+  S := Trim(ACaminho);
+  if S = '' then
+    Exit(True);
+  if SameText(S, BancoLocalPadrao('pt')) then
+    Exit(True);
+  for I := Low(IDIOMAS_SUPORTADOS) to High(IDIOMAS_SUPORTADOS) do
+  begin
+    if SameText(S, BancoLocalPadrao(IDIOMAS_SUPORTADOS[I].Codigo)) then
+      Exit(True);
+  end;
+  Result := False;
 end;
 
 procedure TSetMain.SetDevice(const Value: Boolean);
@@ -122,6 +222,14 @@ begin
   FLabCopies := 1;
   FLabSerialPort := 'COM1';
   FLabBaudRate := 9600;
+  FIdioma := IdiomaInstaladorPadrao;
+  FIAImageProvider := 'OpenAI';
+  FIAImageModel := 'gpt-image-1-mini';
+  FIAImageEndpoint := 'https://api.openai.com/v1/images/generations';
+  FIAImageToken := '';
+  FIAImageWidth := 1024;
+  FIAImageHeight := 1024;
+  FIAImageQuality := 'standard';
 
   ProgramDataPath := IncludeTrailingPathDelimiter(GetAppConfigDir(False)); // Define a pasta global de dados
   AppDir := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
@@ -134,7 +242,7 @@ begin
   FSQLLITEDLL := 'libsqlite3.so';
   {$ENDIF}
   {$ENDIF}
-  FDB := BancoLocalPadrao;
+  FDB := BancoLocalPadrao(FIdioma);
   FCSVFOLDER := ProgramDataPath + 'csv' + PathDelim + 'etiquetas.csv';
 end;
 
@@ -241,6 +349,41 @@ begin
 
   if BuscaChave(arquivo, 'LABBAUDRATE:', posicao) then
     FLabBaudRate := StrToIntDef(RetiraInfo(arquivo.Strings[posicao]), 9600);
+
+  if BuscaChave(arquivo, 'IDIOMA:', posicao) then
+    FIdioma := NormalizarCodigoIdioma(RetiraInfo(arquivo.Strings[posicao]))
+  else if (FIdioma <> 'pt') and SameText(Trim(FDB), BancoLocalPadrao('pt')) then
+    FDB := BancoLocalPadrao(FIdioma);
+
+  if BuscaChave(arquivo, 'IAIMG_PROVIDER:', posicao) then
+  begin
+    if Trim(RetiraInfo(arquivo.Strings[posicao])) <> '' then
+      FIAImageProvider := Trim(RetiraInfo(arquivo.Strings[posicao]));
+  end;
+
+  if BuscaChave(arquivo, 'IAIMG_MODEL:', posicao) then
+    FIAImageModel := Trim(RetiraInfo(arquivo.Strings[posicao]));
+
+  if BuscaChave(arquivo, 'IAIMG_URL:', posicao) then
+  begin
+    if Trim(RetiraInfo(arquivo.Strings[posicao])) <> '' then
+      FIAImageEndpoint := Trim(RetiraInfo(arquivo.Strings[posicao]));
+  end;
+
+  if BuscaChave(arquivo, 'IAIMG_TOKEN:', posicao) then
+    FIAImageToken := Trim(RetiraInfo(arquivo.Strings[posicao]));
+
+  if BuscaChave(arquivo, 'IAIMG_WIDTH:', posicao) then
+    FIAImageWidth := StrToIntDef(RetiraInfo(arquivo.Strings[posicao]), FIAImageWidth);
+
+  if BuscaChave(arquivo, 'IAIMG_HEIGHT:', posicao) then
+    FIAImageHeight := StrToIntDef(RetiraInfo(arquivo.Strings[posicao]), FIAImageHeight);
+
+  if BuscaChave(arquivo, 'IAIMG_QUALITY:', posicao) then
+  begin
+    if Trim(RetiraInfo(arquivo.Strings[posicao])) <> '' then
+      FIAImageQuality := Trim(RetiraInfo(arquivo.Strings[posicao]));
+  end;
 end;
 
 procedure TSetMain.IdentificaArquivo(flag: boolean);
@@ -259,6 +402,7 @@ begin
     Default();
     SalvaContexto(false);
   end;
+  DefinirIdioma(FIdioma);
 end;
 
 // Método construtor
@@ -296,6 +440,14 @@ begin
   arquivo.Append('LABCOPIES:' + IntToStr(FLabCopies));
   arquivo.Append('LABSERIALPORT:' + FLabSerialPort);
   arquivo.Append('LABBAUDRATE:' + IntToStr(FLabBaudRate));
+  arquivo.Append('IDIOMA:' + FIdioma);
+  arquivo.Append('IAIMG_PROVIDER:' + FIAImageProvider);
+  arquivo.Append('IAIMG_MODEL:' + FIAImageModel);
+  arquivo.Append('IAIMG_URL:' + FIAImageEndpoint);
+  arquivo.Append('IAIMG_TOKEN:' + FIAImageToken);
+  arquivo.Append('IAIMG_WIDTH:' + IntToStr(FIAImageWidth));
+  arquivo.Append('IAIMG_HEIGHT:' + IntToStr(FIAImageHeight));
+  arquivo.Append('IAIMG_QUALITY:' + FIAImageQuality);
 
   arquivo.SaveToFile(FPath + filename);
 end;

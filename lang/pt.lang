@@ -1,0 +1,402 @@
+# Etiquetas language pack: pt
+ selecionada. Os modelos ao lado serão abertos neste formato.	 selecionada. Os modelos ao lado serão abertos neste formato.
+ · 150 mm comprimento × 100 mm altura	 · 150 mm comprimento × 100 mm altura
+ · amostra portátil	 · amostra portátil
+ · beira-leito	 · beira-leito
+ · código EAN-13	 · código EAN-13
+ · despacho compacto	 · despacho compacto
+ · expedição em bobina 80 col	 · expedição em bobina 80 col
+ · fracionamento	 · fracionamento
+ · funcionário / operador	 · funcionário / operador
+ · identificação UN 3373	 · identificação UN 3373
+ · identificação compacta	 · identificação compacta
+ · identificação de amostras	 · identificação de amostras
+ · identificação hospitalar	 · identificação hospitalar
+ · lote e conservação	 · lote e conservação
+ · passe rápido	 · passe rápido
+ · portaria / funcionário	 · portaria / funcionário
+ · posologia	 · posologia
+ · preço por kg / litro	 · preço por kg / litro
+ · visitante / acompanhante	 · visitante / acompanhante
+ · volumes e destinatário	 · volumes e destinatário
+ · volumes e destinatário (100×150 mm)	 · volumes e destinatário (100×150 mm)
+%d porta(s) serial(is) detectada(s).	%d porta(s) serial(is) detectada(s).
+&Cancelar	&Cancelar
+&Editar	&Editar
+&Excluir	&Excluir
+&Fechar	&Fechar
+&Novo	&Novo
+&Salvar	&Salvar
++ Abrir Outro	+ Abrir Outro
+0. Modelos	0. Modelos
+1  Tipo de impressora	1  Tipo de impressora
+1. Editor Visual (Layout HTML)	1. Editor Visual (Layout HTML)
+1. Tipo de Impressora:	1. Tipo de Impressora:
+1. Visual & Empresa	1. Visual & Empresa
+2  O que você quer imprimir?	2  O que você quer imprimir?
+2. Eventos do Calendário	2. Eventos do Calendário
+2. Modelo e Tamanho da Etiqueta:	2. Modelo e Tamanho da Etiqueta:
+2. Máscara de Campos (Rótulos)	2. Máscara de Campos (Rótulos)
+3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.	3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.
+3. Configurações de Saída e Cópias:	3. Configurações de Saída e Cópias:
+3. Dados do Modelo (CRUD)	3. Dados do Modelo (CRUD)
+< Voltar	< Voltar
+A URL / Endpoint deve começar com http:// ou https://.	A URL / Endpoint deve começar com http:// ou https://.
+A importação do CSV terminou com erros em alguns registros.	A importação do CSV terminou com erros em alguns registros.
+Abril	Abril
+Abrir PDF para conferir e imprimir	Abrir PDF para conferir e imprimir
+Abrir registros	Abrir registros
+Address:	Address:
+Agosto	Agosto
+Alternar início / tela clássica	Alternar início / tela clássica
+Altura (mm)	Altura (mm)
+As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.
+Atendimento (Comanda / Senha)	Atendimento (Comanda / Senha)
+Atenção	Atenção
+Atualizar	Atualizar
+Atualizar Lista	Atualizar Lista
+Avançar >	Avançar >
+Aviso / identificação A4	Aviso / identificação A4
+Background (Imagem de Fundo):	Background (Imagem de Fundo):
+Bairro	Bairro
+Banco do idioma:	Banco do idioma:
+Biblioteca SQLite não encontrada. Configurando...	Biblioteca SQLite não encontrada. Configurando...
+Bobina compacta 55/58 mm (40–55 col)	Bobina compacta 55/58 mm (40–55 col)
+Bobina térmica 80 mm (PDV / balcão)	Bobina térmica 80 mm (PDV / balcão)
+Bolsas de sangue	Bolsas de sangue
+Buscar	Buscar
+Buscar modelo de etiqueta...	Buscar modelo de etiqueta...
+Buscar modelo...	Buscar modelo...
+Buscar nos registros...	Buscar nos registros...
+CONFIRMAR E IMPRIMIR	CONFIRMAR E IMPRIMIR
+Cadastro	Cadastro
+Cadastro de Enderecos (Direct Mail)	Cadastro de Enderecos (Direct Mail)
+Cadastro de Rotulos / Farmacia	Cadastro de Rotulos / Farmacia
+Cadastros	Cadastros
+Cadastros — Tabelas de apoio das etiquetas	Cadastros — Tabelas de apoio das etiquetas
+Calendário %s %d	Calendário %s %d
+Calendário Empresarial A4	Calendário Empresarial A4
+Calendário de Atividades e Eventos	Calendário de Atividades e Eventos
+Calendário mensal com eventos, logo da empresa e background	Calendário mensal com eventos, logo da empresa e background
+Cancelar	Cancelar
+Cartaz de oferta A4	Cartaz de oferta A4
+Cidade	Cidade
+Close	Close
+Clássicos	Clássicos
+Coleta domiciliar	Coleta domiciliar
+Coluna inicial:	Coluna inicial:
+Comanda e pedido 80 mm	Comanda e pedido 80 mm
+Comanda resumida 55 mm	Comanda resumida 55 mm
+Company or Person:	Company or Person:
+Configurando...	Configurando...
+Configuration	Configuration
+Configuração de IA de Imagem válida (%s / %s).	Configuração de IA de Imagem válida (%s / %s).
+Configurações	Configurações
+Confirmar Exclusão	Confirmar Exclusão
+Confirmar exclusão	Confirmar exclusão
+Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	Confirme a troca do idioma do banco de dados para o novo idioma selecionado?
+Conteúdo Digital: QR Code (Manuais e Vídeos)	Conteúdo Digital: QR Code (Manuais e Vídeos)
+Conteúdo digital	Conteúdo digital
+Convencional · Papel A4	Convencional · Papel A4
+Cor	Cor
+Crachá com foto	Crachá com foto
+Crachá de operador	Crachá de operador
+Crachá de visitante	Crachá de visitante
+Crachá operador	Crachá operador
+Crachá: Funcionário / Operador c/ Foto IA	Crachá: Funcionário / Operador c/ Foto IA
+Crachá: Visitante / Acompanhante Hospitalar	Crachá: Visitante / Acompanhante Hospitalar
+Crachás	Crachás
+Crachás e identificação	Crachás e identificação
+Criar etiqueta  >	Criar etiqueta  >
+Código de Barras	Código de Barras
+Código de Barras *	Código de Barras *
+Código de Barras EAN-13	Código de Barras EAN-13
+Código de Barras EAN-13 *	Código de Barras EAN-13 *
+Código de barras	Código de barras
+DEL DB	DEL DB
+DLL Library:	DLL Library:
+DOMINGO	DOMINGO
+Data	Data
+Data Base Connection Parameters\n\n\n\n\n 	Data Base Connection Parameters\n\n\n\n\n 
+Data Base:	Data Base:
+Data Nasc. / Idade / Sexo	Data Nasc. / Idade / Sexo
+Database Operations:	Database Operations:
+Database deleted	Database deleted
+Database not exist!	Database not exist!
+Descrição do Produto	Descrição do Produto
+Descrição do Produto *	Descrição do Produto *
+Desmarcar Todos	Desmarcar Todos
+Desmarcar todos	Desmarcar todos
+Despacho médico e laboratorial — 100 × 150 mm	Despacho médico e laboratorial — 100 × 150 mm
+Destinatário	Destinatário
+Dezembro	Dezembro
+Dimensão:	Dimensão:
+Documento	Documento
+Dose unitária	Dose unitária
+EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
+ESC/POS (térmica de bobina)	ESC/POS (térmica de bobina)
+Editar Modelo	Editar Modelo
+Emissão de Etiquetas — Assistente em 3 Etapas	Emissão de Etiquetas — Assistente em 3 Etapas
+Endereço de Entrega	Endereço de Entrega
+Envelopes e expedição	Envelopes e expedição
+Enviar ZPL à impressora Zebra	Enviar ZPL à impressora Zebra
+Envio / sacola logística	Envio / sacola logística
+Envio e despacho	Envio e despacho
+Escolher imagem...	Escolher imagem...
+Escolher logo...	Escolher logo...
+Etiqueta tipo ML (150 × 100 mm)	Etiqueta tipo ML (150 × 100 mm)
+Etiqueta tipo ML (80 mm)	Etiqueta tipo ML (80 mm)
+Etiqueta tipo ML em A4 (150 × 100 mm)	Etiqueta tipo ML em A4 (150 × 100 mm)
+Etiquetas	Etiquetas
+Etiquetas Maurinsoft — Supermercados, Varejo, Hospitais e Laboratórios	Etiquetas Maurinsoft — Supermercados, Varejo, Hospitais e Laboratórios
+Etiquetas adesivas com ou sem ribbon	Etiquetas adesivas com ou sem ribbon
+Evento	Evento
+Exame / Material	Exame / Material
+Exame laboratorial — 51 × 25 mm	Exame laboratorial — 51 × 25 mm
+Excluir	Excluir
+Exclusivo 55/58 mm · entrega compacta	Exclusivo 55/58 mm · entrega compacta
+Exclusivo 55/58 mm · gôndola móvel	Exclusivo 55/58 mm · gôndola móvel
+Exclusivo 55/58 mm · pedido portátil	Exclusivo 55/58 mm · pedido portátil
+Exclusivo 55/58 mm · portaria e fila	Exclusivo 55/58 mm · portaria e fila
+Exclusivo Papel A4 / Carta (Laser e Jato)	Exclusivo Papel A4 / Carta (Laser e Jato)
+Exclusivo Papel A4 · 2 por folha (150 × 100 mm)	Exclusivo Papel A4 · 2 por folha (150 × 100 mm)
+Exclusivo Papel A4 · folha A4 inteira para caixa/setor	Exclusivo Papel A4 · folha A4 inteira para caixa/setor
+Exclusivo Papel A4 · folha inteira de oferta	Exclusivo Papel A4 · folha inteira de oferta
+Exclusivo Ribbon · UN 3373 (100×100 mm)	Exclusivo Ribbon · UN 3373 (100×100 mm)
+Exclusivo Ribbon · biópsia e citologia (25×15 mm)	Exclusivo Ribbon · biópsia e citologia (25×15 mm)
+Exclusivo Ribbon · etiqueta durável (50×25 mm)	Exclusivo Ribbon · etiqueta durável (50×25 mm)
+Exclusivo Ribbon · hemoterapia (100×70 mm)	Exclusivo Ribbon · hemoterapia (100×70 mm)
+Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm
+Exclusivo Térmica 80 col · cozinha e balcão	Exclusivo Térmica 80 col · cozinha e balcão
+Exclusivo Térmica 80 col · recepção e fila	Exclusivo Térmica 80 col · recepção e fila
+Exportar CSV	Exportar CSV
+Exportar CSV...	Exportar CSV...
+Exportação concluída	Exportação concluída
+Fail in Import CSV	Fail in Import CSV
+Falha ao conectar ao banco de dados	Falha ao conectar ao banco de dados
+Falha ao conectar ao banco de dados: 	Falha ao conectar ao banco de dados: 
+Farmácia Hospitalar: Dose Unitária / Fracionamento	Farmácia Hospitalar: Dose Unitária / Fracionamento
+Farmácia: Medicamento Avulso / Posologia	Farmácia: Medicamento Avulso / Posologia
+Fechar	Fechar
+Ferramentas	Ferramentas
+Fevereiro	Fevereiro
+Filtrar	Filtrar
+Gerador de Recibos e Modelos	Gerador de Recibos e Modelos
+Gerador de recibos, receitas e dispensas médicas em A4	Gerador de recibos, receitas e dispensas médicas em A4
+Gerenciar registros — 	Gerenciar registros — 
+Gerenciar todas as tabelas...	Gerenciar todas as tabelas...
+Grupo Sanguíneo ABO / Fator Rh	Grupo Sanguíneo ABO / Fator Rh
+Hemocomponente	Hemocomponente
+Hospital & Farmácia	Hospital & Farmácia
+Hospitalar: Rótulo de Soro / Infusão EV	Hospitalar: Rótulo de Soro / Infusão EV
+IA de Imagem	IA de Imagem
+Identificação	Identificação
+Idioma	Idioma
+Idioma do aplicativo	Idioma do aplicativo
+Idioma:	Idioma:
+Import Database Options	Import Database Options
+Importar / Exportar CSV...	Importar / Exportar CSV...
+Importar CSV	Importar CSV
+Importar CSV...	Importar CSV...
+Importar arquivo de etiqueta	Importar arquivo de etiqueta
+Importar dados (telas clássicas)	Importar dados (telas clássicas)
+Importar etiqueta  >	Importar etiqueta  >
+Importar etiqueta original PDF em folha A4	Importar etiqueta original PDF em folha A4
+Importar etiqueta original PDF, ZIP ou ZPL	Importar etiqueta original PDF, ZIP ou ZPL
+Importação concluída	Importação concluída
+Importação do CSV de produtos concluída com sucesso.	Importação do CSV de produtos concluída com sucesso.
+Importação do CSV realizada com sucesso.	Importação do CSV realizada com sucesso.
+Impressoras	Impressoras
+Imprimir	Imprimir
+Imprimir A4	Imprimir A4
+Imprimir Direto (POS / ZPL)	Imprimir Direto (POS / ZPL)
+Imprimir Gráfico (Windows)	Imprimir Gráfico (Windows)
+Informe a descrição do evento.	Informe a descrição do evento.
+Informe ou selecione um modelo de IA de Imagem.	Informe ou selecione um modelo de IA de Imagem.
+Inverter seleção	Inverter seleção
+Janeiro	Janeiro
+Julho	Julho
+Junho	Junho
+Laboratório	Laboratório
+Laboratório: Bolsa de Sangue / Hemoterapia	Laboratório: Bolsa de Sangue / Hemoterapia
+Laboratório: Lâmina de Biópsia / Citologia	Laboratório: Lâmina de Biópsia / Citologia
+Laboratório: Transporte Biológico UN 3373	Laboratório: Transporte Biológico UN 3373
+Laboratório: Tubo de Coleta / Vacutainer	Laboratório: Tubo de Coleta / Vacutainer
+Largura (mm)	Largura (mm)
+Layout CSV not valid!	Layout CSV not valid!
+Limpar	Limpar
+Limpar filtro	Limpar filtro
+Limpar tabela	Limpar tabela
+Linha inicial na folha:	Linha inicial na folha:
+Link, título, texto e imagem em uma etiqueta	Link, título, texto e imagem em uma etiqueta
+Localizar tabela:	Localizar tabela:
+Logística	Logística
+Logística / Envio	Logística / Envio
+Logística: Envio e Despacho de Produtos (Volumes)	Logística: Envio e Despacho de Produtos (Volumes)
+Logística: Etiqueta Tipo ML (150 x 100 mm)	Logística: Etiqueta Tipo ML (150 x 100 mm)
+Lâminas de laboratório	Lâminas de laboratório
+Lâminas e microtubos	Lâminas e microtubos
+Maio	Maio
+Mais ▾	Mais ▾
+Mala direta	Mala direta
+Manuais e vídeos · QR Code	Manuais e vídeos · QR Code
+Marcar Todos	Marcar Todos
+Marcar todos	Marcar todos
+Março	Março
+Medicamento + Concentração	Medicamento + Concentração
+Medicamentos	Medicamentos
+Mercado Livre · PDF A4	Mercado Livre · PDF A4
+Mercado Livre · envios	Mercado Livre · envios
+Mercado Livre · importar etiqueta de envio	Mercado Livre · importar etiqueta de envio
+Modelo (selecione ou digite):	Modelo (selecione ou digite):
+Modelo personalizado "%s" no provedor %s.	Modelo personalizado "%s" no provedor %s.
+Mostrar apenas eventos do mês/ano selecionado	Mostrar apenas eventos do mês/ano selecionado
+Mostrar token	Mostrar token
+Máscara de rótulos salva e tags atualizadas.	Máscara de rótulos salva e tags atualizadas.
+Nenhum (branco)	Nenhum (branco)
+Nenhum logo carregado.	Nenhum logo carregado.
+Nenhum modelo encontrado. Altere a busca ou a finalidade.	Nenhum modelo encontrado. Altere a busca ou a finalidade.
+Nenhum registro cadastrado	Nenhum registro cadastrado
+Nenhuma	Nenhuma
+Nenhuma porta serial detectada. Você pode digitar manualmente (ex: COM3).	Nenhuma porta serial detectada. Você pode digitar manualmente (ex: COM3).
+Nome	Nome
+Nome do Modelo	Nome do Modelo
+Nome do Paciente	Nome do Paciente
+Nome do Paciente *	Nome do Paciente *
+Novembro	Novembro
+Novo	Novo
+Novo Evento	Novo Evento
+Novo Modelo	Novo Modelo
+Novo Registro	Novo Registro
+Novo registro	Novo registro
+Não foi possível criar a pasta do banco de dados	Não foi possível criar a pasta do banco de dados
+Não há registros cadastrados para imprimir.	Não há registros cadastrados para imprimir.
+O provedor %s exige Token / Chave API.	O provedor %s exige Token / Chave API.
+Observação	Observação
+Outros	Outros
+Outubro	Outubro
+PIX Brazil	PIX Brazil
+Padaria e açougue	Padaria e açougue
+Padrão Windows (driver instalado)	Padrão Windows (driver instalado)
+Passo 1	Passo 1
+Passo 1 de 3 — Impressora e Tamanho da Etiqueta	Passo 1 de 3 — Impressora e Tamanho da Etiqueta
+Passo 2	Passo 2
+Passo 2 de 3 — Dados, Cadastro (CRUD) e Seleção de Itens	Passo 2 de 3 — Dados, Cadastro (CRUD) e Seleção de Itens
+Passo 3	Passo 3
+Passo 3 de 3 — Pré-visualização e Impressão	Passo 3 de 3 — Pré-visualização e Impressão
+Patrimônio e ativo fixo	Patrimônio e ativo fixo
+Personalizar QR Code  >	Personalizar QR Code  >
+Pesquisar:	Pesquisar:
+Pimaco 6180 · 30 por folha	Pimaco 6180 · 30 por folha
+Pimaco A4248 · 96 por folha A4	Pimaco A4248 · 96 por folha A4
+Pimaco A4251 · 65 por folha A4	Pimaco A4251 · 65 por folha A4
+Pimaco A4255 · 27 por folha A4	Pimaco A4255 · 27 por folha A4
+Pimaco A4260 · 21 por folha A4	Pimaco A4260 · 21 por folha A4
+Pimaco A4262 · 14 por folha A4	Pimaco A4262 · 14 por folha A4
+Pimaco A4263 · 10 por folha A4	Pimaco A4263 · 10 por folha A4
+Pimaco A4268 · 4 por folha A4	Pimaco A4268 · 4 por folha A4
+Pimaco Carta 6182 · 14 por folha	Pimaco Carta 6182 · 14 por folha
+Porta Serial:	Porta Serial:
+Posologia / Instrução de Uso	Posologia / Instrução de Uso
+Preferências	Preferências
+Preço de Venda	Preço de Venda
+Preço de Venda *	Preço de Venda *
+Preço rápido corredor 55 mm	Preço rápido corredor 55 mm
+Preços e gôndola	Preços e gôndola
+Preços em folha Carta	Preços em folha Carta
+Print Direct Mail	Print Direct Mail
+Print Setup	Print Setup
+Print Setup:	Print Setup:
+Provedor:	Provedor:
+Pré-visualizar	Pré-visualizar
+Pré-visualizar (FortesReport)	Pré-visualizar (FortesReport)
+Pré-visualizar / Imprimir Folha Pimaco	Pré-visualizar / Imprimir Folha Pimaco
+Prévia A4 (Report)	Prévia A4 (Report)
+Pulseira de bebê — Zebra — 25 × 285,03 mm	Pulseira de bebê — Zebra — 25 × 285,03 mm
+Pulseiras de bebê	Pulseiras de bebê
+QR Code e PIX	QR Code e PIX
+QUARTA	QUARTA
+QUINTA	QUINTA
+Qtd. de etiquetas:	Qtd. de etiquetas:
+Qualidade:	Qualidade:
+Rede TCP/IP	Rede TCP/IP
+Registrar	Registrar
+Registro	Registro
+Registro excluido com sucesso.	Registro excluido com sucesso.
+Registro salvo com sucesso!	Registro salvo com sucesso!
+Registros	Registros
+Remetente	Remetente
+Remover logo	Remover logo
+Renomear	Renomear
+Requer Token/API Key	Requer Token/API Key
+Responsável / Setor	Responsável / Setor
+Ribbon / Zebra: Patrimônio e Ativo Fixo (50 x 25 mm)	Ribbon / Zebra: Patrimônio e Ativo Fixo (50 x 25 mm)
+Rolo adesivo / Ribbon	Rolo adesivo / Ribbon
+Rótulos Configurados	Rótulos Configurados
+SEGUNDA	SEGUNDA
+SELECIONADA	SELECIONADA
+SEXTA	SEXTA
+Sacola e delivery 55 mm	Sacola e delivery 55 mm
+Sair	Sair
+Salva no banco	Salva no banco
+Salvar	Salvar
+Salvar Modelo	Salvar Modelo
+Salvar Máscara e Atualizar	Salvar Máscara e Atualizar
+Salvar PNG	Salvar PNG
+Salvar Registro	Salvar Registro
+Salvar imagem PNG	Salvar imagem PNG
+Salvar na tabela	Salvar na tabela
+Save	Save
+Saúde	Saúde
+Selecionar	Selecionar
+Selecionar Dados	Selecionar Dados
+Selecionar Tipo de Impressora	Selecionar Tipo de Impressora
+Selecione um modelo da lista ou digite o identificador desejado.	Selecione um modelo da lista ou digite o identificador desejado.
+Sender	Sender
+Senha / ticket portátil 55 mm	Senha / ticket portátil 55 mm
+Senha de atendimento 80 mm	Senha de atendimento 80 mm
+Serial / USB-Serial	Serial / USB-Serial
+Servidor local / sem API Key obrigatória	Servidor local / sem API Key obrigatória
+Setembro	Setembro
+Setor	Setor
+Setup de Impressao	Setup de Impressao
+Sobre	Sobre
+Soro e farmácia	Soro e farmácia
+Soro e infusão	Soro e infusão
+Supermercado / Varejo	Supermercado / Varejo
+Supermercado/Saúde: Validade ANVISA RDC 216	Supermercado/Saúde: Validade ANVISA RDC 216
+Supermercado: Balança Padaria/Açougue (EAN-13)	Supermercado: Balança Padaria/Açougue (EAN-13)
+Supermercado: Gôndola Preço + Kg/Litro	Supermercado: Gôndola Preço + Kg/Litro
+SÁBADO	SÁBADO
+TERÇA	TERÇA
+TSPL (TSC / Argox / Elgin)	TSPL (TSC / Argox / Elgin)
+Tabela limpa	Tabela limpa
+Texto de Apoio	Texto de Apoio
+Tickets	Tickets
+Todas as finalidades	Todas as finalidades
+Todos	Todos
+Token / Chave API:	Token / Chave API:
+Transporte biológico	Transporte biológico
+Tubos / comprovante coleta	Tubos / comprovante coleta
+Tubos de coleta	Tubos de coleta
+Térmica 55 / 58 mm	Térmica 55 / 58 mm
+Térmica 55/58 mm: Comanda Resumida Portátil	Térmica 55/58 mm: Comanda Resumida Portátil
+Térmica 55/58 mm: Preço Rápido de Corredor	Térmica 55/58 mm: Preço Rápido de Corredor
+Térmica 55/58 mm: Sacola / Delivery Compacta	Térmica 55/58 mm: Sacola / Delivery Compacta
+Térmica 55/58 mm: Senha / Ticket Portátil	Térmica 55/58 mm: Senha / Ticket Portátil
+Térmica 80 col: Comanda / Pedido de Cozinha e Balcão	Térmica 80 col: Comanda / Pedido de Cozinha e Balcão
+Térmica 80 col: Senha / Ficha de Atendimento	Térmica 80 col: Senha / Ficha de Atendimento
+Térmica 80 mm (80 col)	Térmica 80 mm (80 col)
+Título	Título
+URL / Endpoint:	URL / Endpoint:
+URL Padrão	URL Padrão
+Usar na Emissão	Usar na Emissão
+VOLTAR	VOLTAR
+Validade	Validade
+Validade de produtos	Validade de produtos
+Validar configuração	Validar configuração
+Varejo	Varejo
+Ver modelos no início	Ver modelos no início
+Wizard de Impressão	Wizard de Impressão
+ZPL (Zebra)	ZPL (Zebra)
+Zebra / Ribbon (rolo)	Zebra / Ribbon (rolo)

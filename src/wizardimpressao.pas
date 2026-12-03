@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ExtCtrls, ComCtrls, Spin, Grids, LCLType, tabelafinalidade, crudfinalidade;
+  ExtCtrls, ComCtrls, Spin, Grids, LCLType, tabelafinalidade, crudfinalidade, uIdioma;
 
 type
   TModoImpressaoWizard = (
@@ -430,6 +430,7 @@ begin
   CarregarRegistrosFiltrados;
   AtualizarResumoModo;
   AtualizarPassoUI;
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmWizardImpressao.PopularColunasFiltro;

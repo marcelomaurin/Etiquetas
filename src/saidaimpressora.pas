@@ -16,7 +16,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Controls, StdCtrls, ExtCtrls, Spin, Dialogs, Printers,
-  aiposprinter, imp_generico, aiserial;
+  aiposprinter, imp_generico, aiserial, uIdioma;
 
 type
   TArrayProtocolos = array of TPrinterProtocol;
@@ -90,11 +90,11 @@ const
 function NomeProtocolo(AProtocolo: TPrinterProtocol): string;
 begin
   case AProtocolo of
-    ppNative: Result := 'Padrão Windows (driver instalado)';
-    ppEscPos: Result := 'ESC/POS (térmica de bobina)';
-    ppZpl:    Result := 'ZPL (Zebra)';
-    ppEpl:    Result := 'EPL (Zebra / Eltron)';
-    ppTspl:   Result := 'TSPL (TSC / Argox / Elgin)';
+    ppNative: Result := Tr('Padrão Windows (driver instalado)');
+    ppEscPos: Result := Tr('ESC/POS (térmica de bobina)');
+    ppZpl:    Result := Tr('ZPL (Zebra)');
+    ppEpl:    Result := Tr('EPL (Zebra / Eltron)');
+    ppTspl:   Result := Tr('TSPL (TSC / Argox / Elgin)');
   else
     Result := 'Protocolo ' + IntToStr(Ord(AProtocolo));
   end;
@@ -193,6 +193,7 @@ begin
 
   DefinirProtocolos([ppNative, ppEscPos, ppZpl, ppEpl, ppTspl]);
   CarregarImpressorasWindows;
+  TraduzirControle(Self);
   Reorganizar;
 end;
 

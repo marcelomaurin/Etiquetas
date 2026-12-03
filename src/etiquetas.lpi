@@ -22,8 +22,8 @@
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <MajorVersionNr Value="1"/>
-      <MinorVersionNr Value="24"/>
-      <StringTable ProductName="Etiquetas" ProductVersion="0124" FileDescription="Etiquetas 0124"/>
+      <MinorVersionNr Value="30"/>
+      <StringTable ProductName="Etiquetas" ProductVersion="0130" FileDescription="Etiquetas 0130"/>
     </VersionInfo>
     <BuildModes Count="1">
       <Item1 Name="Default" Default="True"/>
@@ -64,7 +64,7 @@
         <PackageName Value="LCL"/>
       </Item9>
     </RequiredPackages>
-    <Units Count="37">
+    <Units Count="38">
       <Unit0>
         <Filename Value="etiquetas.lpr"/>
         <IsPartOfProject Value="True"/>
@@ -268,6 +268,10 @@
         <Filename Value="calendario.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit36>
+      <Unit37>
+        <Filename Value="uIdioma.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit37>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
@@ -277,8 +281,8 @@
       <Filename Value="etiquetas"/>
     </Target>
     <SearchPaths>
-      <IncludeFiles Value="$(ProjOutDir);..\..\CHATGPT\pacote\AI Output;..\..\CHATGPT\pacote\AI Input\AISerial;..\..\CHATGPT\pacote\AI Image"/>
-      <OtherUnitFiles Value="..\..\CHATGPT\pacote\AI Output;..\..\CHATGPT\pacote\AI Input\AISerial;..\..\CHATGPT\pacote\AI Image"/>
+      <IncludeFiles Value="$(ProjOutDir);..\..\CHATGPT\pacote\AI Output;..\..\CHATGPT\pacote\AI Input\AISerial;..\..\CHATGPT\pacote\AI Image;..\..\CHATGPT\pacote\AI"/>
+      <OtherUnitFiles Value="..\..\CHATGPT\pacote\AI Output;..\..\CHATGPT\pacote\AI Input\AISerial;..\..\CHATGPT\pacote\AI Image;..\..\CHATGPT\pacote\AI"/>
       <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
     <Linking>

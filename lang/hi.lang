@@ -1,0 +1,402 @@
+# Etiquetas language pack: hi
+ selecionada. Os modelos ao lado serão abertos neste formato.	 चयनित। दाईं ओर के टेम्पलेट इसी प्रारूप में खुलेंगे।
+ · 150 mm comprimento × 100 mm altura	 · 150 मिमी लंबाई × 100 मिमी ऊंचाई
+ · amostra portátil	 · पोर्टेबल नमूना
+ · beira-leito	 · बेडसाइड
+ · código EAN-13	 · EAN-13 कोड
+ · despacho compacto	 · कॉम्पैक्ट प्रेषण
+ · expedição em bobina 80 col	 · 80 कॉलम रोल पर शिपिंग
+ · fracionamento	 · विभाजन
+ · funcionário / operador	 · कर्मचारी / ऑपरेटर
+ · identificação UN 3373	 · UN 3373 पहचान
+ · identificação compacta	 · कॉम्पैक्ट पहचान
+ · identificação de amostras	 · नमूना पहचान
+ · identificação hospitalar	 · अस्पताल पहचान
+ · lote e conservação	 · बैच और भंडारण
+ · passe rápido	 · त्वरित पास
+ · portaria / funcionário	 · रिसेप्शन / कर्मचारी
+ · posologia	 · खुराक
+ · preço por kg / litro	 · मूल्य प्रति किग्रा / लीटर
+ · visitante / acompanhante	 · विज़िटर / अटेंडेंट
+ · volumes e destinatário	 · पैकेज और प्राप्तकर्ता
+ · volumes e destinatário (100×150 mm)	 · पैकेज और प्राप्तकर्ता (100×150 मिमी)
+%d porta(s) serial(is) detectada(s).	%d सीरियल पोर्ट मिले।
+&Cancelar	रद्द करें (&C)
+&Editar	संपादित (&E)
+&Excluir	हटाएं (&D)
+&Fechar	बंद करें (&C)
+&Novo	नया (&N)
+&Salvar	सहेजें (&S)
++ Abrir Outro	+ अन्य खोलें
+0. Modelos	0. टेम्पलेट
+1  Tipo de impressora	1  प्रिंटर प्रकार
+1. Editor Visual (Layout HTML)	1. विज़ुअल संपादक (HTML)
+1. Tipo de Impressora:	1. प्रिंटर प्रकार:
+1. Visual & Empresa	1. विज़ुअल और कंपनी
+2  O que você quer imprimir?	2  आप क्या प्रिंट करना चाहते हैं?
+2. Eventos do Calendário	2. कैलेंडर इवेंट्स
+2. Modelo e Tamanho da Etiqueta:	2. लेबल मॉडल और आकार:
+2. Máscara de Campos (Rótulos)	2. फ़ील्ड मास्क (लेबल)
+3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.	3  सामग्री भरें, पूर्वावलोकन देखें और प्रिंट करें। प्रिंट विंडो में डिवाइस और पेपर चुनें।
+3. Configurações de Saída e Cópias:	3. आउटपुट सेटिंग्स और प्रतियां:
+3. Dados do Modelo (CRUD)	3. टेम्पलेट डेटा (CRUD)
+< Voltar	< पीछे
+A URL / Endpoint deve começar com http:// ou https://.	URL / एंडपॉइंट http:// या https:// से शुरू होना चाहिए।
+A importação do CSV terminou com erros em alguns registros.	CSV आयात कुछ रिकॉर्ड में त्रुटियों के साथ समाप्त हुआ।
+Abril	अप्रैल
+Abrir PDF para conferir e imprimir	जांचने और प्रिंट करने के लिए PDF खोलें
+Abrir registros	रिकॉर्ड खोलें
+Address:	पता:
+Agosto	अगस्त
+Alternar início / tela clássica	प्रारंभ / क्लासिक दृश्य बदलें
+Altura (mm)	ऊंचाई (मिमी)
+As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	तालिकाएं प्रत्येक लेबल टेम्पलेट को प्रिंट करने के लिए उपयोग किए जाने वाले रिकॉर्ड सहेजती हैं।
+Atendimento (Comanda / Senha)	सेवा (ऑर्डर / कतार)
+Atenção	ध्यान दें
+Atualizar	ताज़ा करें
+Atualizar Lista	सूची ताज़ा करें
+Avançar >	आगे >
+Aviso / identificação A4	A4 सूचना / पहचान
+Background (Imagem de Fundo):	पृष्ठभूमि (छवि):
+Bairro	मोहल्ला
+Banco do idioma:	भाषा DB:
+Biblioteca SQLite não encontrada. Configurando...	SQLite लाइब्रेरी नहीं मिली। कॉन्फ़िगर किया जा रहा है...
+Bobina compacta 55/58 mm (40–55 col)	कॉम्पैक्ट 55/58 मिमी रोल (40–55 कॉलम)
+Bobina térmica 80 mm (PDV / balcão)	80 मिमी थर्मल रोल (POS / काउंटर)
+Bolsas de sangue	रक्त बैग
+Buscar	खोजें
+Buscar modelo de etiqueta...	लेबल टेम्पलेट खोजें...
+Buscar modelo...	टेम्पलेट खोजें...
+Buscar nos registros...	रिकॉर्ड में खोजें...
+CONFIRMAR E IMPRIMIR	पुष्टि करें और प्रिंट करें
+Cadastro	पंजीकरण
+Cadastro de Enderecos (Direct Mail)	पता पुस्तिका (डायरेक्ट मेल)
+Cadastro de Rotulos / Farmacia	लेबल / फ़ार्मेसी पंजीकरण
+Cadastros	डेटाबेस
+Cadastros — Tabelas de apoio das etiquetas	रिकॉर्ड — लेबल सहायक तालिकाएं
+Calendário %s %d	कैलेंडर %s %d
+Calendário Empresarial A4	बिज़नेस कैलेंडर A4
+Calendário de Atividades e Eventos	गतिविधियों और कार्यक्रमों का कैलेंडर
+Calendário mensal com eventos, logo da empresa e background	इवेंट्स, कंपनी लोगो और बैकग्राउंड वाला मासिक कैलेंडर
+Cancelar	रद्द करें
+Cartaz de oferta A4	A4 ऑफर पोस्टर
+Cidade	शहर
+Close	बंद करें
+Clássicos	क्लासिक
+Coleta domiciliar	होम कलेक्शन
+Coluna inicial:	प्रारंभ स्तंभ:
+Comanda e pedido 80 mm	किचन ऑर्डर 80 मिमी
+Comanda resumida 55 mm	संक्षिप्त ऑर्डर 55 मिमी
+Company or Person:	कंपनी या व्यक्ति:
+Configurando...	कॉन्फ़िगर किया जा रहा है...
+Configuration	सेटिंग्स
+Configuração de IA de Imagem válida (%s / %s).	एआई इमेज कॉन्फ़िगरेशन मान्य है (%s / %s)।
+Configurações	सेटिंग्स
+Confirmar Exclusão	हटाने की पुष्टि करें
+Confirmar exclusão	हटाने की पुष्टि करें
+Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	क्या सक्रिय डेटाबेस को चयनित भाषा में बदलें?
+Conteúdo Digital: QR Code (Manuais e Vídeos)	डिजिटल सामग्री: QR कोड (मैनुअल और वीडियो)
+Conteúdo digital	डिजिटल सामग्री
+Convencional · Papel A4	मानक · A4 पेपर
+Cor	रंग
+Crachá com foto	फोटो आईडी बैज
+Crachá de operador	ऑपरेटर बैज
+Crachá de visitante	विज़िटर बैज
+Crachá operador	ऑपरेटर बैज
+Crachá: Funcionário / Operador c/ Foto IA	बैज: फोटो सहित कर्मचारी
+Crachá: Visitante / Acompanhante Hospitalar	बैज: विज़िटर / अटेंडेंट
+Crachás	बैज
+Crachás e identificação	बैज और पहचान
+Criar etiqueta  >	लेबल बनाएं  >
+Código de Barras	बारकोड
+Código de Barras *	बारकोड *
+Código de Barras EAN-13	EAN-13 बारकोड
+Código de Barras EAN-13 *	EAN-13 बारकोड *
+Código de barras	बारकोड
+DEL DB	DB हटाएं
+DLL Library:	DLL लाइब्रेरी:
+DOMINGO	रविवार
+Data	दिनांक
+Data Base Connection Parameters\n\n\n\n\n 	डेटाबेस कनेक्शन पैरामीटर
+Data Base:	डेटाबेस:
+Data Nasc. / Idade / Sexo	जन्म तिथि / आयु / लिंग
+Database Operations:	डेटाबेस क्रियाएं:
+Database deleted	डेटाबेस हटाया गया
+Database not exist!	डेटाबेस मौजूद नहीं है!
+Descrição do Produto	उत्पाद विवरण
+Descrição do Produto *	उत्पाद विवरण *
+Desmarcar Todos	सभी अचयनित करें
+Desmarcar todos	सभी अचयनित करें
+Despacho médico e laboratorial — 100 × 150 mm	चिकित्सा और लैब प्रेषण — 100 × 150 मिमी
+Destinatário	प्राप्तकर्ता
+Dezembro	दिसंबर
+Dimensão:	आकार:
+Documento	दस्तावेज़
+Dose unitária	यूनिट खुराक
+EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
+ESC/POS (térmica de bobina)	ESC/POS (थर्मल रोल)
+Editar Modelo	टेम्पलेट संपादित करें
+Emissão de Etiquetas — Assistente em 3 Etapas	लेबल प्रिंटिंग — 3-चरणीय विज़ार्ड
+Endereço de Entrega	डिलीवरी पता
+Envelopes e expedição	लिफाफे और प्रेषण
+Enviar ZPL à impressora Zebra	Zebra प्रिंटर पर ZPL भेजें
+Envio / sacola logística	शिपिंग / लॉजिस्टिक्स बैग
+Envio e despacho	प्रेषण और शिपिंग
+Escolher imagem...	छवि चुनें...
+Escolher logo...	लोगो चुनें...
+Etiqueta tipo ML (150 × 100 mm)	ML प्रकार लेबल (150 × 100 मिमी)
+Etiqueta tipo ML (80 mm)	ML लेबल (80 मिमी)
+Etiqueta tipo ML em A4 (150 × 100 mm)	A4 पर ML लेबल (150 × 100 मिमी)
+Etiquetas	लेबल
+Etiquetas Maurinsoft — Supermercados, Varejo, Hospitais e Laboratórios	Etiquetas Maurinsoft — सुपरमार्केट, रिटेल, अस्पताल और प्रयोगशालाएं
+Etiquetas adesivas com ou sem ribbon	रिबन के साथ या बिना चिपकने वाले लेबल
+Evento	ईवेंट
+Exame / Material	परीक्षण / नमूना
+Exame laboratorial — 51 × 25 mm	प्रयोगशाला परीक्षण — 51 × 25 मिमी
+Excluir	हटाएं
+Exclusivo 55/58 mm · entrega compacta	केवल 55/58 मिमी · कॉम्पैक्ट डिलीवरी
+Exclusivo 55/58 mm · gôndola móvel	केवल 55/58 मिमी · मोबाइल शेल्फ
+Exclusivo 55/58 mm · pedido portátil	केवल 55/58 मिमी · पोर्टेबल ऑर्डर
+Exclusivo 55/58 mm · portaria e fila	केवल 55/58 मिमी · गेट और कतार
+Exclusivo Papel A4 / Carta (Laser e Jato)	केवल A4 / लेटर पेपर (लेज़र व इंकजेट)
+Exclusivo Papel A4 · 2 por folha (150 × 100 mm)	केवल A4 पेपर · प्रति शीट 2 (150 × 100 मिमी)
+Exclusivo Papel A4 · folha A4 inteira para caixa/setor	केवल A4 पेपर · बॉक्स/विभाग के लिए पूरी A4 शीट
+Exclusivo Papel A4 · folha inteira de oferta	केवल A4 पेपर · पूर्ण पृष्ठ ऑफर पोस्टर
+Exclusivo Ribbon · UN 3373 (100×100 mm)	केवल रिबन · UN 3373 (100×100 मिमी)
+Exclusivo Ribbon · biópsia e citologia (25×15 mm)	केवल रिबन · बायोप्सी और साइटोलॉजी (25×15 मिमी)
+Exclusivo Ribbon · etiqueta durável (50×25 mm)	केवल रिबन · टिकाऊ लेबल (50×25 मिमी)
+Exclusivo Ribbon · hemoterapia (100×70 mm)	केवल रिबन · हीमोथेरेपी (100×70 मिमी)
+Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	केवल रिबन/ज़ेबरा · नवजात 25 × 285 मिमी
+Exclusivo Térmica 80 col · cozinha e balcão	केवल थर्मल 80 कॉलम · किचन और काउंटर
+Exclusivo Térmica 80 col · recepção e fila	केवल थर्मल 80 कॉलम · रिसेप्शन और कतार
+Exportar CSV	CSV निर्यात
+Exportar CSV...	CSV निर्यात करें...
+Exportação concluída	निर्यात पूर्ण
+Fail in Import CSV	CSV आयात विफल
+Falha ao conectar ao banco de dados	डेटाबेस से कनेक्ट करने में विफल
+Falha ao conectar ao banco de dados: 	डेटाबेस से कनेक्ट करने में विफल: 
+Farmácia Hospitalar: Dose Unitária / Fracionamento	अस्पताल फ़ार्मेसी: यूनिट खुराक
+Farmácia: Medicamento Avulso / Posologia	फ़ार्मेसी: दवा / खुराक
+Fechar	बंद करें
+Ferramentas	उपकरण
+Fevereiro	फ़रवरी
+Filtrar	फ़िल्टर
+Gerador de Recibos e Modelos	रसीद और टेम्पलेट जनरेटर
+Gerador de recibos, receitas e dispensas médicas em A4	A4 में रसीद, नुस्खे और चिकित्सा प्रमाण पत्र जनरेटर
+Gerenciar registros — 	रिकॉर्ड प्रबंधित करें — 
+Gerenciar todas as tabelas...	सभी तालिकाएं प्रबंधित करें...
+Grupo Sanguíneo ABO / Fator Rh	रक्त समूह ABO / Rh
+Hemocomponente	रक्त घटक
+Hospital & Farmácia	अस्पताल और फ़ार्मेसी
+Hospitalar: Rótulo de Soro / Infusão EV	अस्पताल: IV / इन्फ्यूजन लेबल
+IA de Imagem	एआई इमेज
+Identificação	पहचान
+Idioma	भाषा
+Idioma do aplicativo	ऐप की भाषा
+Idioma:	भाषा:
+Import Database Options	डेटाबेस आयात विकल्प
+Importar / Exportar CSV...	CSV आयात / निर्यात...
+Importar CSV	CSV आयात
+Importar CSV...	CSV आयात करें...
+Importar arquivo de etiqueta	लेबल फ़ाइल आयात करें
+Importar dados (telas clássicas)	डेटा आयात करें (क्लासिक)
+Importar etiqueta  >	लेबल आयात करें  >
+Importar etiqueta original PDF em folha A4	A4 शीट पर मूल PDF लेबल आयात करें
+Importar etiqueta original PDF, ZIP ou ZPL	मूल PDF, ZIP या ZPL लेबल आयात करें
+Importação concluída	आयात पूर्ण
+Importação do CSV de produtos concluída com sucesso.	उत्पाद CSV आयात सफलतापूर्वक पूर्ण हुआ।
+Importação do CSV realizada com sucesso.	CSV आयात सफलतापूर्वक संपन्न हुआ।
+Impressoras	प्रिंटर
+Imprimir	प्रिंट करें
+Imprimir A4	A4 प्रिंट करें
+Imprimir Direto (POS / ZPL)	डायरेक्ट प्रिंट (POS / ZPL)
+Imprimir Gráfico (Windows)	ग्राफ़िक्स प्रिंट (Windows)
+Informe a descrição do evento.	कृपया ईवेंट का विवरण दर्ज करें।
+Informe ou selecione um modelo de IA de Imagem.	एआई इमेज मॉडल दर्ज करें या चुनें।
+Inverter seleção	चयन उलटें
+Janeiro	जनवरी
+Julho	जुलाई
+Junho	जून
+Laboratório	प्रयोगशाला
+Laboratório: Bolsa de Sangue / Hemoterapia	प्रयोगशाला: ब्लड बैग
+Laboratório: Lâmina de Biópsia / Citologia	प्रयोगशाला: बायोप्सी स्लाइड
+Laboratório: Transporte Biológico UN 3373	प्रयोगशाला: जैविक परिवहन UN 3373
+Laboratório: Tubo de Coleta / Vacutainer	प्रयोगशाला: कलेक्शन ट्यूब
+Largura (mm)	चौड़ाई (मिमी)
+Layout CSV not valid!	अमान्य CSV लेआउट!
+Limpar	साफ़ करें
+Limpar filtro	फ़िल्टर साफ़ करें
+Limpar tabela	तालिका साफ़ करें
+Linha inicial na folha:	शीट पर प्रारंभ पंक्ति:
+Link, título, texto e imagem em uma etiqueta	एक लेबल में लिंक, शीर्षक, टेक्स्ट और छवि
+Localizar tabela:	तालिका खोजें:
+Logística	लॉजिस्टिक्स
+Logística / Envio	लॉजिस्टिक्स / शिपिंग
+Logística: Envio e Despacho de Produtos (Volumes)	लॉजिस्टिक्स: शिपिंग और पैकेज
+Logística: Etiqueta Tipo ML (150 x 100 mm)	लॉजिस्टिक्स: ML लेबल (150 x 100 मिमी)
+Lâminas de laboratório	लैब स्लाइड
+Lâminas e microtubos	स्लाइड और माइक्रोट्यूब
+Maio	मई
+Mais ▾	अधिक ▾
+Mala direta	डायरेक्ट मेल
+Manuais e vídeos · QR Code	मैनुअल और वीडियो · QR कोड
+Marcar Todos	सभी चुनें
+Marcar todos	सभी चुनें
+Março	मार्च
+Medicamento + Concentração	दवा + सांद्रता
+Medicamentos	दवाइयाँ
+Mercado Livre · PDF A4	Mercado Livre · A4 PDF
+Mercado Livre · envios	Mercado Livre · शिपिंग
+Mercado Livre · importar etiqueta de envio	Mercado Livre · शिपिंग लेबल आयात करें
+Modelo (selecione ou digite):	मॉडल (चुनें या लिखें):
+Modelo personalizado "%s" no provedor %s.	प्रदाता %s पर कस्टम मॉडल "%s"।
+Mostrar apenas eventos do mês/ano selecionado	केवल चयनित माह/वर्ष के इवेंट दिखाएं
+Mostrar token	टोकन दिखाएं
+Máscara de rótulos salva e tags atualizadas.	लेबल मास्क सहेजा गया और टैग अपडेट किए गए।
+Nenhum (branco)	कोई नहीं (सफ़ेद)
+Nenhum logo carregado.	कोई लोगो लोड नहीं है।
+Nenhum modelo encontrado. Altere a busca ou a finalidade.	कोई टेम्पलेट नहीं मिला। खोज या श्रेणी बदलें।
+Nenhum registro cadastrado	कोई रिकॉर्ड नहीं
+Nenhuma	कोई नहीं
+Nenhuma porta serial detectada. Você pode digitar manualmente (ex: COM3).	कोई सीरियल पोर्ट नहीं मिला। आप मैन्युअल रूप से लिख सकते हैं (जैसे COM3)।
+Nome	नाम
+Nome do Modelo	टेम्पलेट नाम
+Nome do Paciente	रोगी का नाम
+Nome do Paciente *	रोगी का नाम *
+Novembro	नवंबर
+Novo	नया
+Novo Evento	नया ईवेंट
+Novo Modelo	नया टेम्पलेट
+Novo Registro	नया रिकॉर्ड
+Novo registro	नया रिकॉर्ड
+Não foi possível criar a pasta do banco de dados	डेटाबेस फ़ोल्डर नहीं बनाया जा सका
+Não há registros cadastrados para imprimir.	प्रिंट करने के लिए कोई रिकॉर्ड सहेजा नहीं गया है।
+O provedor %s exige Token / Chave API.	प्रदाता %s के लिए टोकन / API कुंजी आवश्यक है।
+Observação	टिप्पणी
+Outros	अन्य
+Outubro	अक्टूबर
+PIX Brazil	PIX ब्राज़ील
+Padaria e açougue	बेकरी और कसाई
+Padrão Windows (driver instalado)	Windows डिफ़ॉल्ट (इंस्टॉल ड्राइवर)
+Passo 1	चरण 1
+Passo 1 de 3 — Impressora e Tamanho da Etiqueta	चरण 1 / 3 — प्रिंटर और लेबल आकार
+Passo 2	चरण 2
+Passo 2 de 3 — Dados, Cadastro (CRUD) e Seleção de Itens	चरण 2 / 3 — डेटा, रिकॉर्ड (CRUD) और चयन
+Passo 3	चरण 3
+Passo 3 de 3 — Pré-visualização e Impressão	चरण 3 / 3 — पूर्वावलोकन और प्रिंट
+Patrimônio e ativo fixo	संपत्ति और फिक्स्ड एसेट
+Personalizar QR Code  >	QR कोड कस्टमाइज़ करें  >
+Pesquisar:	खोजें:
+Pimaco 6180 · 30 por folha	Pimaco 6180 · प्रति शीट 30
+Pimaco A4248 · 96 por folha A4	Pimaco A4248 · प्रति A4 शीट 96
+Pimaco A4251 · 65 por folha A4	Pimaco A4251 · प्रति A4 शीट 65
+Pimaco A4255 · 27 por folha A4	Pimaco A4255 · प्रति A4 शीट 27
+Pimaco A4260 · 21 por folha A4	Pimaco A4260 · प्रति A4 शीट 21
+Pimaco A4262 · 14 por folha A4	Pimaco A4262 · प्रति A4 शीट 14
+Pimaco A4263 · 10 por folha A4	Pimaco A4263 · प्रति A4 शीट 10
+Pimaco A4268 · 4 por folha A4	Pimaco A4268 · प्रति A4 शीट 4
+Pimaco Carta 6182 · 14 por folha	Pimaco लेटर 6182 · प्रति शीट 14
+Porta Serial:	सीरियल पोर्ट:
+Posologia / Instrução de Uso	खुराक / उपयोग निर्देश
+Preferências	प्राथमिकताएं
+Preço de Venda	विक्रय मूल्य
+Preço de Venda *	विक्रय मूल्य *
+Preço rápido corredor 55 mm	त्वरित मूल्य 55 मिमी
+Preços e gôndola	कीमतें और शेल्फ टैग
+Preços em folha Carta	लेटर शीट पर कीमतें
+Print Direct Mail	डायरेक्ट मेल प्रिंट करें
+Print Setup	प्रिंट सेटअप
+Print Setup:	प्रिंट सेटअप:
+Provedor:	प्रदाता:
+Pré-visualizar	पूर्वावलोकन
+Pré-visualizar (FortesReport)	पूर्वावलोकन (FortesReport)
+Pré-visualizar / Imprimir Folha Pimaco	Pimaco शीट पूर्वावलोकन / प्रिंट
+Prévia A4 (Report)	A4 पूर्वावलोकन
+Pulseira de bebê — Zebra — 25 × 285,03 mm	शिशु रिस्टबैंड — Zebra — 25 × 285.03 मिमी
+Pulseiras de bebê	शिशु रिस्टबैंड
+QR Code e PIX	QR कोड और PIX
+QUARTA	बुधवार
+QUINTA	गुरुवार
+Qtd. de etiquetas:	लेबल की संख्या:
+Qualidade:	गुणवत्ता:
+Rede TCP/IP	TCP/IP नेटवर्क
+Registrar	पंजीकृत करें
+Registro	पंजीकरण
+Registro excluido com sucesso.	रिकॉर्ड सफलतापूर्वक हटाया गया।
+Registro salvo com sucesso!	रिकॉर्ड सफलतापूर्वक सहेजा गया!
+Registros	रिकॉर्ड
+Remetente	प्रेषक
+Remover logo	लोगो हटाएं
+Renomear	नाम बदलें
+Requer Token/API Key	टोकन/API कुंजी आवश्यक
+Responsável / Setor	जिम्मेदार / विभाग
+Ribbon / Zebra: Patrimônio e Ativo Fixo (50 x 25 mm)	रिबन / ज़ेबरा: संपत्ति टैग (50 x 25 मिमी)
+Rolo adesivo / Ribbon	चिपकने वाला रोल / रिबन
+Rótulos Configurados	कॉन्फ़िगर किए गए लेबल
+SEGUNDA	सोमवार
+SELECIONADA	चयनित
+SEXTA	शुक्रवार
+Sacola e delivery 55 mm	बैग और डिलीवरी 55 मिमी
+Sair	बाहर निकलें
+Salva no banco	DB में सहेजें
+Salvar	सहेजें
+Salvar Modelo	टेम्पलेट सहेजें
+Salvar Máscara e Atualizar	मास्क सहेजें और अपडेट करें
+Salvar PNG	PNG सहेजें
+Salvar Registro	रिकॉर्ड सहेजें
+Salvar imagem PNG	PNG छवि सहेजें
+Salvar na tabela	तालिका में सहेजें
+Save	सहेजें
+Saúde	स्वास्थ्य
+Selecionar	चुनें
+Selecionar Dados	डेटा चुनें
+Selecionar Tipo de Impressora	प्रिंटर प्रकार चुनें
+Selecione um modelo da lista ou digite o identificador desejado.	सूची से मॉडल चुनें या वांछित मॉडल आईडी लिखें।
+Sender	प्रेषक
+Senha / ticket portátil 55 mm	पोर्टेबल टिकट 55 मिमी
+Senha de atendimento 80 mm	कतार टिकट 80 मिमी
+Serial / USB-Serial	सीरियल / USB-सीरियल
+Servidor local / sem API Key obrigatória	स्थानीय सर्वर / API कुंजी वैकल्पिक
+Setembro	सितंबर
+Setor	विभाग
+Setup de Impressao	प्रिंट सेटअप
+Sobre	परिचय
+Soro e farmácia	सिरम और फ़ार्मेसी
+Soro e infusão	सिरम और इन्फ्यूजन
+Supermercado / Varejo	सुपरमार्केट / खुदरा
+Supermercado/Saúde: Validade ANVISA RDC 216	सुपरमार्केट/स्वास्थ्य: समाप्ति तिथि
+Supermercado: Balança Padaria/Açougue (EAN-13)	सुपरमार्केट: बेकरी/मीट स्केल (EAN-13)
+Supermercado: Gôndola Preço + Kg/Litro	सुपरमार्केट: शेल्फ मूल्य + किग्रा/लीटर
+SÁBADO	शनिवार
+TERÇA	मंगलवार
+TSPL (TSC / Argox / Elgin)	TSPL (TSC / Argox / Elgin)
+Tabela limpa	तालिका साफ़ हो गई
+Texto de Apoio	सहायक पाठ
+Tickets	टिकट / लेबल
+Todas as finalidades	सभी श्रेणियां
+Todos	सभी
+Token / Chave API:	टोकन / API कुंजी:
+Transporte biológico	जैविक परिवहन
+Tubos / comprovante coleta	ट्यूब / संग्रह पर्ची
+Tubos de coleta	नमूना संग्रह ट्यूब
+Térmica 55 / 58 mm	थर्मल 55 / 58 मिमी
+Térmica 55/58 mm: Comanda Resumida Portátil	थर्मल 55/58 मिमी: संक्षिप्त ऑर्डर
+Térmica 55/58 mm: Preço Rápido de Corredor	थर्मल 55/58 मिमी: त्वरित मूल्य
+Térmica 55/58 mm: Sacola / Delivery Compacta	थर्मल 55/58 मिमी: बैग / डिलीवरी
+Térmica 55/58 mm: Senha / Ticket Portátil	थर्मल 55/58 मिमी: पोर्टेबल टिकट
+Térmica 80 col: Comanda / Pedido de Cozinha e Balcão	थर्मल 80 कॉलम: किचन ऑर्डर
+Térmica 80 col: Senha / Ficha de Atendimento	थर्मल 80 कॉलम: कतार टिकट
+Térmica 80 mm (80 col)	थर्मल 80 मिमी (80 कॉलम)
+Título	शीर्षक
+URL / Endpoint:	URL / एंडपॉइंट:
+URL Padrão	डिफ़ॉल्ट URL
+Usar na Emissão	लेबल में उपयोग करें
+VOLTAR	वापस
+Validade	समाप्ति
+Validade de produtos	उत्पाद समाप्ति तिथि
+Validar configuração	सेटिंग्स सत्यापित करें
+Varejo	खुदरा
+Ver modelos no início	प्रारंभ में टेम्पलेट देखें
+Wizard de Impressão	प्रिंट विज़ार्ड
+ZPL (Zebra)	ZPL (Zebra)
+Zebra / Ribbon (rolo)	Zebra / रिबन (रोल)

@@ -1,0 +1,402 @@
+# Etiquetas language pack: ja
+ selecionada. Os modelos ao lado serão abertos neste formato.	 を選択中。右側のテンプレートはこの形式で開きます。
+ · 150 mm comprimento × 100 mm altura	 · 幅150 mm × 高さ100 mm
+ · amostra portátil	 · モバイル検体
+ · beira-leito	 · ベッドサイド
+ · código EAN-13	 · EAN-13コード
+ · despacho compacto	 · コンパクト発送
+ · expedição em bobina 80 col	 · 80桁ロール出荷
+ · fracionamento	 · 分包・小分け
+ · funcionário / operador	 · 社員・担当者
+ · identificação UN 3373	 · UN 3373 識別
+ · identificação compacta	 · コンパクトID
+ · identificação de amostras	 · 検体識別
+ · identificação hospitalar	 · 院内識別
+ · lote e conservação	 · ロット・保存方法
+ · passe rápido	 · クイックパス
+ · portaria / funcionário	 · 受付・社員
+ · posologia	 · 用法・用量
+ · preço por kg / litro	 · kg/L単価
+ · visitante / acompanhante	 · 来訪者・付添人
+ · volumes e destinatário	 · 荷物・受取人
+ · volumes e destinatário (100×150 mm)	 · 荷物・受取人 (100×150 mm)
+%d porta(s) serial(is) detectada(s).	%d 個のシリアルポートを検出しました。
+&Cancelar	キャンセル(&C)
+&Editar	編集(&E)
+&Excluir	削除(&D)
+&Fechar	閉じる(&C)
+&Novo	新規(&N)
+&Salvar	保存(&S)
++ Abrir Outro	+ 別ウィンドウ
+0. Modelos	0. テンプレート
+1  Tipo de impressora	1  プリンターの種類
+1. Editor Visual (Layout HTML)	1. ビジュアルエディター (HTML)
+1. Tipo de Impressora:	1. プリンターの種類：
+1. Visual & Empresa	1. デザイン・会社
+2  O que você quer imprimir?	2  何を印刷しますか？
+2. Eventos do Calendário	2. カレンダーイベント
+2. Modelo e Tamanho da Etiqueta:	2. ラベルモデルとサイズ：
+2. Máscara de Campos (Rótulos)	2. フィールド定義（ラベル）
+3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.	3  内容を入力してプレビューし、印刷してください。印刷画面でデバイスと用紙を選択できます。
+3. Configurações de Saída e Cópias:	3. 出力設定と部数：
+3. Dados do Modelo (CRUD)	3. テンプレートデータ (CRUD)
+< Voltar	< 戻る
+A URL / Endpoint deve começar com http:// ou https://.	URL / エンドポイントは http:// または https:// で始まる必要があります。
+A importação do CSV terminou com erros em alguns registros.	CSVインポート完了（一部レコードにエラーあり）。
+Abril	4月
+Abrir PDF para conferir e imprimir	PDFを開いて確認・印刷
+Abrir registros	レコードを開く
+Address:	住所：
+Agosto	8月
+Alternar início / tela clássica	ホーム / クラシック画面を切替
+Altura (mm)	高さ (mm)
+As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	テーブルには各ラベルテンプレートで使用するレコードが保存されます。
+Atendimento (Comanda / Senha)	接客（注文・整理券）
+Atenção	注意
+Atualizar	更新
+Atualizar Lista	リスト更新
+Avançar >	次へ >
+Aviso / identificação A4	A4 案内・識別表示
+Background (Imagem de Fundo):	背景画像：
+Bairro	地域
+Banco do idioma:	言語DB：
+Biblioteca SQLite não encontrada. Configurando...	SQLiteライブラリが見つかりません。設定画面を開きます...
+Bobina compacta 55/58 mm (40–55 col)	コンパクト 55/58mm ロール（40〜55桁）
+Bobina térmica 80 mm (PDV / balcão)	80mm 感熱ロール紙（POS・レジ）
+Bolsas de sangue	血液バッグ
+Buscar	検索
+Buscar modelo de etiqueta...	ラベルテンプレートを検索...
+Buscar modelo...	テンプレートを検索...
+Buscar nos registros...	レコード内を検索...
+CONFIRMAR E IMPRIMIR	確定して印刷
+Cadastro	登録日時
+Cadastro de Enderecos (Direct Mail)	住所録（ダイレクトメール）
+Cadastro de Rotulos / Farmacia	ラベル・薬局登録
+Cadastros	データ管理
+Cadastros — Tabelas de apoio das etiquetas	データ管理 — ラベル用テーブル
+Calendário %s %d	%s %d カレンダー
+Calendário Empresarial A4	A4 ビジネスカレンダー
+Calendário de Atividades e Eventos	活動・イベントカレンダー
+Calendário mensal com eventos, logo da empresa e background	イベント・企業ロゴ・背景付きの月間カレンダー
+Cancelar	キャンセル
+Cartaz de oferta A4	A4 特価ポスター
+Cidade	市区町村
+Close	閉じる
+Clássicos	クラシック
+Coleta domiciliar	訪問採血
+Coluna inicial:	開始列：
+Comanda e pedido 80 mm	80mm 注文伝票
+Comanda resumida 55 mm	55mm 簡易伝票
+Company or Person:	会社名または氏名：
+Configurando...	設定中...
+Configuration	設定
+Configuração de IA de Imagem válida (%s / %s).	画像生成AI設定は有効です（%s / %s）。
+Configurações	設定
+Confirmar Exclusão	削除の確認
+Confirmar exclusão	削除の確認
+Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	使用中のデータベースを選択した言語版に切り替えますか？
+Conteúdo Digital: QR Code (Manuais e Vídeos)	デジタルコンテンツ：QRコード（マニュアル・動画）
+Conteúdo digital	デジタルコンテンツ
+Convencional · Papel A4	通常 · A4用紙
+Cor	色
+Crachá com foto	顔写真入り社員証
+Crachá de operador	オペレーター証
+Crachá de visitante	来訪者証
+Crachá operador	担当者証
+Crachá: Funcionário / Operador c/ Foto IA	名札：顔写真入り社員証
+Crachá: Visitante / Acompanhante Hospitalar	名札：来訪者・付添人
+Crachás	名札・IDカード
+Crachás e identificação	名札・IDカード
+Criar etiqueta  >	ラベルを作成  >
+Código de Barras	バーコード
+Código de Barras *	バーコード *
+Código de Barras EAN-13	EAN-13 バーコード
+Código de Barras EAN-13 *	EAN-13 バーコード *
+Código de barras	バーコード
+DEL DB	DB 削除
+DLL Library:	DLL ライブラリ：
+DOMINGO	日曜日
+Data	日付
+Data Base Connection Parameters\n\n\n\n\n 	データベース接続設定
+Data Base:	データベース：
+Data Nasc. / Idade / Sexo	生年月日 / 年齢 / 性別
+Database Operations:	データベース操作：
+Database deleted	データベースを削除しました
+Database not exist!	データベースが存在しません！
+Descrição do Produto	商品名・説明
+Descrição do Produto *	商品名・説明 *
+Desmarcar Todos	すべて解除
+Desmarcar todos	すべて解除
+Despacho médico e laboratorial — 100 × 150 mm	医療・検査出荷ラベル — 100 × 150 mm
+Destinatário	受取人
+Dezembro	12月
+Dimensão:	サイズ：
+Documento	身分証番号
+Dose unitária	単回投与
+EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
+ESC/POS (térmica de bobina)	ESC/POS（サーマルロール）
+Editar Modelo	テンプレート編集
+Emissão de Etiquetas — Assistente em 3 Etapas	ラベル印刷 — 3ステップウィザード
+Endereço de Entrega	配送先住所
+Envelopes e expedição	封筒・発送
+Enviar ZPL à impressora Zebra	ZebraプリンターへZPL送信
+Envio / sacola logística	発送・物流袋
+Envio e despacho	発送・出荷
+Escolher imagem...	画像を選択...
+Escolher logo...	ロゴを選択...
+Etiqueta tipo ML (150 × 100 mm)	ML型ラベル (150 × 100 mm)
+Etiqueta tipo ML (80 mm)	ML型ラベル (80 mm)
+Etiqueta tipo ML em A4 (150 × 100 mm)	A4用紙 ML型ラベル (150 × 100 mm)
+Etiquetas	ラベル
+Etiquetas Maurinsoft — Supermercados, Varejo, Hospitais e Laboratórios	Etiquetas Maurinsoft — スーパー・小売・病院・検査室向けラベル
+Etiquetas adesivas com ou sem ribbon	リボンあり/なしの粘着ラベル
+Evento	イベント
+Exame / Material	検査項目 / 検体
+Exame laboratorial — 51 × 25 mm	臨床検査ラベル — 51 × 25 mm
+Excluir	削除
+Exclusivo 55/58 mm · entrega compacta	55/58mmのみ · コンパクト配達
+Exclusivo 55/58 mm · gôndola móvel	55/58mmのみ · モバイル棚札
+Exclusivo 55/58 mm · pedido portátil	55/58mmのみ · 携帯注文
+Exclusivo 55/58 mm · portaria e fila	55/58mmのみ · 受付・順番待ち
+Exclusivo Papel A4 / Carta (Laser e Jato)	A4 / レター用紙専用（レーザー・インクジェット）
+Exclusivo Papel A4 · 2 por folha (150 × 100 mm)	A4用紙のみ · 1枚に2面 (150 × 100 mm)
+Exclusivo Papel A4 · folha A4 inteira para caixa/setor	A4用紙のみ · 箱/部門向けA4全面表示
+Exclusivo Papel A4 · folha inteira de oferta	A4用紙のみ · 全面特価ポスター
+Exclusivo Ribbon · UN 3373 (100×100 mm)	リボンのみ · UN 3373 (100×100 mm)
+Exclusivo Ribbon · biópsia e citologia (25×15 mm)	リボンのみ · 生検・細胞診 (25×15 mm)
+Exclusivo Ribbon · etiqueta durável (50×25 mm)	リボンのみ · 耐久ラベル (50×25 mm)
+Exclusivo Ribbon · hemoterapia (100×70 mm)	リボンのみ · 輸血 (100×70 mm)
+Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	リボン/Zebraのみ · 新生児 25 × 285 mm
+Exclusivo Térmica 80 col · cozinha e balcão	サーマル80桁のみ · 厨房・カウンター
+Exclusivo Térmica 80 col · recepção e fila	サーマル80桁のみ · 受付・順番待ち
+Exportar CSV	CSV出力
+Exportar CSV...	CSV エクスポート...
+Exportação concluída	エクスポート完了
+Fail in Import CSV	CSVインポートに失敗しました
+Falha ao conectar ao banco de dados	データベースへの接続に失敗しました
+Falha ao conectar ao banco de dados: 	データベース接続エラー: 
+Farmácia Hospitalar: Dose Unitária / Fracionamento	病院薬局：単回投与
+Farmácia: Medicamento Avulso / Posologia	薬局：医薬品・用法
+Fechar	閉じる
+Ferramentas	ツール
+Fevereiro	2月
+Filtrar	絞り込み
+Gerador de Recibos e Modelos	領収書・帳票ジェネレーター
+Gerador de recibos, receitas e dispensas médicas em A4	A4 領収書・処方箋・診断書ジェネレーター
+Gerenciar registros — 	レコード管理 — 
+Gerenciar todas as tabelas...	すべてのテーブルを管理...
+Grupo Sanguíneo ABO / Fator Rh	血液型 ABO / Rh
+Hemocomponente	血液製剤
+Hospital & Farmácia	病院・薬局
+Hospitalar: Rótulo de Soro / Infusão EV	病院：点滴・輸液ラベル
+IA de Imagem	画像生成AI
+Identificação	識別・名札
+Idioma	言語
+Idioma do aplicativo	アプリの言語
+Idioma:	言語：
+Import Database Options	データベース取込設定
+Importar / Exportar CSV...	CSV インポート / エクスポート...
+Importar CSV	CSV取込
+Importar CSV...	CSV インポート...
+Importar arquivo de etiqueta	ラベルファイルを取込
+Importar dados (telas clássicas)	データ取込（クラシック画面）
+Importar etiqueta  >	ラベルを取込  >
+Importar etiqueta original PDF em folha A4	A4用紙に元のPDFラベルを取込
+Importar etiqueta original PDF, ZIP ou ZPL	元の PDF / ZIP / ZPL ラベルを取込
+Importação concluída	インポート完了
+Importação do CSV de produtos concluída com sucesso.	商品CSVのインポートが完了しました。
+Importação do CSV realizada com sucesso.	CSVインポートが完了しました。
+Impressoras	プリンター
+Imprimir	印刷
+Imprimir A4	A4 印刷
+Imprimir Direto (POS / ZPL)	ダイレクト印刷 (POS / ZPL)
+Imprimir Gráfico (Windows)	グラフィック印刷 (Windows)
+Informe a descrição do evento.	イベント内容を入力してください。
+Informe ou selecione um modelo de IA de Imagem.	画像生成AIモデルを入力または選択してください。
+Inverter seleção	選択を反転
+Janeiro	1月
+Julho	7月
+Junho	6月
+Laboratório	検査室・ラボ
+Laboratório: Bolsa de Sangue / Hemoterapia	検査室：血液バッグ
+Laboratório: Lâmina de Biópsia / Citologia	検査室：生検・細胞診スライド
+Laboratório: Transporte Biológico UN 3373	検査室：生物学的輸送 UN 3373
+Laboratório: Tubo de Coleta / Vacutainer	検査室：採血管
+Largura (mm)	幅 (mm)
+Layout CSV not valid!	CSVレイアウトが無効です！
+Limpar	クリア
+Limpar filtro	フィルター解除
+Limpar tabela	テーブルを空にする
+Linha inicial na folha:	用紙の開始行：
+Link, título, texto e imagem em uma etiqueta	リンク・タイトル・テキスト・画像を1枚に
+Localizar tabela:	テーブル検索：
+Logística	物流
+Logística / Envio	物流・発送
+Logística: Envio e Despacho de Produtos (Volumes)	物流：出荷・荷物ラベル
+Logística: Etiqueta Tipo ML (150 x 100 mm)	物流：ML型ラベル (150 x 100 mm)
+Lâminas de laboratório	プレパラート・スライド
+Lâminas e microtubos	スライド・マイクロチューブ
+Maio	5月
+Mais ▾	その他 ▾
+Mala direta	宛名ラベル
+Manuais e vídeos · QR Code	マニュアル・動画 · QRコード
+Marcar Todos	すべて選択
+Marcar todos	すべて選択
+Março	3月
+Medicamento + Concentração	薬剤名・含量
+Medicamentos	医薬品
+Mercado Livre · PDF A4	Mercado Livre · A4 PDF
+Mercado Livre · envios	Mercado Livre · 発送
+Mercado Livre · importar etiqueta de envio	Mercado Livre · 配送ラベル取込
+Modelo (selecione ou digite):	モデル（選択または入力）：
+Modelo personalizado "%s" no provedor %s.	プロバイダー %s のカスタムモデル "%s"。
+Mostrar apenas eventos do mês/ano selecionado	選択した年月のイベントのみ表示
+Mostrar token	トークンを表示
+Máscara de rótulos salva e tags atualizadas.	ラベル定義を保存しタグを更新しました。
+Nenhum (branco)	なし（白）
+Nenhum logo carregado.	ロゴ未読み込み
+Nenhum modelo encontrado. Altere a busca ou a finalidade.	テンプレートが見つかりません。検索条件やカテゴリを変更してください。
+Nenhum registro cadastrado	レコードがありません
+Nenhuma	なし
+Nenhuma porta serial detectada. Você pode digitar manualmente (ex: COM3).	シリアルポートが検出されませんでした。手動入力できます（例: COM3）。
+Nome	氏名
+Nome do Modelo	テンプレート名
+Nome do Paciente	患者氏名
+Nome do Paciente *	患者氏名 *
+Novembro	11月
+Novo	新規
+Novo Evento	新規イベント
+Novo Modelo	新規テンプレート
+Novo Registro	新規レコード
+Novo registro	新規レコード
+Não foi possível criar a pasta do banco de dados	データベースフォルダを作成できませんでした
+Não há registros cadastrados para imprimir.	印刷できる登録レコードがありません。
+O provedor %s exige Token / Chave API.	プロバイダー %s にはトークン / APIキーが必要です。
+Observação	備考
+Outros	その他
+Outubro	10月
+PIX Brazil	PIX ブラジル
+Padaria e açougue	ベーカリー・精肉
+Padrão Windows (driver instalado)	Windows標準（インストール済みドライバ）
+Passo 1	ステップ 1
+Passo 1 de 3 — Impressora e Tamanho da Etiqueta	ステップ 1 / 3 — プリンターとラベルサイズ
+Passo 2	ステップ 2
+Passo 2 de 3 — Dados, Cadastro (CRUD) e Seleção de Itens	ステップ 2 / 3 — データ登録と項目選択
+Passo 3	ステップ 3
+Passo 3 de 3 — Pré-visualização e Impressão	ステップ 3 / 3 — プレビューと印刷
+Patrimônio e ativo fixo	固定資産・備品
+Personalizar QR Code  >	QRコードを編集  >
+Pesquisar:	検索：
+Pimaco 6180 · 30 por folha	Pimaco 6180 · 1シート30面
+Pimaco A4248 · 96 por folha A4	Pimaco A4248 · A4 96面
+Pimaco A4251 · 65 por folha A4	Pimaco A4251 · A4 65面
+Pimaco A4255 · 27 por folha A4	Pimaco A4255 · A4 27面
+Pimaco A4260 · 21 por folha A4	Pimaco A4260 · A4 21面
+Pimaco A4262 · 14 por folha A4	Pimaco A4262 · A4 14面
+Pimaco A4263 · 10 por folha A4	Pimaco A4263 · A4 10面
+Pimaco A4268 · 4 por folha A4	Pimaco A4268 · A4 4面
+Pimaco Carta 6182 · 14 por folha	Pimaco レター 6182 · 1シート14面
+Porta Serial:	シリアルポート：
+Posologia / Instrução de Uso	用法・用量
+Preferências	環境設定
+Preço de Venda	販売価格
+Preço de Venda *	販売価格 *
+Preço rápido corredor 55 mm	55mm 店頭価格ラベル
+Preços e gôndola	価格・棚札
+Preços em folha Carta	レター用紙価格ラベル
+Print Direct Mail	宛名印刷
+Print Setup	印刷設定
+Print Setup:	印刷設定：
+Provedor:	プロバイダー：
+Pré-visualizar	プレビュー
+Pré-visualizar (FortesReport)	プレビュー (FortesReport)
+Pré-visualizar / Imprimir Folha Pimaco	Pimaco用紙プレビュー / 印刷
+Prévia A4 (Report)	A4 プレビュー
+Pulseira de bebê — Zebra — 25 × 285,03 mm	新生児リストバンド — Zebra — 25 × 285.03 mm
+Pulseiras de bebê	新生児リストバンド
+QR Code e PIX	QRコード・PIX
+QUARTA	水曜日
+QUINTA	木曜日
+Qtd. de etiquetas:	ラベル枚数：
+Qualidade:	品質：
+Rede TCP/IP	TCP/IP ネットワーク
+Registrar	登録
+Registro	登録
+Registro excluido com sucesso.	レコードを削除しました。
+Registro salvo com sucesso!	レコードを保存しました！
+Registros	件数
+Remetente	差出人
+Remover logo	ロゴを削除
+Renomear	名前変更
+Requer Token/API Key	トークン/APIキーが必要
+Responsável / Setor	担当者・部門
+Ribbon / Zebra: Patrimônio e Ativo Fixo (50 x 25 mm)	リボン/Zebra：固定資産ラベル (50 x 25 mm)
+Rolo adesivo / Ribbon	粘着ロール / リボン
+Rótulos Configurados	設定済みラベル
+SEGUNDA	月曜日
+SELECIONADA	選択中
+SEXTA	金曜日
+Sacola e delivery 55 mm	55mm 配達・袋ラベル
+Sair	終了
+Salva no banco	DBに保存
+Salvar	保存
+Salvar Modelo	テンプレート保存
+Salvar Máscara e Atualizar	定義を保存して更新
+Salvar PNG	PNG 保存
+Salvar Registro	レコード保存
+Salvar imagem PNG	PNG画像を保存
+Salvar na tabela	テーブルに保存
+Save	保存
+Saúde	医療・健康
+Selecionar	選択
+Selecionar Dados	データ選択
+Selecionar Tipo de Impressora	プリンターの種類を選択
+Selecione um modelo da lista ou digite o identificador desejado.	一覧からモデルを選択するか、希望のモデルIDを入力してください。
+Sender	差出人
+Senha / ticket portátil 55 mm	55mm モバイル整理券
+Senha de atendimento 80 mm	80mm 整理券
+Serial / USB-Serial	シリアル / USBシリアル
+Servidor local / sem API Key obrigatória	ローカルサーバー / APIキー任意
+Setembro	9月
+Setor	部門
+Setup de Impressao	印刷設定
+Sobre	バージョン情報
+Soro e farmácia	輸液・薬局
+Soro e infusão	点滴・輸液
+Supermercado / Varejo	スーパー・小売
+Supermercado/Saúde: Validade ANVISA RDC 216	食品衛生：消費期限ラベル
+Supermercado: Balança Padaria/Açougue (EAN-13)	スーパー：ベーカリー・精肉計量 (EAN-13)
+Supermercado: Gôndola Preço + Kg/Litro	スーパー：棚札価格 + kg/L
+SÁBADO	土曜日
+TERÇA	火曜日
+TSPL (TSC / Argox / Elgin)	TSPL (TSC / Argox / Elgin)
+Tabela limpa	テーブルをクリアしました
+Texto de Apoio	補足テキスト
+Tickets	チケット・値札
+Todas as finalidades	すべての用途
+Todos	すべて
+Token / Chave API:	トークン / APIキー：
+Transporte biológico	生物学的輸送
+Tubos / comprovante coleta	採血管・採取票
+Tubos de coleta	採血管・検体チューブ
+Térmica 55 / 58 mm	サーマル 55 / 58mm
+Térmica 55/58 mm: Comanda Resumida Portátil	サーマル55/58mm：携帯注文伝票
+Térmica 55/58 mm: Preço Rápido de Corredor	サーマル55/58mm：クイック値札
+Térmica 55/58 mm: Sacola / Delivery Compacta	サーマル55/58mm：袋・配達
+Térmica 55/58 mm: Senha / Ticket Portátil	サーマル55/58mm：携帯整理券
+Térmica 80 col: Comanda / Pedido de Cozinha e Balcão	サーマル80桁：キッチン注文伝票
+Térmica 80 col: Senha / Ficha de Atendimento	サーマル80桁：受付整理券
+Térmica 80 mm (80 col)	サーマル 80mm（80桁）
+Título	タイトル
+URL / Endpoint:	URL / エンドポイント：
+URL Padrão	既定URL
+Usar na Emissão	印刷に使用
+VOLTAR	戻る
+Validade	有効期限
+Validade de produtos	消費・賞味期限
+Validar configuração	設定を検証
+Varejo	小売
+Ver modelos no início	ホームでテンプレートを表示
+Wizard de Impressão	印刷ウィザード
+ZPL (Zebra)	ZPL (Zebra)
+Zebra / Ribbon (rolo)	Zebra / リボン（ロール）

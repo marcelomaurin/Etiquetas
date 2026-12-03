@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
   ExtDlgs, Dialogs, Spin, Printers, PrintersDlgs, ubarcodes, URIParser, LCLIntf, LCLType,
   qrdesenho, tabelafinalidade, crudfinalidade, wizardimpressao,
-  RLReport, RLTypes, RLConsts;
+  RLReport, RLTypes, RLConsts, uIdioma;
 
 type
   TfrmQRMidia = class(TForm)
@@ -292,6 +292,7 @@ begin
   FAltura.Value := 120;
   FAltura.OnChange := @Atualizar;
   FAtualizando := False;
+  TraduzirFormulario(Self);
   Atualizar(Self);
 end;
 
@@ -563,6 +564,7 @@ begin
   FTitulo.Text := Titulos[FFinalidade.ItemIndex];
   FChamada.Text := Chamadas[FFinalidade.ItemIndex];
   FAtualizando := False;
+  TraduzirFormulario(Self);
   Atualizar(Self);
 end;
 
@@ -580,6 +582,7 @@ begin
     FAltura.Value := 120;
   end;
   FAtualizando := False;
+  TraduzirFormulario(Self);
   Atualizar(Self);
 end;
 

@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, Math, DB, Forms, Controls, Graphics, Dialogs,
   StdCtrls, ExtCtrls, ComCtrls, Grids, ExtDlgs, Spin, LazUTF8,
-  ZDataset, ZConnection, dmbase, recibohtml;
+  ZDataset, ZConnection, dmbase, recibohtml, uIdioma;
 
 type
   TModeloResumo = record
@@ -461,6 +461,7 @@ begin
   ConstruirAbaDados;
 
   FPaginas.ActivePage := FTabModelos;
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmNotaRecibo.ConstruirAbaModelos;

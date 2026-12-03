@@ -7,7 +7,8 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, EditBtn,
   Buttons, ComCtrls, ExtCtrls, setmain, fileutil,
-  PrintersDlgs;
+  PrintersDlgs, uIdioma, ailistserialdevices, aiimagemodelcatalog,
+  aiimageproviders, aiunifiedimage;
 
 type
 
@@ -44,7 +45,50 @@ type
     procedure btSalvarClick(Sender: TObject);
     procedure FormShow(Sender: TObject);
   private
-
+    FlblIdioma: TLabel;
+    FcbIdioma: TComboBox;
+    // Controles de porta serial em TabSheet1
+    FSerialList: TAIListSerialDevices;
+    FcbSerial: TComboBox;
+    FbtnAtualizarSerial: TButton;
+    FlblInfoSerial: TLabel;
+    // Controles da aba IA de Imagem
+    FtsIAImagem: TTabSheet;
+    FlblIAProvedor: TLabel;
+    FcbIAProvedor: TComboBox;
+    FlblIAQualidade: TLabel;
+    FcbIAQualidade: TComboBox;
+    FlblIADimensao: TLabel;
+    FcbIADimensao: TComboBox;
+    FlblIAModelo: TLabel;
+    FcbIAModelo: TComboBox;
+    FlblIAUrl: TLabel;
+    FedIAUrl: TEdit;
+    FbtnIAResetUrl: TButton;
+    FlblIAToken: TLabel;
+    FedIAToken: TEdit;
+    FchkIAMostrarToken: TCheckBox;
+    FbtnIAValidar: TButton;
+    FlblIAInfo: TLabel;
+    FUltimaUrlCatalogo: string;
+    procedure GarantirControleIdioma;
+    procedure GarantirControlesSerial;
+    procedure GarantirAbaIAImagem;
+    procedure AtualizarPortasSeriais(const APortaSelecionada: string);
+    procedure AtualizarInfoSerial;
+    procedure PopularModelosPorProvedor(const AProvedor, AModeloPreferido: string;
+      AAtualizarUrlSePadrao: Boolean);
+    function ObterUrlPadrao(const AProvedor, AModelo: string): string;
+    procedure AtualizarInfoIAImagem;
+    procedure CarregarConfigIAImagem;
+    procedure ParseDimensaoIA(const ATexto: string; out AW, AH: Integer);
+    procedure cbSerialChange(Sender: TObject);
+    procedure btnAtualizarSerialClick(Sender: TObject);
+    procedure cbIAProvedorChange(Sender: TObject);
+    procedure cbIAModeloChange(Sender: TObject);
+    procedure btnIAResetUrlClick(Sender: TObject);
+    procedure chkIAMostrarTokenClick(Sender: TObject);
+    procedure btnIAValidarClick(Sender: TObject);
   public
     procedure CreateDB(local: String; destino : String);
     procedure DropDB(destino: string);
@@ -62,30 +106,565 @@ uses dmbase;
 
 { Tfrmconfig }
 
+procedure Tfrmconfig.GarantirControleIdioma;
+var
+  I: Integer;
+begin
+  if Assigned(FcbIdioma) then
+    Exit;
+
+  FlblIdioma := TLabel.Create(Self);
+  FlblIdioma.Parent := tsLocation;
+  FlblIdioma.Left := 8;
+  FlblIdioma.Top := 160;
+  FlblIdioma.Caption := 'Idioma do aplicativo';
+
+  FcbIdioma := TComboBox.Create(Self);
+  FcbIdioma.Parent := tsLocation;
+  FcbIdioma.Tag := -999;
+  FcbIdioma.Style := csDropDownList;
+  FcbIdioma.Left := 8;
+  FcbIdioma.Top := 180;
+  FcbIdioma.Width := 240;
+  for I := Low(IDIOMAS_SUPORTADOS) to High(IDIOMAS_SUPORTADOS) do
+    FcbIdioma.Items.Add(IDIOMAS_SUPORTADOS[I].NomeNativo);
+end;
+
+procedure Tfrmconfig.GarantirControlesSerial;
+begin
+  if not Assigned(FSerialList) then
+  begin
+    FSerialList := TAIListSerialDevices.Create(Self);
+    FSerialList.OnlyAvailable := True;
+    FSerialList.IncludeSystemPorts := True;
+    FSerialList.IncludeUSBSerial := True;
+    FSerialList.IncludeBluetooth := True;
+    FSerialList.ProbeOpenable := False;
+  end;
+
+  if Assigned(FcbSerial) then
+    Exit;
+
+  Label7.Caption := 'Porta Serial:';
+  edSerial.Visible := False;
+
+  FcbSerial := TComboBox.Create(Self);
+  FcbSerial.Parent := TabSheet1;
+  FcbSerial.Tag := -999;
+  FcbSerial.Style := csDropDown;
+  FcbSerial.Left := 11;
+  FcbSerial.Top := 34;
+  FcbSerial.Width := 230;
+  FcbSerial.OnChange := @cbSerialChange;
+  FcbSerial.OnSelect := @cbSerialChange;
+
+  FbtnAtualizarSerial := TButton.Create(Self);
+  FbtnAtualizarSerial.Parent := TabSheet1;
+  FbtnAtualizarSerial.Left := 249;
+  FbtnAtualizarSerial.Top := 33;
+  FbtnAtualizarSerial.Width := 110;
+  FbtnAtualizarSerial.Height := 25;
+  FbtnAtualizarSerial.Caption := 'Atualizar';
+  FbtnAtualizarSerial.OnClick := @btnAtualizarSerialClick;
+
+  FlblInfoSerial := TLabel.Create(Self);
+  FlblInfoSerial.Parent := TabSheet1;
+  FlblInfoSerial.Tag := -999;
+  FlblInfoSerial.AutoSize := False;
+  FlblInfoSerial.WordWrap := True;
+  FlblInfoSerial.Left := 11;
+  FlblInfoSerial.Top := 68;
+  FlblInfoSerial.Width := 475;
+  FlblInfoSerial.Height := 48;
+end;
+
+procedure Tfrmconfig.AtualizarInfoSerial;
+var
+  Porta: string;
+  Dev: TAIListSerialDeviceItem;
+begin
+  if (not Assigned(FlblInfoSerial)) or (not Assigned(FcbSerial)) then
+    Exit;
+
+  Porta := Trim(FcbSerial.Text);
+  if Assigned(FSerialList) and (Porta <> '') then
+  begin
+    Dev := FSerialList.FindByDeviceName(Porta);
+    if Assigned(Dev) then
+    begin
+      if Trim(Dev.Description) <> '' then
+        FlblInfoSerial.Caption := Dev.DisplayName + ' — ' + Dev.Description
+      else
+        FlblInfoSerial.Caption := Dev.DisplayName;
+      Exit;
+    end;
+  end;
+
+  if Assigned(FSerialList) and (FSerialList.Count > 0) then
+    FlblInfoSerial.Caption := TrFmt('%d porta(s) serial(is) detectada(s).', [FSerialList.Count])
+  else
+    FlblInfoSerial.Caption := Tr('Nenhuma porta serial detectada. Você pode digitar manualmente (ex: COM3).');
+end;
+
+procedure Tfrmconfig.AtualizarPortasSeriais(const APortaSelecionada: string);
+var
+  Alvo: string;
+  Idx: Integer;
+begin
+  GarantirControlesSerial;
+  Alvo := Trim(APortaSelecionada);
+  FSerialList.Refresh;
+  FSerialList.GetDeviceNames(FcbSerial.Items, True);
+
+  if (Alvo <> '') and (FcbSerial.Items.IndexOf(Alvo) < 0) then
+    FcbSerial.Items.Add(Alvo);
+
+  Idx := FcbSerial.Items.IndexOf(Alvo);
+  if Idx >= 0 then
+    FcbSerial.ItemIndex := Idx;
+  FcbSerial.Text := Alvo;
+  edSerial.Text := Alvo;
+  AtualizarInfoSerial;
+end;
+
+procedure Tfrmconfig.cbSerialChange(Sender: TObject);
+begin
+  if Assigned(FcbSerial) then
+    edSerial.Text := Trim(FcbSerial.Text);
+  AtualizarInfoSerial;
+end;
+
+procedure Tfrmconfig.btnAtualizarSerialClick(Sender: TObject);
+var
+  Atual: string;
+begin
+  Atual := '';
+  if Assigned(FcbSerial) then
+    Atual := FcbSerial.Text;
+  AtualizarPortasSeriais(Atual);
+end;
+
+procedure Tfrmconfig.GarantirAbaIAImagem;
+begin
+  if Assigned(FtsIAImagem) then
+    Exit;
+
+  FtsIAImagem := TTabSheet.Create(Self);
+  FtsIAImagem.PageControl := PageControl1;
+  FtsIAImagem.Caption := 'IA de Imagem';
+
+  FlblIAProvedor := TLabel.Create(Self);
+  FlblIAProvedor.Parent := FtsIAImagem;
+  FlblIAProvedor.Left := 10;
+  FlblIAProvedor.Top := 10;
+  FlblIAProvedor.Caption := 'Provedor:';
+
+  FcbIAProvedor := TComboBox.Create(Self);
+  FcbIAProvedor.Parent := FtsIAImagem;
+  FcbIAProvedor.Tag := -999;
+  FcbIAProvedor.Style := csDropDownList;
+  FcbIAProvedor.Left := 10;
+  FcbIAProvedor.Top := 28;
+  FcbIAProvedor.Width := 220;
+  FcbIAProvedor.OnChange := @cbIAProvedorChange;
+  GetAIImageProviders(FcbIAProvedor.Items);
+
+  FlblIAQualidade := TLabel.Create(Self);
+  FlblIAQualidade.Parent := FtsIAImagem;
+  FlblIAQualidade.Left := 244;
+  FlblIAQualidade.Top := 10;
+  FlblIAQualidade.Caption := 'Qualidade:';
+
+  FcbIAQualidade := TComboBox.Create(Self);
+  FcbIAQualidade.Parent := FtsIAImagem;
+  FcbIAQualidade.Tag := -999;
+  FcbIAQualidade.Style := csDropDown;
+  FcbIAQualidade.Left := 244;
+  FcbIAQualidade.Top := 28;
+  FcbIAQualidade.Width := 115;
+  FcbIAQualidade.Items.Add('standard');
+  FcbIAQualidade.Items.Add('hd');
+  FcbIAQualidade.Items.Add('high');
+  FcbIAQualidade.Items.Add('medium');
+  FcbIAQualidade.Items.Add('low');
+  FcbIAQualidade.Items.Add('auto');
+
+  FlblIADimensao := TLabel.Create(Self);
+  FlblIADimensao.Parent := FtsIAImagem;
+  FlblIADimensao.Left := 372;
+  FlblIADimensao.Top := 10;
+  FlblIADimensao.Caption := 'Dimensão:';
+
+  FcbIADimensao := TComboBox.Create(Self);
+  FcbIADimensao.Parent := FtsIAImagem;
+  FcbIADimensao.Tag := -999;
+  FcbIADimensao.Style := csDropDown;
+  FcbIADimensao.Left := 372;
+  FcbIADimensao.Top := 28;
+  FcbIADimensao.Width := 120;
+  FcbIADimensao.Items.Add('1024x1024');
+  FcbIADimensao.Items.Add('1024x1536');
+  FcbIADimensao.Items.Add('1536x1024');
+  FcbIADimensao.Items.Add('512x512');
+  FcbIADimensao.Items.Add('256x256');
+
+  FlblIAModelo := TLabel.Create(Self);
+  FlblIAModelo.Parent := FtsIAImagem;
+  FlblIAModelo.Left := 10;
+  FlblIAModelo.Top := 60;
+  FlblIAModelo.Caption := 'Modelo (selecione ou digite):';
+
+  FcbIAModelo := TComboBox.Create(Self);
+  FcbIAModelo.Parent := FtsIAImagem;
+  FcbIAModelo.Tag := -999;
+  FcbIAModelo.Style := csDropDown;
+  FcbIAModelo.Left := 10;
+  FcbIAModelo.Top := 78;
+  FcbIAModelo.Width := 482;
+  FcbIAModelo.OnChange := @cbIAModeloChange;
+  FcbIAModelo.OnSelect := @cbIAModeloChange;
+
+  FlblIAUrl := TLabel.Create(Self);
+  FlblIAUrl.Parent := FtsIAImagem;
+  FlblIAUrl.Left := 10;
+  FlblIAUrl.Top := 110;
+  FlblIAUrl.Caption := 'URL / Endpoint:';
+
+  FedIAUrl := TEdit.Create(Self);
+  FedIAUrl.Parent := FtsIAImagem;
+  FedIAUrl.Tag := -999;
+  FedIAUrl.Left := 10;
+  FedIAUrl.Top := 128;
+  FedIAUrl.Width := 372;
+
+  FbtnIAResetUrl := TButton.Create(Self);
+  FbtnIAResetUrl.Parent := FtsIAImagem;
+  FbtnIAResetUrl.Left := 390;
+  FbtnIAResetUrl.Top := 127;
+  FbtnIAResetUrl.Width := 102;
+  FbtnIAResetUrl.Height := 25;
+  FbtnIAResetUrl.Caption := 'URL Padrão';
+  FbtnIAResetUrl.OnClick := @btnIAResetUrlClick;
+
+  FlblIAToken := TLabel.Create(Self);
+  FlblIAToken.Parent := FtsIAImagem;
+  FlblIAToken.Left := 10;
+  FlblIAToken.Top := 160;
+  FlblIAToken.Caption := 'Token / Chave API:';
+
+  FedIAToken := TEdit.Create(Self);
+  FedIAToken.Parent := FtsIAImagem;
+  FedIAToken.Tag := -999;
+  FedIAToken.Left := 10;
+  FedIAToken.Top := 178;
+  FedIAToken.Width := 332;
+  FedIAToken.PasswordChar := '*';
+
+  FchkIAMostrarToken := TCheckBox.Create(Self);
+  FchkIAMostrarToken.Parent := FtsIAImagem;
+  FchkIAMostrarToken.Left := 352;
+  FchkIAMostrarToken.Top := 180;
+  FchkIAMostrarToken.Width := 142;
+  FchkIAMostrarToken.Caption := 'Mostrar token';
+  FchkIAMostrarToken.OnClick := @chkIAMostrarTokenClick;
+
+  FbtnIAValidar := TButton.Create(Self);
+  FbtnIAValidar.Parent := FtsIAImagem;
+  FbtnIAValidar.Left := 10;
+  FbtnIAValidar.Top := 214;
+  FbtnIAValidar.Width := 170;
+  FbtnIAValidar.Height := 26;
+  FbtnIAValidar.Caption := 'Validar configuração';
+  FbtnIAValidar.OnClick := @btnIAValidarClick;
+
+  FlblIAInfo := TLabel.Create(Self);
+  FlblIAInfo.Parent := FtsIAImagem;
+  FlblIAInfo.Tag := -999;
+  FlblIAInfo.AutoSize := False;
+  FlblIAInfo.WordWrap := True;
+  FlblIAInfo.Left := 10;
+  FlblIAInfo.Top := 248;
+  FlblIAInfo.Width := 482;
+  FlblIAInfo.Height := 46;
+end;
+
+function Tfrmconfig.ObterUrlPadrao(const AProvedor, AModelo: string): string;
+var
+  Info: TAIImageModelInfo;
+  Kind: TAIImageProviderKind;
+  Prov: IAIImageProvider;
+begin
+  Result := '';
+  if FindAIImageModel(AProvedor, AModelo, Info) then
+    Exit(Info.DefaultEndpoint);
+
+  if FindAIImageModel(AProvedor, GetAIImageDefaultModel(AProvedor), Info) then
+    Exit(Info.DefaultEndpoint);
+
+  Kind := TAIImageProviderFactory.KindFromName(AProvedor);
+  Prov := TAIImageProviderFactory.CreateProvider(Kind);
+  if Assigned(Prov) then
+    Result := Prov.GetDefaultEndpoint;
+end;
+
+procedure Tfrmconfig.AtualizarInfoIAImagem;
+var
+  Provedor, Modelo: string;
+  Info: TAIImageModelInfo;
+  Flags: string;
+begin
+  if not Assigned(FlblIAInfo) then
+    Exit;
+
+  Provedor := Trim(FcbIAProvedor.Text);
+  Modelo := Trim(FcbIAModelo.Text);
+  if FindAIImageModel(Provedor, Modelo, Info) then
+  begin
+    Flags := '';
+    if Info.RequiresAPIKey then
+      Flags := Tr('Requer Token/API Key')
+    else
+      Flags := Tr('Servidor local / sem API Key obrigatória');
+
+    if Info.RunsOnCPUWithoutGPU then
+      Flags := Flags + ' | CPU OK';
+
+    FlblIAInfo.Caption := Format('%s (%dx%d) — %s',
+      [Info.FriendlyName, Info.DefaultWidth, Info.DefaultHeight, Flags]);
+  end
+  else if Modelo <> '' then
+    FlblIAInfo.Caption := TrFmt('Modelo personalizado "%s" no provedor %s.', [Modelo, Provedor])
+  else
+    FlblIAInfo.Caption := Tr('Selecione um modelo da lista ou digite o identificador desejado.');
+end;
+
+procedure Tfrmconfig.PopularModelosPorProvedor(const AProvedor,
+  AModeloPreferido: string; AAtualizarUrlSePadrao: Boolean);
+var
+  AlvoModelo, UrlPadrao, UrlAtual: string;
+  Idx: Integer;
+begin
+  if not Assigned(FcbIAModelo) then
+    Exit;
+
+  GetAIImageModelsForProvider(AProvedor, FcbIAModelo.Items, True);
+
+  AlvoModelo := Trim(AModeloPreferido);
+  if AlvoModelo = '' then
+    AlvoModelo := GetAIImageDefaultModel(AProvedor);
+
+  if (AlvoModelo <> '') and (FcbIAModelo.Items.IndexOf(AlvoModelo) < 0) then
+    FcbIAModelo.Items.Add(AlvoModelo);
+
+  Idx := FcbIAModelo.Items.IndexOf(AlvoModelo);
+  if Idx >= 0 then
+    FcbIAModelo.ItemIndex := Idx;
+  FcbIAModelo.Text := AlvoModelo;
+
+  UrlPadrao := ObterUrlPadrao(AProvedor, AlvoModelo);
+  if Assigned(FedIAUrl) then
+  begin
+    UrlAtual := Trim(FedIAUrl.Text);
+    if AAtualizarUrlSePadrao and ((UrlAtual = '') or SameText(UrlAtual, FUltimaUrlCatalogo)) then
+      FedIAUrl.Text := UrlPadrao;
+  end;
+  FUltimaUrlCatalogo := UrlPadrao;
+  AtualizarInfoIAImagem;
+end;
+
+procedure Tfrmconfig.CarregarConfigIAImagem;
+var
+  Idx, W, H: Integer;
+  Provedor, DimTxt: string;
+begin
+  GarantirAbaIAImagem;
+
+  Provedor := Trim(FSetMain.IAImageProvider);
+  if Provedor = '' then
+    Provedor := 'OpenAI';
+
+  Idx := FcbIAProvedor.Items.IndexOf(Provedor);
+  if Idx < 0 then
+    Idx := 0;
+  if (Idx >= 0) and (Idx < FcbIAProvedor.Items.Count) then
+    FcbIAProvedor.ItemIndex := Idx;
+
+  FUltimaUrlCatalogo := ObterUrlPadrao(FcbIAProvedor.Text, FSetMain.IAImageModel);
+  if Trim(FSetMain.IAImageEndpoint) <> '' then
+    FedIAUrl.Text := Trim(FSetMain.IAImageEndpoint)
+  else
+    FedIAUrl.Text := FUltimaUrlCatalogo;
+
+  PopularModelosPorProvedor(FcbIAProvedor.Text, FSetMain.IAImageModel, False);
+
+  FedIAToken.Text := FSetMain.IAImageToken;
+  if FSetMain.IAImageQuality <> '' then
+    FcbIAQualidade.Text := FSetMain.IAImageQuality
+  else
+    FcbIAQualidade.Text := 'standard';
+
+  W := FSetMain.IAImageWidth;
+  H := FSetMain.IAImageHeight;
+  if W <= 0 then W := 1024;
+  if H <= 0 then H := 1024;
+  DimTxt := Format('%dx%d', [W, H]);
+  if FcbIADimensao.Items.IndexOf(DimTxt) < 0 then
+    FcbIADimensao.Items.Add(DimTxt);
+  FcbIADimensao.Text := DimTxt;
+end;
+
+procedure Tfrmconfig.ParseDimensaoIA(const ATexto: string; out AW, AH: Integer);
+var
+  S: string;
+  P: Integer;
+begin
+  AW := 1024;
+  AH := 1024;
+  S := LowerCase(Trim(ATexto));
+  P := Pos('x', S);
+  if P > 1 then
+  begin
+    AW := StrToIntDef(Trim(Copy(S, 1, P - 1)), 1024);
+    AH := StrToIntDef(Trim(Copy(S, P + 1, MaxInt)), 1024);
+  end;
+  if AW <= 0 then AW := 1024;
+  if AH <= 0 then AH := 1024;
+end;
+
+procedure Tfrmconfig.cbIAProvedorChange(Sender: TObject);
+begin
+  if Assigned(FcbIAProvedor) then
+    PopularModelosPorProvedor(FcbIAProvedor.Text, '', True);
+end;
+
+procedure Tfrmconfig.cbIAModeloChange(Sender: TObject);
+var
+  UrlPadrao, UrlAtual: string;
+begin
+  if (not Assigned(FcbIAProvedor)) or (not Assigned(FcbIAModelo)) then
+    Exit;
+
+  UrlPadrao := ObterUrlPadrao(FcbIAProvedor.Text, FcbIAModelo.Text);
+  if Assigned(FedIAUrl) and (UrlPadrao <> '') then
+  begin
+    UrlAtual := Trim(FedIAUrl.Text);
+    if (UrlAtual = '') or SameText(UrlAtual, FUltimaUrlCatalogo) then
+      FedIAUrl.Text := UrlPadrao;
+    FUltimaUrlCatalogo := UrlPadrao;
+  end;
+  AtualizarInfoIAImagem;
+end;
+
+procedure Tfrmconfig.btnIAResetUrlClick(Sender: TObject);
+var
+  UrlPadrao: string;
+begin
+  if (not Assigned(FcbIAProvedor)) or (not Assigned(FcbIAModelo)) or (not Assigned(FedIAUrl)) then
+    Exit;
+  UrlPadrao := ObterUrlPadrao(FcbIAProvedor.Text, FcbIAModelo.Text);
+  FedIAUrl.Text := UrlPadrao;
+  FUltimaUrlCatalogo := UrlPadrao;
+end;
+
+procedure Tfrmconfig.chkIAMostrarTokenClick(Sender: TObject);
+begin
+  if Assigned(FedIAToken) and Assigned(FchkIAMostrarToken) then
+  begin
+    if FchkIAMostrarToken.Checked then
+      FedIAToken.PasswordChar := #0
+    else
+      FedIAToken.PasswordChar := '*';
+  end;
+end;
+
+procedure Tfrmconfig.btnIAValidarClick(Sender: TObject);
+var
+  Img: TAIUnifiedImage;
+  Info: TAIImageModelInfo;
+  W, H: Integer;
+begin
+  ParseDimensaoIA(FcbIADimensao.Text, W, H);
+  Img := TAIUnifiedImage.Create(nil);
+  try
+    Img.ProviderKind := TAIImageProviderFactory.KindFromName(FcbIAProvedor.Text);
+    Img.Model := Trim(FcbIAModelo.Text);
+    Img.Endpoint := Trim(FedIAUrl.Text);
+    Img.Token := Trim(FedIAToken.Text);
+    Img.Quality := Trim(FcbIAQualidade.Text);
+    Img.Width := W;
+    Img.Height := H;
+
+    if Img.Model = '' then
+    begin
+      ShowMessage(Tr('Informe ou selecione um modelo de IA de Imagem.'));
+      Exit;
+    end;
+
+    if (Pos('http://', LowerCase(Img.Endpoint)) <> 1) and
+       (Pos('https://', LowerCase(Img.Endpoint)) <> 1) then
+    begin
+      ShowMessage(Tr('A URL / Endpoint deve começar com http:// ou https://.'));
+      Exit;
+    end;
+
+    if FindAIImageModel(FcbIAProvedor.Text, Img.Model, Info) and
+       Info.RequiresAPIKey and (Img.Token = '') then
+    begin
+      ShowMessage(TrFmt('O provedor %s exige Token / Chave API.', [FcbIAProvedor.Text]));
+      Exit;
+    end;
+
+    ShowMessage(TrFmt('Configuração de IA de Imagem válida (%s / %s).',
+      [AIImageProviderKindName(Img.ProviderKind), Img.Model]));
+  finally
+    Img.Free;
+  end;
+end;
+
 procedure Tfrmconfig.FormShow(Sender: TObject);
 begin
+  if Width < 560 then
+    Width := 560;
+  if Height < 420 then
+    Height := 420;
+  GarantirControleIdioma;
+  GarantirControlesSerial;
+  GarantirAbaIAImagem;
   // Carrega os valores dos campos a partir do FSetMain
   edDLL.Text     := FSetMain.SQLLITEDLL;
   edDB.Text      := FSetMain.db;
   edPessoa.Text  := FSetMain.EMPRESA;    // Novo: EMPRESA
   edEndereco1.Text := FSetMain.ENDERECO1;  // Novo: ENDERECO1
   edEndereco2.Text := FSetMain.ENDERECO2;  // Novo: ENDERECO2
-
+  AtualizarPortasSeriais(FSetMain.SerialPrinter);
+  CarregarConfigIAImagem;
+  FcbIdioma.ItemIndex := IndiceIdiomaAtual;
+  TraduzirFormulario(Self);
+  AtualizarInfoSerial;
+  AtualizarInfoIAImagem;
 end;
 
 procedure Tfrmconfig.CreateDB(local: String; destino: String);
 var
-  DirDestino, Origem: string;
+  DirDestino, Origem, NomeArq: string;
 begin
   DirDestino := ExtractFilePath(destino);
   if (DirDestino <> '') and (not DirectoryExists(DirDestino)) then
     ForceDirectories(DirDestino);
 
-  Origem := IncludeTrailingPathDelimiter(local) + 'etiqueta.db';
+  if (FSetMain.Idioma <> '') and (FSetMain.Idioma <> 'pt') then
+    NomeArq := 'etiqueta_' + FSetMain.Idioma + '.db'
+  else
+    NomeArq := 'etiqueta.db';
+
+  Origem := IncludeTrailingPathDelimiter(local) + NomeArq;
+  if not FileExists(Origem) then
+    Origem := IncludeTrailingPathDelimiter(local) + 'etiqueta.db';
+
   if FileExists(Origem) then
     CopyFile(Origem, destino)
   else if Assigned(fdmBase) then
-    fdmBase.EnsureLocalDatabase(destino);
+    fdmBase.EnsureLocalDatabase(destino, FSetMain.Idioma);
 end;
 
 procedure Tfrmconfig.DropDB(destino: string);
@@ -93,11 +672,11 @@ begin
   if(FileExists(destino)) then
   begin
     DeleteFile(destino);
-    showmessage('Database deleted');
+    showmessage(Tr('Database deleted'));
   end
   else
   begin
-    showmessage('Database not exist!');
+    showmessage(Tr('Database not exist!'));
   end;
 end;
 
@@ -108,9 +687,25 @@ begin
 end;
 
 procedure Tfrmconfig.btSaveClick(Sender: TObject);
+var
+  NovoIdioma: string;
+  W, H: Integer;
 begin
+  NovoIdioma := FSetMain.Idioma;
+  if Assigned(FcbIdioma) and (FcbIdioma.ItemIndex >= Low(IDIOMAS_SUPORTADOS)) and
+     (FcbIdioma.ItemIndex <= High(IDIOMAS_SUPORTADOS)) then
+    NovoIdioma := IDIOMAS_SUPORTADOS[FcbIdioma.ItemIndex].Codigo;
+
+  if NovoIdioma <> FSetMain.Idioma then
+  begin
+    FSetMain.Idioma := NovoIdioma;
+    DefinirIdioma(NovoIdioma);
+    if EhBancoPadraoIdioma(edDB.Text) then
+      edDB.Text := BancoLocalPadrao(NovoIdioma);
+  end;
+
   if Trim(edDB.Text) = '' then
-    edDB.Text := BancoLocalPadrao;
+    edDB.Text := BancoLocalPadrao(FSetMain.Idioma);
 
   if not FileExists(edDB.text) then
     CreateDB(IncludeTrailingPathDelimiter(ExtractFilePath(application.exename)) + 'db' + PathDelim, edDB.text);
@@ -120,8 +715,30 @@ begin
   FSetMain.EMPRESA    := edPessoa.Text;    // Novo: EMPRESA
   FSetMain.ENDERECO1  := edEndereco1.Text; // Novo: ENDERECO1
   FSetMain.ENDERECO2  := edEndereco2.Text; // Novo: ENDERECO2
+  if Assigned(FcbSerial) then
+    FSetMain.SerialPrinter := Trim(FcbSerial.Text)
+  else
+    FSetMain.SerialPrinter := Trim(edSerial.Text);
+
+  if Assigned(FcbIAProvedor) then
+    FSetMain.IAImageProvider := Trim(FcbIAProvedor.Text);
+  if Assigned(FcbIAModelo) then
+    FSetMain.IAImageModel := Trim(FcbIAModelo.Text);
+  if Assigned(FedIAUrl) then
+    FSetMain.IAImageEndpoint := Trim(FedIAUrl.Text);
+  if Assigned(FedIAToken) then
+    FSetMain.IAImageToken := Trim(FedIAToken.Text);
+  if Assigned(FcbIAQualidade) and (Trim(FcbIAQualidade.Text) <> '') then
+    FSetMain.IAImageQuality := Trim(FcbIAQualidade.Text);
+  if Assigned(FcbIADimensao) then
+  begin
+    ParseDimensaoIA(FcbIADimensao.Text, W, H);
+    FSetMain.IAImageWidth := W;
+    FSetMain.IAImageHeight := H;
+  end;
+
   FSetMain.SalvaContexto(false);
-  if Assigned(fdmBase) {$IFDEF WINDOWS} and FileExists(FSetMain.SQLLITEDLL) {$ENDIF} then
+  if Assigned(fdmBase) then
     fdmBase.opendb();
   close;
 end;
@@ -139,7 +756,7 @@ begin
   end
    else
   begin
-    showmessage('Database not exist!');
+    showmessage(Tr('Database not exist!'));
   end;
 
 end;

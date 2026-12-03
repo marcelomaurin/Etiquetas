@@ -66,12 +66,13 @@ type
     function ImportReportDS(): boolean;
     function ImportEderecoDS(): boolean;
     function ImportEtqLabDS(): boolean;
-    function FindTemplateDatabase(): string;
+    function FindTemplateDatabase(const AIdioma: string = ''): string;
     function ResolveSQLiteLibrary(): string;
     procedure EnsureSchema();
 
   public
-    function EnsureLocalDatabase(const ADestino: string = ''): boolean;
+    function EnsureLocalDatabase(const ADestino: string = ''; const AIdioma: string = ''): boolean;
+    function TrocarBancoParaIdioma(const AIdioma: string; Forcar: Boolean = False): boolean;
     procedure opendb();
     procedure closedb();
     procedure product();
@@ -99,19 +100,38 @@ implementation
 
 { TdmBase }
 
-uses main, FileUtil, tabelafinalidade;
+uses main, FileUtil, tabelafinalidade, uIdioma;
 
-function TdmBase.FindTemplateDatabase(): string;
+function ExtrairIdiomaDoNomeBanco(const Caminho: string): string;
 var
-  AppDir: string;
-  Candidatos: array[0..2] of string;
+  Nome: string;
+begin
+  Result := '';
+  Nome := LowerCase(ExtractFileName(Caminho));
+  if (Pos('etiqueta_', Nome) = 1) and (Pos('.db', Nome) > 10) then
+    Result := NormalizarCodigoIdioma(Copy(Nome, 10, Pos('.db', Nome) - 10));
+end;
+
+function TdmBase.FindTemplateDatabase(const AIdioma: string = ''): string;
+var
+  AppDir, Cod, NomeArq: string;
+  Candidatos: array[0..5] of string;
   I: Integer;
 begin
   Result := '';
   AppDir := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
-  Candidatos[0] := AppDir + 'db' + PathDelim + 'etiqueta.db';
-  Candidatos[1] := ExpandFileName(AppDir + '..' + PathDelim + 'db' + PathDelim + 'etiqueta.db');
-  Candidatos[2] := IncludeTrailingPathDelimiter(GetAppConfigDir(True)) + 'db' + PathDelim + 'etiqueta.db';
+  Cod := NormalizarCodigoIdioma(AIdioma);
+  if (Trim(AIdioma) <> '') and (Cod <> '') then
+    NomeArq := 'etiqueta_' + Cod + '.db'
+  else
+    NomeArq := 'etiqueta.db';
+
+  Candidatos[0] := AppDir + 'db' + PathDelim + NomeArq;
+  Candidatos[1] := ExpandFileName(AppDir + '..' + PathDelim + 'db' + PathDelim + NomeArq);
+  Candidatos[2] := IncludeTrailingPathDelimiter(GetAppConfigDir(True)) + 'db' + PathDelim + NomeArq;
+  Candidatos[3] := AppDir + 'db' + PathDelim + 'etiqueta.db';
+  Candidatos[4] := ExpandFileName(AppDir + '..' + PathDelim + 'db' + PathDelim + 'etiqueta.db');
+  Candidatos[5] := IncludeTrailingPathDelimiter(GetAppConfigDir(True)) + 'db' + PathDelim + 'etiqueta.db';
 
   for I := Low(Candidatos) to High(Candidatos) do
   begin
@@ -120,30 +140,77 @@ begin
   end;
 end;
 
+function DLLCompativelArquitetura(const Caminho: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  FS: TFileStream;
+  MZ: Word;
+  PEOffset: LongInt;
+  PESig: LongWord;
+  Machine: Word;
+begin
+  Result := False;
+  if not FileExists(Caminho) then
+    Exit;
+  try
+    FS := TFileStream.Create(Caminho, fmOpenRead or fmShareDenyNone);
+    try
+      if FS.Size < 64 then Exit;
+      FS.ReadBuffer(MZ, SizeOf(MZ));
+      if MZ <> $5A4D then Exit;
+      FS.Position := $3C;
+      FS.ReadBuffer(PEOffset, SizeOf(PEOffset));
+      if (PEOffset <= 0) or (PEOffset + 6 > FS.Size) then Exit;
+      FS.Position := PEOffset;
+      FS.ReadBuffer(PESig, SizeOf(PESig));
+      if PESig <> $00004550 then Exit;
+      FS.ReadBuffer(Machine, SizeOf(Machine));
+      {$IFDEF WIN64}
+      Result := (Machine = $8664);
+      {$ELSE}
+      Result := (Machine = $014C);
+      {$ENDIF}
+    finally
+      FS.Free;
+    end;
+  except
+    Result := False;
+  end;
+end;
+{$ELSE}
+begin
+  Result := FileExists(Caminho);
+end;
+{$ENDIF}
+
 function TdmBase.ResolveSQLiteLibrary(): string;
 var
   AppDir: string;
-  Candidatos: array[0..2] of string;
+  Candidatos: array[0..3] of string;
   I: Integer;
 begin
   Result := Trim(FSetMain.SQLLITEDLL);
-  if (Result <> '') and FileExists(Result) then
+  if (Result <> '') and FileExists(Result) and DLLCompativelArquitetura(Result) then
     Exit;
+  Result := '';
 
   {$IFDEF WINDOWS}
   AppDir := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
   {$IFDEF WIN64}
   Candidatos[0] := AppDir + 'sqlite\win64\sqlite3.dll';
+  Candidatos[1] := AppDir + '..\src\libs\sqlite\win64\sqlite3.dll';
   Candidatos[2] := AppDir + 'libs\sqlite\win64\sqlite3.dll';
   {$ELSE}
   Candidatos[0] := AppDir + 'sqlite\win32\sqlite3.dll';
+  Candidatos[1] := AppDir + '..\src\libs\sqlite\win32\sqlite3.dll';
   Candidatos[2] := AppDir + 'libs\sqlite\win32\sqlite3.dll';
   {$ENDIF}
-  Candidatos[1] := AppDir + 'sqlite3.dll';
+  Candidatos[3] := AppDir + 'sqlite3.dll';
 
   for I := Low(Candidatos) to High(Candidatos) do
   begin
-    if FileExists(Candidatos[I]) then
+    Candidatos[I] := ExpandFileName(Candidatos[I]);
+    if FileExists(Candidatos[I]) and DLLCompativelArquitetura(Candidatos[I]) then
     begin
       FSetMain.SQLLITEDLL := Candidatos[I];
       Exit(Candidatos[I]);
@@ -155,16 +222,22 @@ begin
   {$ENDIF}
 end;
 
-function TdmBase.EnsureLocalDatabase(const ADestino: string = ''): boolean;
+function TdmBase.EnsureLocalDatabase(const ADestino: string = ''; const AIdioma: string = ''): boolean;
 var
-  TargetDB, DirDB, TemplateDB: string;
+  TargetDB, DirDB, TemplateDB, CodIdioma: string;
 begin
+  CodIdioma := Trim(AIdioma);
+  if CodIdioma = '' then
+    CodIdioma := ExtrairIdiomaDoNomeBanco(ADestino);
+  if (CodIdioma = '') and Assigned(FSetMain) then
+    CodIdioma := FSetMain.Idioma;
+
   TargetDB := Trim(ADestino);
   if TargetDB = '' then
     TargetDB := Trim(FSetMain.DB);
   if TargetDB = '' then
   begin
-    TargetDB := BancoLocalPadrao;
+    TargetDB := BancoLocalPadrao(CodIdioma);
     FSetMain.DB := TargetDB;
   end;
 
@@ -177,12 +250,35 @@ begin
 
   if not FileExists(TargetDB) then
   begin
-    TemplateDB := FindTemplateDatabase();
+    TemplateDB := FindTemplateDatabase(CodIdioma);
     if (TemplateDB <> '') and (not SameText(TemplateDB, TargetDB)) and FileExists(TemplateDB) then
       CopyFile(TemplateDB, TargetDB);
   end;
 
   Result := (DirDB = '') or DirectoryExists(DirDB);
+end;
+
+function TdmBase.TrocarBancoParaIdioma(const AIdioma: string; Forcar: Boolean = False): boolean;
+var
+  NovoBanco, Cod: string;
+begin
+  Result := False;
+  if not Assigned(FSetMain) then
+    Exit;
+  Cod := NormalizarCodigoIdioma(AIdioma);
+  if (not Forcar) and (not EhBancoPadraoIdioma(FSetMain.DB)) then
+    Exit;
+
+  NovoBanco := BancoLocalPadrao(Cod);
+  if SameText(Trim(FSetMain.DB), NovoBanco) and zcon.Connected then
+    Exit(True);
+
+  if zcon.Connected then
+    zcon.Disconnect;
+  FSetMain.DB := NovoBanco;
+  EnsureLocalDatabase(NovoBanco, Cod);
+  opendb();
+  Result := zcon.Connected;
 end;
 
 procedure TdmBase.EnsureSchema();
@@ -425,9 +521,9 @@ begin
   if zcon.Connected then
     zcon.Disconnect;
 
-  if not EnsureLocalDatabase(FSetMain.DB) then
+  if not EnsureLocalDatabase(FSetMain.DB, FSetMain.Idioma) then
   begin
-    ShowMessage('Não foi possível criar a pasta do banco de dados (' + ExtractFilePath(FSetMain.DB) + '). Configurando...');
+    ShowMessage(Tr('Não foi possível criar a pasta do banco de dados') + ' (' + ExtractFilePath(FSetMain.DB) + '). ' + Tr('Configurando...'));
     config;
     Exit;
   end;
@@ -439,7 +535,7 @@ begin
   {$IFDEF WINDOWS}
   if (zcon.LibraryLocation = '') or (not FileExists(zcon.LibraryLocation)) then
   begin
-    ShowMessage('Biblioteca SQLite não encontrada. Configurando...');
+    ShowMessage(Tr('Biblioteca SQLite não encontrada. Configurando...'));
     config;
     Exit;
   end;
@@ -455,11 +551,11 @@ begin
     end
     else
     begin
-      ShowMessage('Falha ao conectar ao banco de dados');
+      ShowMessage(Tr('Falha ao conectar ao banco de dados'));
     end;
   except
     on E: Exception do
-      ShowMessage('Falha ao conectar ao banco de dados: ' + E.Message);
+      ShowMessage(Tr('Falha ao conectar ao banco de dados: ') + E.Message);
   end;
 end;
 

@@ -6,7 +6,7 @@ interface
 
 uses Classes, SysUtils, Math, Forms, Controls, StdCtrls, Graphics, Dialogs,
   Spin, Printers, PrintersDlgs, RLReport, RLBarcode, RLConsts, RLTypes,
-  ExtCtrls, tabelafinalidade, crudfinalidade, wizardimpressao;
+  ExtCtrls, tabelafinalidade, crudfinalidade, wizardimpressao, uIdioma;
 
 type
   TPulseiraDados = record
@@ -179,6 +179,7 @@ begin
   Botao := TButton.Create(Self); Botao.Parent := Self;
   Botao.Caption := 'Pré-visualizar / imprimir';
   Botao.SetBounds(290, 560, 260, 30); Botao.OnClick := @Visualizar;
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmPulseira.CarregarValoresBanco(const Valores: array of string);

@@ -1,0 +1,402 @@
+# Etiquetas language pack: ru
+ selecionada. Os modelos ao lado serão abertos neste formato.	 выбран(а). Шаблоны справа откроются в этом формате.
+ · 150 mm comprimento × 100 mm altura	 · 150 мм длина × 100 мм высота
+ · amostra portátil	 · мобильный образец
+ · beira-leito	 · у постели больного
+ · código EAN-13	 · штрихкод EAN-13
+ · despacho compacto	 · компактная отправка
+ · expedição em bobina 80 col	 · отправка на ленте 80 кол.
+ · fracionamento	 · фасовка
+ · funcionário / operador	 · сотрудник / оператор
+ · identificação UN 3373	 · маркировка UN 3373
+ · identificação compacta	 · компактный бейдж
+ · identificação de amostras	 · маркировка образцов
+ · identificação hospitalar	 · больничная маркировка
+ · lote e conservação	 · партия и хранение
+ · passe rápido	 · быстрый пропуск
+ · portaria / funcionário	 · проходная / сотрудник
+ · posologia	 · дозировка
+ · preço por kg / litro	 · цена за кг / литр
+ · visitante / acompanhante	 · посетитель / сопровождающий
+ · volumes e destinatário	 · места и получатель
+ · volumes e destinatário (100×150 mm)	 · места и получатель (100×150 мм)
+%d porta(s) serial(is) detectada(s).	Обнаружено последовательных портов: %d.
+&Cancelar	&Отмена
+&Editar	&Изменить
+&Excluir	&Удалить
+&Fechar	&Закрыть
+&Novo	&Создать
+&Salvar	&Сохранить
++ Abrir Outro	+ Открыть ещё
+0. Modelos	0. Шаблоны
+1  Tipo de impressora	1  Тип принтера
+1. Editor Visual (Layout HTML)	1. Визуальный редактор (HTML)
+1. Tipo de Impressora:	1. Тип принтера:
+1. Visual & Empresa	1. Вид и компания
+2  O que você quer imprimir?	2  Что вы хотите напечатать?
+2. Eventos do Calendário	2. События календаря
+2. Modelo e Tamanho da Etiqueta:	2. Модель и размер этикетки:
+2. Máscara de Campos (Rótulos)	2. Маска полей (метки)
+3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.	3  Заполните содержимое, просмотрите и распечатайте. Выберите устройство и бумагу в окне печати.
+3. Configurações de Saída e Cópias:	3. Настройки вывода и копии:
+3. Dados do Modelo (CRUD)	3. Данные шаблона (CRUD)
+< Voltar	< Назад
+A URL / Endpoint deve começar com http:// ou https://.	URL / Конечная точка должна начинаться с http:// или https://.
+A importação do CSV terminou com erros em alguns registros.	Импорт CSV завершён с ошибками в некоторых записях.
+Abril	Апрель
+Abrir PDF para conferir e imprimir	Открыть PDF для проверки и печати
+Abrir registros	Открыть записи
+Address:	Адрес:
+Agosto	Август
+Alternar início / tela clássica	Переключить главную / классический вид
+Altura (mm)	Высота (мм)
+As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	В таблицах хранятся записи, используемые для печати каждого шаблона этикеток.
+Atendimento (Comanda / Senha)	Обслуживание (заказы / очередь)
+Atenção	Внимание
+Atualizar	Обновить
+Atualizar Lista	Обновить список
+Avançar >	Далее >
+Aviso / identificação A4	Объявление / маркировка A4
+Background (Imagem de Fundo):	Фон (изображение):
+Bairro	Район
+Banco do idioma:	БД языка:
+Biblioteca SQLite não encontrada. Configurando...	Библиотека SQLite не найдена. Настройка...
+Bobina compacta 55/58 mm (40–55 col)	Компактная лента 55/58 мм (40–55 кол.)
+Bobina térmica 80 mm (PDV / balcão)	Термолента 80 мм (POS / касса)
+Bolsas de sangue	Пакеты с кровью
+Buscar	Поиск
+Buscar modelo de etiqueta...	Поиск шаблона этикетки...
+Buscar modelo...	Поиск шаблона...
+Buscar nos registros...	Поиск по записям...
+CONFIRMAR E IMPRIMIR	ПОДТВЕРДИТЬ И ПЕЧАТЬ
+Cadastro	Создан
+Cadastro de Enderecos (Direct Mail)	Адресная книга (Direct Mail)
+Cadastro de Rotulos / Farmacia	Справочник этикеток / Аптека
+Cadastros	Справочники
+Cadastros — Tabelas de apoio das etiquetas	Справочники — Таблицы этикеток
+Calendário %s %d	Календарь %s %d
+Calendário Empresarial A4	Корпоративный календарь A4
+Calendário de Atividades e Eventos	Календарь событий и мероприятий
+Calendário mensal com eventos, logo da empresa e background	Ежемесячный календарь с событиями, логотипом и фоном
+Cancelar	Отмена
+Cartaz de oferta A4	Акционный плакат A4
+Cidade	Город
+Close	Закрыть
+Clássicos	Классические
+Coleta domiciliar	Выездной забор
+Coluna inicial:	Начальный столбец:
+Comanda e pedido 80 mm	Заказ / чек 80 мм
+Comanda resumida 55 mm	Компактный чек 55 мм
+Company or Person:	Компания или лицо:
+Configurando...	Настройка...
+Configuration	Настройки
+Configuração de IA de Imagem válida (%s / %s).	Настройка ИИ изображений корректна (%s / %s).
+Configurações	Настройки
+Confirmar Exclusão	Подтвердить удаление
+Confirmar exclusão	Подтвердить удаление
+Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	Переключить активную базу данных на выбранный язык?
+Conteúdo Digital: QR Code (Manuais e Vídeos)	Цифровой контент: QR-код (инструкции и видео)
+Conteúdo digital	Цифровой контент
+Convencional · Papel A4	Обычный · Бумага A4
+Cor	Цвет
+Crachá com foto	Бейдж с фото
+Crachá de operador	Бейдж оператора
+Crachá de visitante	Бейдж посетителя
+Crachá operador	Бейдж оператора
+Crachá: Funcionário / Operador c/ Foto IA	Бейдж: сотрудник с фото
+Crachá: Visitante / Acompanhante Hospitalar	Бейдж: посетитель / сопровождающий
+Crachás	Бейджи
+Crachás e identificação	Бейджи и пропуска
+Criar etiqueta  >	Создать этикетку  >
+Código de Barras	Штрихкод
+Código de Barras *	Штрихкод *
+Código de Barras EAN-13	Штрихкод EAN-13
+Código de Barras EAN-13 *	Штрихкод EAN-13 *
+Código de barras	Штрихкоды
+DEL DB	УДАЛИТЬ БД
+DLL Library:	Библиотека DLL:
+DOMINGO	ВОСКРЕСЕНЬЕ
+Data	Дата
+Data Base Connection Parameters\n\n\n\n\n 	Параметры подключения к БД
+Data Base:	База данных:
+Data Nasc. / Idade / Sexo	Дата рожд. / Возраст / Пол
+Database Operations:	Операции с БД:
+Database deleted	База данных удалена
+Database not exist!	База данных не существует!
+Descrição do Produto	Описание товара
+Descrição do Produto *	Описание товара *
+Desmarcar Todos	Снять выделение
+Desmarcar todos	Снять выделение
+Despacho médico e laboratorial — 100 × 150 mm	Медицинская отправка — 100 × 150 мм
+Destinatário	Получатель
+Dezembro	Декабрь
+Dimensão:	Размер:
+Documento	Документ
+Dose unitária	Единичная доза
+EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
+ESC/POS (térmica de bobina)	ESC/POS (рулонный термо)
+Editar Modelo	Редактировать шаблон
+Emissão de Etiquetas — Assistente em 3 Etapas	Печать этикеток — мастер из 3 шагов
+Endereço de Entrega	Адрес доставки
+Envelopes e expedição	Конверты и отправка
+Enviar ZPL à impressora Zebra	Отправить ZPL на принтер Zebra
+Envio / sacola logística	Отправка / пакет
+Envio e despacho	Отправка и доставка
+Escolher imagem...	Выбрать картинку...
+Escolher logo...	Выбрать логотип...
+Etiqueta tipo ML (150 × 100 mm)	Этикетка типа ML (150 × 100 мм)
+Etiqueta tipo ML (80 mm)	Этикетка ML (80 мм)
+Etiqueta tipo ML em A4 (150 × 100 mm)	Этикетка типа ML на A4 (150 × 100 мм)
+Etiquetas	Этикетки
+Etiquetas Maurinsoft — Supermercados, Varejo, Hospitais e Laboratórios	Etiquetas Maurinsoft — Супермаркеты, розница, больницы и лаборатории
+Etiquetas adesivas com ou sem ribbon	Самоклеящиеся этикетки с риббоном и без
+Evento	Событие
+Exame / Material	Анализ / Материал
+Exame laboratorial — 51 × 25 mm	Лабораторный анализ — 51 × 25 мм
+Excluir	Удалить
+Exclusivo 55/58 mm · entrega compacta	Только 55/58 мм · компактная доставка
+Exclusivo 55/58 mm · gôndola móvel	Только 55/58 мм · мобильный ценник
+Exclusivo 55/58 mm · pedido portátil	Только 55/58 мм · мобильный заказ
+Exclusivo 55/58 mm · portaria e fila	Только 55/58 мм · проходная и очередь
+Exclusivo Papel A4 / Carta (Laser e Jato)	Только бумага A4 / Letter (лазер и струйный)
+Exclusivo Papel A4 · 2 por folha (150 × 100 mm)	Только бумага A4 · 2 на листе (150 × 100 мм)
+Exclusivo Papel A4 · folha A4 inteira para caixa/setor	Только бумага A4 · целый лист для ящика/отдела
+Exclusivo Papel A4 · folha inteira de oferta	Только бумага A4 · целый лист акции
+Exclusivo Ribbon · UN 3373 (100×100 mm)	Только Ribbon · UN 3373 (100×100 мм)
+Exclusivo Ribbon · biópsia e citologia (25×15 mm)	Только Ribbon · биопсия и цитология (25×15 мм)
+Exclusivo Ribbon · etiqueta durável (50×25 mm)	Только Ribbon · прочная этикетка (50×25 мм)
+Exclusivo Ribbon · hemoterapia (100×70 mm)	Только Ribbon · гемотерапия (100×70 мм)
+Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	Только Ribbon/Zebra · неонатальный 25 × 285 мм
+Exclusivo Térmica 80 col · cozinha e balcão	Только Термо 80 кол. · кухня и стойка
+Exclusivo Térmica 80 col · recepção e fila	Только Термо 80 кол. · приём и очередь
+Exportar CSV	Экспорт CSV
+Exportar CSV...	Экспорт CSV...
+Exportação concluída	Экспорт завершён
+Fail in Import CSV	Ошибка импорта CSV
+Falha ao conectar ao banco de dados	Ошибка подключения к базе данных
+Falha ao conectar ao banco de dados: 	Ошибка подключения к БД: 
+Farmácia Hospitalar: Dose Unitária / Fracionamento	Больничная аптека: единичная доза
+Farmácia: Medicamento Avulso / Posologia	Аптека: препарат / дозировка
+Fechar	Закрыть
+Ferramentas	Инструменты
+Fevereiro	Февраль
+Filtrar	Фильтр
+Gerador de Recibos e Modelos	Генератор квитанций и шаблонов
+Gerador de recibos, receitas e dispensas médicas em A4	Генератор квитанций, рецептов и справок формата A4
+Gerenciar registros — 	Управление записями — 
+Gerenciar todas as tabelas...	Управление всеми таблицами...
+Grupo Sanguíneo ABO / Fator Rh	Группа крови ABO / Rh
+Hemocomponente	Компонент крови
+Hospital & Farmácia	Больница и аптека
+Hospitalar: Rótulo de Soro / Infusão EV	Больница: этикетка для инфузии
+IA de Imagem	ИИ изображений
+Identificação	Идентификация
+Idioma	Язык
+Idioma do aplicativo	Язык приложения
+Idioma:	Язык:
+Import Database Options	Параметры импорта БД
+Importar / Exportar CSV...	Импорт / Экспорт CSV...
+Importar CSV	Импорт CSV
+Importar CSV...	Импорт CSV...
+Importar arquivo de etiqueta	Импортировать файл этикетки
+Importar dados (telas clássicas)	Импорт данных (классические формы)
+Importar etiqueta  >	Импорт этикетки  >
+Importar etiqueta original PDF em folha A4	Импорт оригинальной PDF-этикетки на лист A4
+Importar etiqueta original PDF, ZIP ou ZPL	Импорт оригинальной этикетки PDF, ZIP или ZPL
+Importação concluída	Импорт завершён
+Importação do CSV de produtos concluída com sucesso.	Импорт CSV товаров успешно завершён.
+Importação do CSV realizada com sucesso.	Импорт CSV выполнен успешно.
+Impressoras	Принтеры
+Imprimir	Печать
+Imprimir A4	Печать A4
+Imprimir Direto (POS / ZPL)	Прямая печать (POS / ZPL)
+Imprimir Gráfico (Windows)	Графическая печать (Windows)
+Informe a descrição do evento.	Введите описание события.
+Informe ou selecione um modelo de IA de Imagem.	Укажите или выберите модель ИИ изображений.
+Inverter seleção	Инвертировать выбор
+Janeiro	Январь
+Julho	Июль
+Junho	Июнь
+Laboratório	Лаборатория
+Laboratório: Bolsa de Sangue / Hemoterapia	Лаборатория: пакет крови / гемотерапия
+Laboratório: Lâmina de Biópsia / Citologia	Лаборатория: стекло биопсии / цитологии
+Laboratório: Transporte Biológico UN 3373	Лаборатория: биотранспорт UN 3373
+Laboratório: Tubo de Coleta / Vacutainer	Лаборатория: пробирка / вакутейнер
+Largura (mm)	Ширина (мм)
+Layout CSV not valid!	Недопустимый формат CSV!
+Limpar	Очистить
+Limpar filtro	Сбросить фильтр
+Limpar tabela	Очистить таблицу
+Linha inicial na folha:	Начальная строка на листе:
+Link, título, texto e imagem em uma etiqueta	Ссылка, заголовок, текст и картинка на этикетке
+Localizar tabela:	Найти таблицу:
+Logística	Логистика
+Logística / Envio	Логистика / Доставка
+Logística: Envio e Despacho de Produtos (Volumes)	Логистика: отправка и грузовые места
+Logística: Etiqueta Tipo ML (150 x 100 mm)	Логистика: этикетка ML (150 x 100 мм)
+Lâminas de laboratório	Лабораторные стёкла
+Lâminas e microtubos	Стёкла и микропробирки
+Maio	Май
+Mais ▾	Ещё ▾
+Mala direta	Почтовая рассылка
+Manuais e vídeos · QR Code	Инструкции и видео · QR-код
+Marcar Todos	Выбрать все
+Marcar todos	Выбрать все
+Março	Март
+Medicamento + Concentração	Препарат + дозировка
+Medicamentos	Медикаменты
+Mercado Livre · PDF A4	Mercado Livre · PDF A4
+Mercado Livre · envios	Mercado Livre · доставка
+Mercado Livre · importar etiqueta de envio	Mercado Livre · импорт транспортной этикетки
+Modelo (selecione ou digite):	Модель (выберите или введите):
+Modelo personalizado "%s" no provedor %s.	Пользовательская модель "%s" у провайдера %s.
+Mostrar apenas eventos do mês/ano selecionado	Показать только события выбранного месяца/года
+Mostrar token	Показать токен
+Máscara de rótulos salva e tags atualizadas.	Маска меток сохранена и теги обновлены.
+Nenhum (branco)	Нет (белый)
+Nenhum logo carregado.	Логотип не загружен.
+Nenhum modelo encontrado. Altere a busca ou a finalidade.	Шаблоны не найдены. Измените запрос или категорию.
+Nenhum registro cadastrado	Записей нет
+Nenhuma	Нет
+Nenhuma porta serial detectada. Você pode digitar manualmente (ex: COM3).	Последовательные порты не обнаружены. Можно ввести вручную (напр., COM3).
+Nome	Имя
+Nome do Modelo	Название шаблона
+Nome do Paciente	Имя пациента
+Nome do Paciente *	Имя пациента *
+Novembro	Ноябрь
+Novo	Создать
+Novo Evento	Новое событие
+Novo Modelo	Новый шаблон
+Novo Registro	Новая запись
+Novo registro	Новая запись
+Não foi possível criar a pasta do banco de dados	Не удалось создать папку базы данных
+Não há registros cadastrados para imprimir.	Нет сохранённых записей для печати.
+O provedor %s exige Token / Chave API.	Провайдер %s требует токен / API-ключ.
+Observação	Примечание
+Outros	Прочее
+Outubro	Октябрь
+PIX Brazil	PIX Бразилия
+Padaria e açougue	Пекарня и мясной отдел
+Padrão Windows (driver instalado)	Стандартный Windows (драйвер)
+Passo 1	Шаг 1
+Passo 1 de 3 — Impressora e Tamanho da Etiqueta	Шаг 1 из 3 — Принтер и размер этикетки
+Passo 2	Шаг 2
+Passo 2 de 3 — Dados, Cadastro (CRUD) e Seleção de Itens	Шаг 2 из 3 — Данные, справочник (CRUD) и выбор
+Passo 3	Шаг 3
+Passo 3 de 3 — Pré-visualização e Impressão	Шаг 3 из 3 — Предпросмотр и печать
+Patrimônio e ativo fixo	Инвентарь и основные средства
+Personalizar QR Code  >	Настроить QR-код  >
+Pesquisar:	Поиск:
+Pimaco 6180 · 30 por folha	Pimaco 6180 · 30 на листе
+Pimaco A4248 · 96 por folha A4	Pimaco A4248 · 96 на листе A4
+Pimaco A4251 · 65 por folha A4	Pimaco A4251 · 65 на листе A4
+Pimaco A4255 · 27 por folha A4	Pimaco A4255 · 27 на листе A4
+Pimaco A4260 · 21 por folha A4	Pimaco A4260 · 21 на листе A4
+Pimaco A4262 · 14 por folha A4	Pimaco A4262 · 14 на листе A4
+Pimaco A4263 · 10 por folha A4	Pimaco A4263 · 10 на листе A4
+Pimaco A4268 · 4 por folha A4	Pimaco A4268 · 4 на листе A4
+Pimaco Carta 6182 · 14 por folha	Pimaco Letter 6182 · 14 на листе
+Porta Serial:	Последовательный порт:
+Posologia / Instrução de Uso	Дозировка / Применение
+Preferências	Параметры
+Preço de Venda	Цена продажи
+Preço de Venda *	Цена продажи *
+Preço rápido corredor 55 mm	Быстрый ценник 55 мм
+Preços e gôndola	Цены и ценники
+Preços em folha Carta	Цены на листе Letter
+Print Direct Mail	Печать рассылки
+Print Setup	Настройка печати
+Print Setup:	Настройка печати:
+Provedor:	Провайдер:
+Pré-visualizar	Предпросмотр
+Pré-visualizar (FortesReport)	Предпросмотр (FortesReport)
+Pré-visualizar / Imprimir Folha Pimaco	Предпросмотр / Печать листа Pimaco
+Prévia A4 (Report)	Предпросмотр A4
+Pulseira de bebê — Zebra — 25 × 285,03 mm	Браслет для младенца — Zebra — 25 × 285,03 мм
+Pulseiras de bebê	Браслеты для новорожденных
+QR Code e PIX	QR-код и PIX
+QUARTA	СРЕДА
+QUINTA	ЧЕТВЕРГ
+Qtd. de etiquetas:	Кол-во этикеток:
+Qualidade:	Качество:
+Rede TCP/IP	Сеть TCP/IP
+Registrar	Зарегистрировать
+Registro	Регистрация
+Registro excluido com sucesso.	Запись успешно удалена.
+Registro salvo com sucesso!	Запись успешно сохранена!
+Registros	Записи
+Remetente	Отправитель
+Remover logo	Удалить логотип
+Renomear	Переименовать
+Requer Token/API Key	Требуется токен/API-ключ
+Responsável / Setor	Ответственный / Отдел
+Ribbon / Zebra: Patrimônio e Ativo Fixo (50 x 25 mm)	Ribbon / Zebra: инвентарная бирка (50 x 25 мм)
+Rolo adesivo / Ribbon	Самоклеящаяся лента / Риббон
+Rótulos Configurados	Настроенные поля
+SEGUNDA	ПОНЕДЕЛЬНИК
+SELECIONADA	ВЫБРАНО
+SEXTA	ПЯТНИЦА
+Sacola e delivery 55 mm	Пакет и доставка 55 мм
+Sair	Выход
+Salva no banco	Сохранить в БД
+Salvar	Сохранить
+Salvar Modelo	Сохранить шаблон
+Salvar Máscara e Atualizar	Сохранить маску и обновить
+Salvar PNG	Сохранить PNG
+Salvar Registro	Сохранить запись
+Salvar imagem PNG	Сохранить PNG
+Salvar na tabela	Сохранить в таблицу
+Save	Сохранить
+Saúde	Здравоохранение
+Selecionar	Выбрать
+Selecionar Dados	Выбрать данные
+Selecionar Tipo de Impressora	Выбрать тип принтера
+Selecione um modelo da lista ou digite o identificador desejado.	Выберите модель из списка или введите идентификатор вручную.
+Sender	Отправитель
+Senha / ticket portátil 55 mm	Мобильный талон 55 мм
+Senha de atendimento 80 mm	Талон очереди 80 мм
+Serial / USB-Serial	Последовательный / USB-Serial
+Servidor local / sem API Key obrigatória	Локальный сервер / API-ключ не обязателен
+Setembro	Сентябрь
+Setor	Отдел
+Setup de Impressao	Настройка печати
+Sobre	О программе
+Soro e farmácia	Растворы и аптека
+Soro e infusão	Инфузии и капельницы
+Supermercado / Varejo	Супермаркет / Розница
+Supermercado/Saúde: Validade ANVISA RDC 216	Срок годности / санитарный контроль
+Supermercado: Balança Padaria/Açougue (EAN-13)	Супермаркет: весы пекарни/мясной (EAN-13)
+Supermercado: Gôndola Preço + Kg/Litro	Супермаркет: ценник + за кг/л
+SÁBADO	СУББОТА
+TERÇA	ВТОРНИК
+TSPL (TSC / Argox / Elgin)	TSPL (TSC / Argox / Elgin)
+Tabela limpa	Таблица очищена
+Texto de Apoio	Доп. текст
+Tickets	Ценники / Этикетки
+Todas as finalidades	Все категории
+Todos	Все
+Token / Chave API:	Токен / API-ключ:
+Transporte biológico	Биологический транспорт
+Tubos / comprovante coleta	Пробирки / квитанция
+Tubos de coleta	Пробирки для анализов
+Térmica 55 / 58 mm	Термо 55 / 58 мм
+Térmica 55/58 mm: Comanda Resumida Portátil	Термо 55/58 мм: компактный чек
+Térmica 55/58 mm: Preço Rápido de Corredor	Термо 55/58 мм: быстрый ценник
+Térmica 55/58 mm: Sacola / Delivery Compacta	Термо 55/58 мм: пакет / доставка
+Térmica 55/58 mm: Senha / Ticket Portátil	Термо 55/58 мм: мобильный талон
+Térmica 80 col: Comanda / Pedido de Cozinha e Balcão	Термо 80 кол.: заказ кухни/стойки
+Térmica 80 col: Senha / Ficha de Atendimento	Термо 80 кол.: талон очереди
+Térmica 80 mm (80 col)	Термо 80 мм (80 кол.)
+Título	Заголовок
+URL / Endpoint:	URL / Конечная точка:
+URL Padrão	URL по ум.
+Usar na Emissão	Использовать в печати
+VOLTAR	НАЗАД
+Validade	Срок годности
+Validade de produtos	Срок годности товаров
+Validar configuração	Проверить настройки
+Varejo	Розница
+Ver modelos no início	Показать шаблоны на главной
+Wizard de Impressão	Мастер печати
+ZPL (Zebra)	ZPL (Zebra)
+Zebra / Ribbon (rolo)	Zebra / Ribbon (рулон)

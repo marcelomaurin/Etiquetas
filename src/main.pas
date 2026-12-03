@@ -8,10 +8,11 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, StdCtrls,
   ExtCtrls, ComCtrls, Buttons, setmain, dmbase, registro, config, gondola, import,
   maladireta, etqlab, pix, pulseira, etiquetasmedicas, etfarm,
-  etiquetasnovas, etiquetaspimaco, inicio, qrmidia, mercadolivre, notarecibo, calendario;
+  etiquetasnovas, etiquetaspimaco, inicio, qrmidia, mercadolivre, notarecibo, calendario,
+  uIdioma;
 
 const
-  versao = '0123';
+  versao = '0130';
 
 type
 
@@ -104,6 +105,14 @@ type
   private
     FInicio: TInicio;
     tbThermal40: TTabSheet;
+    FpnlIdioma: TPanel;
+    FlblIdiomaTopo: TLabel;
+    FcbIdiomaTopo: TComboBox;
+    FlblBancoTopo: TLabel;
+    FlblVersaoTopo: TLabel;
+    FMenuIdioma: TMenuItem;
+    FMenuCadastros: TMenuItem;
+    FAtualizandoIdioma: Boolean;
     procedure AbrirModeloInicio(Sender: TObject);
     procedure AlternarInicio(Sender: TObject);
     procedure ConfigurarMenuEAbasPorImpressora;
@@ -113,8 +122,13 @@ type
     procedure ConfigurarMenuCadastros;
     procedure AbrirGerenciadorTabelasClick(Sender: TObject);
     procedure AbrirCadastroTag(Sender: TObject);
+    procedure ConstruirBarraIdiomaTopo;
+    procedure IdiomaTopoChange(Sender: TObject);
+    procedure MenuIdiomaClick(Sender: TObject);
+    procedure AtualizarCaptionsMenuCadastros;
   public
     aplicacao : string;
+    procedure AplicarIdioma(const ACodigo: string; TrocarBanco: Boolean = True);
     procedure Config();
     procedure PesquisaMalaDireta();
     procedure PesquisaEtqLaboratorio();
@@ -217,10 +231,13 @@ begin
   { Menu Cadastros: ponto único para gerenciar as tabelas de apoio das etiquetas }
   MenuCadastros := TMenuItem.Create(Self);
   MenuCadastros.Caption := 'Cadastros';
+  FMenuCadastros := MenuCadastros;
 
   Item := NovoItem(MenuCadastros, 'Gerenciar todas as tabelas...', @AbrirGerenciadorTabelasClick);
+  Item.Tag := -1;
   Item.ShortCut := Menus.ShortCut(Ord('T'), [ssCtrl]);
-  NovoItem(MenuCadastros, '-', nil);
+  Item := NovoItem(MenuCadastros, '-', nil);
+  Item.Tag := -2;
 
   Tabelas := ListarTodasTabelasFinalidade;
   for G := Low(GRUPOS_TABELA_FINALIDADE) to High(GRUPOS_TABELA_FINALIDADE) do
@@ -231,14 +248,19 @@ begin
       if GrupoTabelaFinalidade(Tabelas[I]) <> GRUPOS_TABELA_FINALIDADE[G] then
         Continue;
       if MenuGrupo = nil then
+      begin
         MenuGrupo := NovoItem(MenuCadastros, GRUPOS_TABELA_FINALIDADE[G], nil);
+        MenuGrupo.Tag := -100 - G;
+      end;
       Item := NovoItem(MenuGrupo, Tabelas[I].Titulo + '...', @AbrirCadastroTag);
       Item.Tag := I;
     end;
   end;
 
-  NovoItem(MenuCadastros, '-', nil);
-  NovoItem(MenuCadastros, 'Importar / Exportar CSV...', @AbrirGerenciadorTabelasClick);
+  Item := NovoItem(MenuCadastros, '-', nil);
+  Item.Tag := -2;
+  Item := NovoItem(MenuCadastros, 'Importar / Exportar CSV...', @AbrirGerenciadorTabelasClick);
+  Item.Tag := -3;
 
   { Fica logo depois de "Impressoras" e antes de "Ferramentas" }
   MainMenu1.Items.Insert(2, MenuCadastros);
@@ -687,14 +709,198 @@ begin
   FInicio.Parent := Self;
   FInicio.Align := alClient;
   FInicio.SelecionarImpressora(0);
+  ConstruirBarraIdiomaTopo;
   MenuLayout := TMenuItem.Create(Self);
   MenuLayout.Caption := 'Alternar início / tela clássica';
   MenuLayout.OnClick := @AlternarInicio;
   miconfig.Add(MenuLayout);
+
+  FMenuIdioma := TMenuItem.Create(Self);
+  FMenuIdioma.Caption := 'Idioma';
+  for I := Low(IDIOMAS_SUPORTADOS) to High(IDIOMAS_SUPORTADOS) do
+  begin
+    Item := TMenuItem.Create(Self);
+    Item.Caption := IDIOMAS_SUPORTADOS[I].NomeNativo;
+    Item.Tag := -999;
+    Item.RadioItem := True;
+    Item.HelpContext := 9000 + I;
+    Item.OnClick := @MenuIdiomaClick;
+    FMenuIdioma.Add(Item);
+  end;
+  miconfig.Add(FMenuIdioma);
+
   miconfig.Caption := 'Configurações';
   misetup.Caption := 'Preferências';
   miImport.Caption := 'Importar dados (telas clássicas)';
   miexit.Caption := 'Sair';
+
+  AplicarIdioma(FSetMain.Idioma, False);
+end;
+
+procedure TfrmMain.ConstruirBarraIdiomaTopo;
+var
+  I: Integer;
+begin
+  FpnlIdioma := TPanel.Create(Self);
+  FpnlIdioma.Parent := Self;
+  FpnlIdioma.Align := alTop;
+  FpnlIdioma.Height := 38;
+  FpnlIdioma.BevelOuter := bvNone;
+  FpnlIdioma.Color := $F3EEE8;
+  FpnlIdioma.Font.Name := 'Segoe UI';
+  FpnlIdioma.Font.Size := 9;
+
+  FlblIdiomaTopo := TLabel.Create(Self);
+  FlblIdiomaTopo.Parent := FpnlIdioma;
+  FlblIdiomaTopo.Left := 14;
+  FlblIdiomaTopo.Top := 10;
+  FlblIdiomaTopo.Font.Style := [fsBold];
+  FlblIdiomaTopo.Font.Color := $392B21;
+  FlblIdiomaTopo.Caption := 'Idioma:';
+
+  FcbIdiomaTopo := TComboBox.Create(Self);
+  FcbIdiomaTopo.Parent := FpnlIdioma;
+  FcbIdiomaTopo.Tag := -999;
+  FcbIdiomaTopo.Style := csDropDownList;
+  FcbIdiomaTopo.Left := 118;
+  FcbIdiomaTopo.Top := 6;
+  FcbIdiomaTopo.Width := 200;
+  for I := Low(IDIOMAS_SUPORTADOS) to High(IDIOMAS_SUPORTADOS) do
+    FcbIdiomaTopo.Items.Add(IDIOMAS_SUPORTADOS[I].NomeNativo);
+  FcbIdiomaTopo.ItemIndex := IndiceIdiomaAtual;
+  FcbIdiomaTopo.OnChange := @IdiomaTopoChange;
+
+  FlblBancoTopo := TLabel.Create(Self);
+  FlblBancoTopo.Parent := FpnlIdioma;
+  FlblBancoTopo.Left := 334;
+  FlblBancoTopo.Top := 10;
+  FlblBancoTopo.Font.Color := $796B60;
+  FlblBancoTopo.Tag := -999;
+
+  FlblVersaoTopo := TLabel.Create(Self);
+  FlblVersaoTopo.Parent := FpnlIdioma;
+  FlblVersaoTopo.Align := alRight;
+  FlblVersaoTopo.Alignment := taRightJustify;
+  FlblVersaoTopo.Layout := tlCenter;
+  FlblVersaoTopo.BorderSpacing.Right := 14;
+  FlblVersaoTopo.Font.Style := [fsBold];
+  FlblVersaoTopo.Font.Color := $C66A26;
+  FlblVersaoTopo.Tag := -999;
+  FlblVersaoTopo.Caption := 'v' + versao;
+end;
+
+procedure TfrmMain.IdiomaTopoChange(Sender: TObject);
+var
+  Idx: Integer;
+begin
+  if FAtualizandoIdioma then
+    Exit;
+  Idx := FcbIdiomaTopo.ItemIndex;
+  if (Idx >= Low(IDIOMAS_SUPORTADOS)) and (Idx <= High(IDIOMAS_SUPORTADOS)) then
+    AplicarIdioma(IDIOMAS_SUPORTADOS[Idx].Codigo, True);
+end;
+
+procedure TfrmMain.MenuIdiomaClick(Sender: TObject);
+var
+  Idx: Integer;
+begin
+  Idx := TMenuItem(Sender).HelpContext - 9000;
+  if (Idx >= Low(IDIOMAS_SUPORTADOS)) and (Idx <= High(IDIOMAS_SUPORTADOS)) then
+    AplicarIdioma(IDIOMAS_SUPORTADOS[Idx].Codigo, True);
+end;
+
+procedure TfrmMain.AtualizarCaptionsMenuCadastros;
+var
+  Tabelas: TTabelasFinalidade;
+  I, J, G: Integer;
+  Grp, Sub: TMenuItem;
+begin
+  if not Assigned(FMenuCadastros) then
+    Exit;
+  FMenuCadastros.Caption := Tr('Cadastros');
+  Tabelas := ListarTodasTabelasFinalidade;
+  for I := 0 to FMenuCadastros.Count - 1 do
+  begin
+    Grp := FMenuCadastros.Items[I];
+    if Grp.Tag = -1 then
+      Grp.Caption := Tr('Gerenciar todas as tabelas...')
+    else if Grp.Tag = -3 then
+      Grp.Caption := Tr('Importar / Exportar CSV...')
+    else if Grp.Tag <= -100 then
+    begin
+      G := -(Grp.Tag + 100);
+      if (G >= Low(GRUPOS_TABELA_FINALIDADE)) and (G <= High(GRUPOS_TABELA_FINALIDADE)) then
+        Grp.Caption := Tr(GRUPOS_TABELA_FINALIDADE[G]);
+      for J := 0 to Grp.Count - 1 do
+      begin
+        Sub := Grp.Items[J];
+        if (Sub.Tag >= 0) and (Sub.Tag <= High(Tabelas)) then
+          Sub.Caption := Tr(Tabelas[Sub.Tag].Titulo) + '...';
+      end;
+    end;
+  end;
+end;
+
+procedure TfrmMain.AplicarIdioma(const ACodigo: string; TrocarBanco: Boolean = True);
+var
+  Cod, AntCod: string;
+  I: Integer;
+  TrocarCustom: Boolean;
+begin
+  if FAtualizandoIdioma then
+    Exit;
+  FAtualizandoIdioma := True;
+  try
+    AntCod := FSetMain.Idioma;
+    Cod := NormalizarCodigoIdioma(ACodigo);
+    DefinirIdioma(Cod);
+    FSetMain.Idioma := Cod;
+
+    if TrocarBanco and Assigned(fdmBase) and (Cod <> AntCod) then
+    begin
+      if EhBancoPadraoIdioma(FSetMain.db) then
+        fdmBase.TrocarBancoParaIdioma(Cod, False)
+      else
+      begin
+        TrocarCustom := MessageDlg(
+          Tr('Confirme a troca do idioma do banco de dados para o novo idioma selecionado?'),
+          mtConfirmation, [mbYes, mbNo], 0) = mrYes;
+        if TrocarCustom then
+          fdmBase.TrocarBancoParaIdioma(Cod, True);
+      end;
+    end;
+
+    FSetMain.SalvaContexto(False);
+
+    StatusBar1.Panels[0].Text := FSetMain.db;
+    StatusBar1.Panels[1].Text := FSetMain.SQLLITEDLL;
+
+    if Assigned(FcbIdiomaTopo) then
+    begin
+      FcbIdiomaTopo.ItemIndex := IndiceIdiomaAtual;
+      FlblIdiomaTopo.Caption := Tr('Idioma:');
+      FcbIdiomaTopo.Left := FlblIdiomaTopo.Left + FlblIdiomaTopo.Width + 10;
+      FlblBancoTopo.Left := FcbIdiomaTopo.Left + FcbIdiomaTopo.Width + 16;
+      FlblBancoTopo.Caption := Tr('Banco do idioma:') + ' ' + ExtractFileName(FSetMain.db);
+    end;
+
+    if Assigned(FMenuIdioma) then
+    begin
+      FMenuIdioma.Caption := Tr('Idioma');
+      for I := 0 to FMenuIdioma.Count - 1 do
+        FMenuIdioma.Items[I].Checked := (I = IndiceIdiomaAtual);
+    end;
+
+    TraduzirFormulario(Self);
+    AtualizarCaptionsMenuCadastros;
+    Caption := Tr('Etiquetas Maurinsoft — Supermercados, Varejo, Hospitais e Laboratórios') + ' (v' + versao + ')';
+    lbVersion.Caption := versao;
+
+    if Assigned(FInicio) then
+      FInicio.AtualizarIdioma;
+  finally
+    FAtualizandoIdioma := False;
+  end;
 end;
 
 procedure TfrmMain.FormDestroy(Sender: TObject);
@@ -774,11 +980,23 @@ begin
 end;
 
 procedure TfrmMain.Config();
+var
+  IdiomaAntes: string;
 begin
+  IdiomaAntes := FSetMain.Idioma;
   frmconfig := Tfrmconfig.create(self);
   frmconfig.showmodal();
   frmconfig.free;
   frmconfig := nil;
+  if FSetMain.Idioma <> IdiomaAntes then
+    AplicarIdioma(FSetMain.Idioma, False)
+  else
+  begin
+    StatusBar1.Panels[0].Text := FSetMain.db;
+    StatusBar1.Panels[1].Text := FSetMain.SQLLITEDLL;
+    if Assigned(FlblBancoTopo) then
+      FlblBancoTopo.Caption := Tr('Banco do idioma:') + ' ' + ExtractFileName(FSetMain.db);
+  end;
 end;
 
 procedure TfrmMain.PesquisaMalaDireta();

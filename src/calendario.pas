@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, Math, DateUtils, DB, Forms, Controls, Graphics, Dialogs,
   StdCtrls, ExtCtrls, ComCtrls, Grids, Spin, ExtDlgs, LCLIntf, LCLType, LazUTF8,
-  ZDataset, ZConnection, dmbase, recibohtml;
+  ZDataset, ZConnection, dmbase, recibohtml, uIdioma;
 
 type
   TEventoCalendario = record
@@ -261,6 +261,8 @@ begin
   FImgPrevia.Height := 495;
   FImgPrevia.Proportional := True;
   FImgPrevia.Stretch := True;
+
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmCalendario.ConstruirAbaVisual;
@@ -747,7 +749,7 @@ begin
   end;
 
   { Título do Mês / Ano no centro }
-  TitMes := UpperCase(NomesMeses[Mes]) + ' ' + IntToStr(Ano);
+  TitMes := UTF8UpperCase(Tr(NomesMeses[Mes])) + ' ' + IntToStr(Ano);
   B.Canvas.Font.Name := 'Arial';
   B.Canvas.Font.Style := [fsBold];
   B.Canvas.Font.Height := -54;
@@ -784,7 +786,7 @@ begin
     else B.Canvas.Font.Color := $00333333;
     B.Canvas.Brush.Style := bsClear;
     R := Rect(CX, CY, CX + ColW, CY + DiasCabH);
-    DrawText(B.Canvas.Handle, PChar(NomesDias[Col]), Length(NomesDias[Col]), R,
+    DrawText(B.Canvas.Handle, PChar(Tr(NomesDias[Col])), Length(Tr(NomesDias[Col])), R,
       DT_CENTER or DT_VCENTER or DT_SINGLELINE);
   end;
 

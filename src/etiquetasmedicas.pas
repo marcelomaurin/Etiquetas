@@ -6,7 +6,7 @@ interface
 
 uses Classes, SysUtils, Math, Forms, Controls, StdCtrls, Graphics, Dialogs,
   Printers, PrintersDlgs, RLReport, RLBarcode, RLConsts, RLTypes,
-  tabelafinalidade, crudfinalidade, wizardimpressao;
+  tabelafinalidade, crudfinalidade, wizardimpressao, uIdioma;
 
 type
   TModeloMedico = (emDespacho, emExame);
@@ -235,6 +235,7 @@ begin
   B.Caption := 'Pré-visualizar / imprimir';
   B.SetBounds(ClientWidth - 280, ClientHeight - 42, 260, 30);
   B.OnClick := @Visualizar;
+  TraduzirFormulario(Self);
 end;
 
 procedure TfrmEtiquetasMedicas.CarregarValoresBanco(const Valores: array of string);

@@ -1,0 +1,402 @@
+# Etiquetas language pack: en
+ selecionada. Os modelos ao lado serão abertos neste formato.	 selected. The templates on the right will open in this format.
+ · 150 mm comprimento × 100 mm altura	 · 150 mm length × 100 mm height
+ · amostra portátil	 · portable specimen
+ · beira-leito	 · bedside
+ · código EAN-13	 · EAN-13 barcode
+ · despacho compacto	 · compact dispatch
+ · expedição em bobina 80 col	 · shipping on 80-col roll
+ · fracionamento	 · unit dose
+ · funcionário / operador	 · employee / operator
+ · identificação UN 3373	 · UN 3373 identification
+ · identificação compacta	 · compact ID
+ · identificação de amostras	 · sample identification
+ · identificação hospitalar	 · hospital identification
+ · lote e conservação	 · batch & storage
+ · passe rápido	 · quick pass
+ · portaria / funcionário	 · reception / employee
+ · posologia	 · dosage
+ · preço por kg / litro	 · price per kg / liter
+ · visitante / acompanhante	 · visitor / companion
+ · volumes e destinatário	 · packages & recipient
+ · volumes e destinatário (100×150 mm)	 · packages & recipient (100×150 mm)
+%d porta(s) serial(is) detectada(s).	%d serial port(s) detected.
+&Cancelar	&Cancel
+&Editar	&Edit
+&Excluir	&Delete
+&Fechar	&Close
+&Novo	&New
+&Salvar	&Save
++ Abrir Outro	+ Open Another
+0. Modelos	0. Templates
+1  Tipo de impressora	1  Printer type
+1. Editor Visual (Layout HTML)	1. Visual Editor (HTML Layout)
+1. Tipo de Impressora:	1. Printer Type:
+1. Visual & Empresa	1. Visual & Company
+2  O que você quer imprimir?	2  What do you want to print?
+2. Eventos do Calendário	2. Calendar Events
+2. Modelo e Tamanho da Etiqueta:	2. Label Model & Size:
+2. Máscara de Campos (Rótulos)	2. Field Mask (Labels)
+3  Preencha o conteúdo, visualize e imprima. Selecione o dispositivo e o papel na janela de impressão.	3  Fill in the content, preview, and print. Select the device and paper in the print window.
+3. Configurações de Saída e Cópias:	3. Output Settings & Copies:
+3. Dados do Modelo (CRUD)	3. Template Data (CRUD)
+< Voltar	< Back
+A URL / Endpoint deve começar com http:// ou https://.	URL / Endpoint must start with http:// or https://.
+A importação do CSV terminou com erros em alguns registros.	CSV import finished with errors on some records.
+Abril	April
+Abrir PDF para conferir e imprimir	Open PDF to check and print
+Abrir registros	Open records
+Address:	Address:
+Agosto	August
+Alternar início / tela clássica	Switch Start / Classic View
+Altura (mm)	Height (mm)
+As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	Tables store the records used when printing each label template.
+Atendimento (Comanda / Senha)	Service (Orders / Queue)
+Atenção	Attention
+Atualizar	Refresh
+Atualizar Lista	Refresh List
+Avançar >	Next >
+Aviso / identificação A4	A4 Notice / signage
+Background (Imagem de Fundo):	Background (Image):
+Bairro	Neighborhood
+Banco do idioma:	Language DB:
+Biblioteca SQLite não encontrada. Configurando...	SQLite library not found. Configuring...
+Bobina compacta 55/58 mm (40–55 col)	Compact 55/58 mm roll (40–55 col)
+Bobina térmica 80 mm (PDV / balcão)	80 mm thermal roll (POS / counter)
+Bolsas de sangue	Blood bags
+Buscar	Search
+Buscar modelo de etiqueta...	Search label template...
+Buscar modelo...	Search template...
+Buscar nos registros...	Search in records...
+CONFIRMAR E IMPRIMIR	CONFIRM & PRINT
+Cadastro	Created
+Cadastro de Enderecos (Direct Mail)	Address Book (Direct Mail)
+Cadastro de Rotulos / Farmacia	Labels / Pharmacy Registry
+Cadastros	Records
+Cadastros — Tabelas de apoio das etiquetas	Records — Label Support Tables
+Calendário %s %d	Calendar %s %d
+Calendário Empresarial A4	Business Calendar A4
+Calendário de Atividades e Eventos	Activities and Events Calendar
+Calendário mensal com eventos, logo da empresa e background	Monthly calendar with events, company logo and background
+Cancelar	Cancel
+Cartaz de oferta A4	A4 Offer poster
+Cidade	City
+Close	Close
+Clássicos	Classic
+Coleta domiciliar	Home collection
+Coluna inicial:	Start column:
+Comanda e pedido 80 mm	Kitchen order 80 mm
+Comanda resumida 55 mm	Compact order 55 mm
+Company or Person:	Company or Person:
+Configurando...	Configuring...
+Configuration	Settings
+Configuração de IA de Imagem válida (%s / %s).	AI Image configuration is valid (%s / %s).
+Configurações	Settings
+Confirmar Exclusão	Confirm Deletion
+Confirmar exclusão	Confirm deletion
+Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	Switch the active database to the selected language?
+Conteúdo Digital: QR Code (Manuais e Vídeos)	Digital Content: QR Code (Manuals & Videos)
+Conteúdo digital	Digital content
+Convencional · Papel A4	Standard · A4 Paper
+Cor	Color
+Crachá com foto	Photo ID badge
+Crachá de operador	Operator badge
+Crachá de visitante	Visitor badge
+Crachá operador	Operator badge
+Crachá: Funcionário / Operador c/ Foto IA	Badge: Employee / Staff with Photo
+Crachá: Visitante / Acompanhante Hospitalar	Badge: Visitor / Companion
+Crachás	Badges
+Crachás e identificação	Badges & ID
+Criar etiqueta  >	Create label  >
+Código de Barras	Barcode
+Código de Barras *	Barcode *
+Código de Barras EAN-13	EAN-13 Barcode
+Código de Barras EAN-13 *	EAN-13 Barcode *
+Código de barras	Barcodes
+DEL DB	DEL DB
+DLL Library:	DLL Library:
+DOMINGO	SUNDAY
+Data	Date
+Data Base Connection Parameters\n\n\n\n\n 	Database Connection Parameters
+Data Base:	Database:
+Data Nasc. / Idade / Sexo	DOB / Age / Sex
+Database Operations:	Database Operations:
+Database deleted	Database deleted
+Database not exist!	Database does not exist!
+Descrição do Produto	Product Description
+Descrição do Produto *	Product Description *
+Desmarcar Todos	Unselect All
+Desmarcar todos	Unselect all
+Despacho médico e laboratorial — 100 × 150 mm	Medical & lab dispatch — 100 × 150 mm
+Destinatário	Recipient
+Dezembro	December
+Dimensão:	Size:
+Documento	Document / ID
+Dose unitária	Unit dose
+EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
+ESC/POS (térmica de bobina)	ESC/POS (thermal roll)
+Editar Modelo	Edit Template
+Emissão de Etiquetas — Assistente em 3 Etapas	Label Printing — 3-Step Wizard
+Endereço de Entrega	Delivery Address
+Envelopes e expedição	Envelopes & dispatch
+Enviar ZPL à impressora Zebra	Send ZPL to Zebra printer
+Envio / sacola logística	Shipping / logistics bag
+Envio e despacho	Shipping & dispatch
+Escolher imagem...	Choose image...
+Escolher logo...	Choose logo...
+Etiqueta tipo ML (150 × 100 mm)	ML-style label (150 × 100 mm)
+Etiqueta tipo ML (80 mm)	ML-style label (80 mm)
+Etiqueta tipo ML em A4 (150 × 100 mm)	ML-style label on A4 (150 × 100 mm)
+Etiquetas	Labels
+Etiquetas Maurinsoft — Supermercados, Varejo, Hospitais e Laboratórios	Etiquetas Maurinsoft — Supermarkets, Retail, Hospitals & Laboratories
+Etiquetas adesivas com ou sem ribbon	Adhesive labels with or without ribbon
+Evento	Event
+Exame / Material	Exam / Specimen
+Exame laboratorial — 51 × 25 mm	Laboratory test — 51 × 25 mm
+Excluir	Delete
+Exclusivo 55/58 mm · entrega compacta	55/58 mm Only · compact delivery
+Exclusivo 55/58 mm · gôndola móvel	55/58 mm Only · mobile shelf
+Exclusivo 55/58 mm · pedido portátil	55/58 mm Only · portable order
+Exclusivo 55/58 mm · portaria e fila	55/58 mm Only · gate & queue
+Exclusivo Papel A4 / Carta (Laser e Jato)	A4 / Letter Paper Only (Laser & Inkjet)
+Exclusivo Papel A4 · 2 por folha (150 × 100 mm)	A4 Paper Only · 2 per sheet (150 × 100 mm)
+Exclusivo Papel A4 · folha A4 inteira para caixa/setor	A4 Paper Only · full A4 sheet for box/sector
+Exclusivo Papel A4 · folha inteira de oferta	A4 Paper Only · full-page offer poster
+Exclusivo Ribbon · UN 3373 (100×100 mm)	Ribbon Only · UN 3373 (100×100 mm)
+Exclusivo Ribbon · biópsia e citologia (25×15 mm)	Ribbon Only · biopsy & cytology (25×15 mm)
+Exclusivo Ribbon · etiqueta durável (50×25 mm)	Ribbon Only · durable label (50×25 mm)
+Exclusivo Ribbon · hemoterapia (100×70 mm)	Ribbon Only · hemotherapy (100×70 mm)
+Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	Ribbon/Zebra Only · neonatal 25 × 285 mm
+Exclusivo Térmica 80 col · cozinha e balcão	Thermal 80 col Only · kitchen & counter
+Exclusivo Térmica 80 col · recepção e fila	Thermal 80 col Only · reception & queue
+Exportar CSV	Export CSV
+Exportar CSV...	Export CSV...
+Exportação concluída	Export complete
+Fail in Import CSV	Failed to import CSV
+Falha ao conectar ao banco de dados	Failed to connect to database
+Falha ao conectar ao banco de dados: 	Failed to connect to database: 
+Farmácia Hospitalar: Dose Unitária / Fracionamento	Hospital Pharmacy: Unit Dose
+Farmácia: Medicamento Avulso / Posologia	Pharmacy: Medication / Dosage
+Fechar	Close
+Ferramentas	Tools
+Fevereiro	February
+Filtrar	Filter
+Gerador de Recibos e Modelos	Receipt & Template Generator
+Gerador de recibos, receitas e dispensas médicas em A4	Generator of receipts, prescriptions and medical notes on A4
+Gerenciar registros — 	Manage records — 
+Gerenciar todas as tabelas...	Manage all tables...
+Grupo Sanguíneo ABO / Fator Rh	Blood Type ABO / Rh
+Hemocomponente	Blood Component
+Hospital & Farmácia	Hospital & Pharmacy
+Hospitalar: Rótulo de Soro / Infusão EV	Hospital: IV / Infusion Label
+IA de Imagem	AI Image
+Identificação	Identification
+Idioma	Language
+Idioma do aplicativo	Application language
+Idioma:	Language:
+Import Database Options	Import Database Options
+Importar / Exportar CSV...	Import / Export CSV...
+Importar CSV	Import CSV
+Importar CSV...	Import CSV...
+Importar arquivo de etiqueta	Import label file
+Importar dados (telas clássicas)	Import data (classic screens)
+Importar etiqueta  >	Import label  >
+Importar etiqueta original PDF em folha A4	Import original PDF label on A4 sheet
+Importar etiqueta original PDF, ZIP ou ZPL	Import original PDF, ZIP or ZPL label
+Importação concluída	Import complete
+Importação do CSV de produtos concluída com sucesso.	Product CSV import completed successfully.
+Importação do CSV realizada com sucesso.	CSV import completed successfully.
+Impressoras	Printers
+Imprimir	Print
+Imprimir A4	Print A4
+Imprimir Direto (POS / ZPL)	Direct Print (POS / ZPL)
+Imprimir Gráfico (Windows)	Print Graphics (Windows)
+Informe a descrição do evento.	Please enter the event description.
+Informe ou selecione um modelo de IA de Imagem.	Enter or select an AI Image model.
+Inverter seleção	Invert selection
+Janeiro	January
+Julho	July
+Junho	June
+Laboratório	Laboratory
+Laboratório: Bolsa de Sangue / Hemoterapia	Laboratory: Blood Bag / Hemotherapy
+Laboratório: Lâmina de Biópsia / Citologia	Laboratory: Biopsy / Cytology Slide
+Laboratório: Transporte Biológico UN 3373	Laboratory: Biological Transport UN 3373
+Laboratório: Tubo de Coleta / Vacutainer	Laboratory: Collection Tube / Vacutainer
+Largura (mm)	Width (mm)
+Layout CSV not valid!	Invalid CSV layout!
+Limpar	Clear
+Limpar filtro	Clear filter
+Limpar tabela	Clear table
+Linha inicial na folha:	Start row on sheet:
+Link, título, texto e imagem em uma etiqueta	Link, title, text and image on one label
+Localizar tabela:	Find table:
+Logística	Logistics
+Logística / Envio	Logistics / Shipping
+Logística: Envio e Despacho de Produtos (Volumes)	Logistics: Shipping & Packages
+Logística: Etiqueta Tipo ML (150 x 100 mm)	Logistics: ML-style Label (150 x 100 mm)
+Lâminas de laboratório	Lab microscope slides
+Lâminas e microtubos	Slides & microtubes
+Maio	May
+Mais ▾	More ▾
+Mala direta	Mail merge
+Manuais e vídeos · QR Code	Manuals & videos · QR Code
+Marcar Todos	Select All
+Marcar todos	Select all
+Março	March
+Medicamento + Concentração	Medication + Strength
+Medicamentos	Medications
+Mercado Livre · PDF A4	Mercado Livre · A4 PDF
+Mercado Livre · envios	Mercado Livre · shipping
+Mercado Livre · importar etiqueta de envio	Mercado Livre · import shipping label
+Modelo (selecione ou digite):	Model (select or type):
+Modelo personalizado "%s" no provedor %s.	Custom model "%s" on provider %s.
+Mostrar apenas eventos do mês/ano selecionado	Show only events for selected month/year
+Mostrar token	Show token
+Máscara de rótulos salva e tags atualizadas.	Label mask saved and tags updated.
+Nenhum (branco)	None (white)
+Nenhum logo carregado.	No logo loaded.
+Nenhum modelo encontrado. Altere a busca ou a finalidade.	No template found. Change your search or category.
+Nenhum registro cadastrado	No records registered
+Nenhuma	None
+Nenhuma porta serial detectada. Você pode digitar manualmente (ex: COM3).	No serial port detected. You can type it manually (e.g. COM3).
+Nome	Name
+Nome do Modelo	Template Name
+Nome do Paciente	Patient Name
+Nome do Paciente *	Patient Name *
+Novembro	November
+Novo	New
+Novo Evento	New Event
+Novo Modelo	New Template
+Novo Registro	New Record
+Novo registro	New record
+Não foi possível criar a pasta do banco de dados	Could not create database folder
+Não há registros cadastrados para imprimir.	There are no saved records to print.
+O provedor %s exige Token / Chave API.	Provider %s requires a Token / API Key.
+Observação	Note
+Outros	Others
+Outubro	October
+PIX Brazil	PIX Brazil
+Padaria e açougue	Bakery & butcher
+Padrão Windows (driver instalado)	Windows Default (installed driver)
+Passo 1	Step 1
+Passo 1 de 3 — Impressora e Tamanho da Etiqueta	Step 1 of 3 — Printer & Label Size
+Passo 2	Step 2
+Passo 2 de 3 — Dados, Cadastro (CRUD) e Seleção de Itens	Step 2 of 3 — Data, Records (CRUD) & Selection
+Passo 3	Step 3
+Passo 3 de 3 — Pré-visualização e Impressão	Step 3 of 3 — Preview & Print
+Patrimônio e ativo fixo	Assets & fixed property
+Personalizar QR Code  >	Customize QR Code  >
+Pesquisar:	Search:
+Pimaco 6180 · 30 por folha	Pimaco 6180 · 30 per sheet
+Pimaco A4248 · 96 por folha A4	Pimaco A4248 · 96 per A4 sheet
+Pimaco A4251 · 65 por folha A4	Pimaco A4251 · 65 per A4 sheet
+Pimaco A4255 · 27 por folha A4	Pimaco A4255 · 27 per A4 sheet
+Pimaco A4260 · 21 por folha A4	Pimaco A4260 · 21 per A4 sheet
+Pimaco A4262 · 14 por folha A4	Pimaco A4262 · 14 per A4 sheet
+Pimaco A4263 · 10 por folha A4	Pimaco A4263 · 10 per A4 sheet
+Pimaco A4268 · 4 por folha A4	Pimaco A4268 · 4 per A4 sheet
+Pimaco Carta 6182 · 14 por folha	Pimaco Letter 6182 · 14 per sheet
+Porta Serial:	Serial Port:
+Posologia / Instrução de Uso	Dosage / Instructions
+Preferências	Preferences
+Preço de Venda	Sale Price
+Preço de Venda *	Sale Price *
+Preço rápido corredor 55 mm	Quick aisle price 55 mm
+Preços e gôndola	Prices & shelf tags
+Preços em folha Carta	Prices on Letter sheet
+Print Direct Mail	Print Direct Mail
+Print Setup	Print Setup
+Print Setup:	Print Setup:
+Provedor:	Provider:
+Pré-visualizar	Preview
+Pré-visualizar (FortesReport)	Preview (FortesReport)
+Pré-visualizar / Imprimir Folha Pimaco	Preview / Print Pimaco Sheet
+Prévia A4 (Report)	A4 Preview (Report)
+Pulseira de bebê — Zebra — 25 × 285,03 mm	Baby wristband — Zebra — 25 × 285.03 mm
+Pulseiras de bebê	Baby wristbands
+QR Code e PIX	QR Code & PIX
+QUARTA	WEDNESDAY
+QUINTA	THURSDAY
+Qtd. de etiquetas:	Label count:
+Qualidade:	Quality:
+Rede TCP/IP	TCP/IP Network
+Registrar	Register
+Registro	Registration
+Registro excluido com sucesso.	Record deleted successfully.
+Registro salvo com sucesso!	Record saved successfully!
+Registros	Records
+Remetente	Sender
+Remover logo	Remove logo
+Renomear	Rename
+Requer Token/API Key	Requires Token/API Key
+Responsável / Setor	Responsible / Dept
+Ribbon / Zebra: Patrimônio e Ativo Fixo (50 x 25 mm)	Ribbon / Zebra: Asset Tag (50 x 25 mm)
+Rolo adesivo / Ribbon	Adhesive roll / Ribbon
+Rótulos Configurados	Configured Labels
+SEGUNDA	MONDAY
+SELECIONADA	SELECTED
+SEXTA	FRIDAY
+Sacola e delivery 55 mm	Delivery & bag 55 mm
+Sair	Exit
+Salva no banco	Saved to DB
+Salvar	Save
+Salvar Modelo	Save Template
+Salvar Máscara e Atualizar	Save Mask & Update
+Salvar PNG	Save PNG
+Salvar Registro	Save Record
+Salvar imagem PNG	Save PNG image
+Salvar na tabela	Save to table
+Save	Save
+Saúde	Healthcare
+Selecionar	Select
+Selecionar Dados	Select Data
+Selecionar Tipo de Impressora	Select Printer Type
+Selecione um modelo da lista ou digite o identificador desejado.	Select a model from the list or type the desired model ID.
+Sender	Sender
+Senha / ticket portátil 55 mm	Portable queue ticket 55 mm
+Senha de atendimento 80 mm	Queue ticket 80 mm
+Serial / USB-Serial	Serial / USB-Serial
+Servidor local / sem API Key obrigatória	Local server / API Key optional
+Setembro	September
+Setor	Department
+Setup de Impressao	Print Setup
+Sobre	About
+Soro e farmácia	IV & pharmacy
+Soro e infusão	IV & infusion
+Supermercado / Varejo	Supermarket / Retail
+Supermercado/Saúde: Validade ANVISA RDC 216	Supermarket/Health: Food Safety Expiration
+Supermercado: Balança Padaria/Açougue (EAN-13)	Supermarket: Bakery/Butcher Scale (EAN-13)
+Supermercado: Gôndola Preço + Kg/Litro	Supermarket: Shelf Price + Kg/Liter
+SÁBADO	SATURDAY
+TERÇA	TUESDAY
+TSPL (TSC / Argox / Elgin)	TSPL (TSC / Argox / Elgin)
+Tabela limpa	Table cleared
+Texto de Apoio	Supporting Text
+Tickets	Tickets
+Todas as finalidades	All purposes
+Todos	All
+Token / Chave API:	Token / API Key:
+Transporte biológico	Biological transport
+Tubos / comprovante coleta	Tubes / collection slip
+Tubos de coleta	Collection tubes
+Térmica 55 / 58 mm	Thermal 55 / 58 mm
+Térmica 55/58 mm: Comanda Resumida Portátil	Thermal 55/58 mm: Compact Order
+Térmica 55/58 mm: Preço Rápido de Corredor	Thermal 55/58 mm: Quick Shelf Price
+Térmica 55/58 mm: Sacola / Delivery Compacta	Thermal 55/58 mm: Bag / Delivery
+Térmica 55/58 mm: Senha / Ticket Portátil	Thermal 55/58 mm: Portable Queue Ticket
+Térmica 80 col: Comanda / Pedido de Cozinha e Balcão	Thermal 80 col: Kitchen / Counter Order
+Térmica 80 col: Senha / Ficha de Atendimento	Thermal 80 col: Queue Ticket
+Térmica 80 mm (80 col)	Thermal 80 mm (80 col)
+Título	Title
+URL / Endpoint:	URL / Endpoint:
+URL Padrão	Default URL
+Usar na Emissão	Use in Label
+VOLTAR	BACK
+Validade	Expiration
+Validade de produtos	Product expiration
+Validar configuração	Validate settings
+Varejo	Retail
+Ver modelos no início	Show templates on Start
+Wizard de Impressão	Print Wizard
+ZPL (Zebra)	ZPL (Zebra)
+Zebra / Ribbon (rolo)	Zebra / Ribbon (roll)

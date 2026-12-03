@@ -1,5 +1,41 @@
 # Histórico de versões — Etiquetas
 
+## 0130 — 02/12/2026
+
+Instalador: `bin/setup_etiquetas_0130.exe`.
+
+- **Controle de idioma no instalador (`install/win/etiqueta.iss`):** habilitada a
+  seleção explícita de idioma na abertura do instalador (`ShowLanguageDialog=yes`
+  e detecção por `uilanguage`) com mensagens e componentes localizados em **10 idiomas**:
+  Português (Brasil), Inglês, Espanhol, Russo, Árabe, Francês, Alemão, Hindi
+  (arquivo personalizado `install/win/Languages/Hindi.isl`), Chinês Simplificado
+  e Japonês. Grava o idioma selecionado em `idioma.cfg` e no Registro do Windows.
+- **Idioma no aplicativo (`src/uIdioma.pas`, `lang/*.lang`):** adicionada barra de
+  seleção de idioma diretamente na tela principal (`src/main.pas`) e no menu
+  `Configurações -> Idioma` (além da tela de Preferências `src/config.pas`),
+  traduzindo a interface de início (`src/inicio.pas`), menus, formulários,
+  assistentes, calendário A4, gerador de recibos/modelos e cadastros nos 10 idiomas.
+- **Versões do banco SQLite por idioma (`db/etiqueta_<idioma>.db`):** geradas 10
+  versões localizadas do banco (`etiqueta_pt.db`, `etiqueta_en.db`, `etiqueta_es.db`,
+  `etiqueta_ru.db`, `etiqueta_ar.db`, `etiqueta_fr.db`, `etiqueta_de.db`,
+  `etiqueta_hi.db`, `etiqueta_zh.db`, `etiqueta_ja.db`) via
+  `tools/gerar_bancos_idiomas.py`, com modelos HTML (`nota`), dados de exemplo
+  (`nota_dados`) e eventos do calendário (`calendario_eventos`) traduzidos. Ao
+  trocar o idioma na tela principal, o aplicativo alterna automaticamente para o
+  banco padrão correspondente quando em uso.
+- **Correção de compatibilidade x64 (`src/dmbase.pas` e `install/win/etiqueta.iss`):**
+  validação da arquitetura PE (32/64 bits) ao resolver `sqlite3.dll` (evitando
+  erro de SO 193 ao migrar de instalações 32 bits) e empacotamento alinhado da
+  DLL 64 bits na raiz da instalação.
+- **Versão 0130 (1.30.0.0):** atualizada em `src/main.pas`, `src/etiquetas.lpi` e
+  no instalador `bin/setup_etiquetas_0130.exe`.
+- **Configurações de Porta Serial e IA de Imagem (`src/config.pas`, `src/setmain.pas`):**
+  listagem de portas seriais em `TComboBox` via `TAIListSerialDevices` (com
+  botão Atualizar e entrada manual) e nova aba **IA de Imagem** seguindo o
+  padrão do pacote `CHATGPT` (`GetAIImageProviders`,
+  `GetAIImageModelsForProvider`, seleção ou digitação livre de modelo,
+  URL/Endpoint configurável, token e validação com `TAIUnifiedImage`).
+
 ## 0123 — 19/11/2026
 
 Instalador: `bin/setup_etiquetas_0123.exe`.

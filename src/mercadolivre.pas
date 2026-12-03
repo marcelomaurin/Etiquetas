@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, Dialogs,
   Printers, PrintersDlgs, LCLIntf, enviosarquivo,
-  aiposprinter, imp_generico, saidaimpressora
+  aiposprinter, imp_generico, saidaimpressora, uIdioma
   {$IFDEF WINDOWS}, Windows, WinSpool{$ENDIF};
 
 type
@@ -124,6 +124,7 @@ begin
     + 'ZPL: mantém os comandos originais e envia à impressora escolhida, sem redesenhar a etiqueta.' + LineEnding + LineEnding
     + 'ZIP: lista os PDFs e arquivos de etiqueta; selecione a etiqueta, não a lista de postagem.' + LineEnding + LineEnding
     + 'A importação usa arquivos já baixados. Não conecta sua conta nem gera frete ou rastreamento.';
+  TraduzirFormulario(Self);
 end;
 
 destructor TfrmMercadoLivre.Destroy;

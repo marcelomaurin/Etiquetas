@@ -79,3 +79,5 @@ src/libs/
 /tests/build-test.log
 /tests/lib/
 /tests/output/
+__pycache__/
+*.pyc
