@@ -1,5 +1,17 @@
 # Histórico de versões — Etiquetas
 
+## 0131 — 03/12/2026
+
+Instalador: `bin/setup_etiquetas_0131.exe`.
+
+- **Menu Ajuda e tela "Sobre nós" (`src/sobre.pas`, `src/main.pas`):** adicionado
+  menu suspenso **Ajuda → Sobre nós...** exibindo os dados do autor
+  (**Marcelo Maurin Martins**), e-mail, WhatsApp, versão atual e direitos
+  reservados, com links clicáveis, botão de cópia de contato e tradução nos 10
+  idiomas (`tools/gerar_lang_files.py`, `lang/*.lang`).
+- **Versão 0131 (1.31.0.0):** atualizada em `src/main.pas`, `src/etiquetas.lpi` e
+  `install/win/etiqueta.iss`.
+
 ## 0130 — 02/12/2026
 
 Instalador: `bin/setup_etiquetas_0130.exe`.

@@ -48,6 +48,7 @@ Abrir PDF para conferir e imprimir	Abrir PDF para conferir e imprimir
 Abrir registros	Abrir registros
 Address:	Address:
 Agosto	Agosto
+Ajuda	Ajuda
 Alternar início / tela clássica	Alternar início / tela clássica
 Altura (mm)	Altura (mm)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.
@@ -98,6 +99,7 @@ Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	Con
 Conteúdo Digital: QR Code (Manuais e Vídeos)	Conteúdo Digital: QR Code (Manuais e Vídeos)
 Conteúdo digital	Conteúdo digital
 Convencional · Papel A4	Convencional · Papel A4
+Copiar contato	Copiar contato
 Cor	Cor
 Crachá com foto	Crachá com foto
 Crachá de operador	Crachá de operador
@@ -116,6 +118,7 @@ Código de barras	Código de barras
 DEL DB	DEL DB
 DLL Library:	DLL Library:
 DOMINGO	DOMINGO
+Dados de contato copiados.	Dados de contato copiados.
 Data	Data
 Data Base Connection Parameters\n\n\n\n\n 	Data Base Connection Parameters\n\n\n\n\n 
 Data Base:	Data Base:
@@ -125,6 +128,8 @@ Database deleted	Database deleted
 Database not exist!	Database not exist!
 Descrição do Produto	Descrição do Produto
 Descrição do Produto *	Descrição do Produto *
+Desenvolvedor e Contato	Desenvolvedor e Contato
+Desenvolvido por:	Desenvolvido por:
 Desmarcar Todos	Desmarcar Todos
 Desmarcar todos	Desmarcar todos
 Despacho médico e laboratorial — 100 × 150 mm	Despacho médico e laboratorial — 100 × 150 mm
@@ -133,6 +138,7 @@ Dezembro	Dezembro
 Dimensão:	Dimensão:
 Documento	Documento
 Dose unitária	Dose unitária
+E-mail:	E-mail:
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (térmica de bobina)
 Editar Modelo	Editar Modelo
@@ -360,7 +366,10 @@ Servidor local / sem API Key obrigatória	Servidor local / sem API Key obrigató
 Setembro	Setembro
 Setor	Setor
 Setup de Impressao	Setup de Impressao
+Sistema para gerenciamento e impressão de etiquetas	Sistema para gerenciamento e impressão de etiquetas
 Sobre	Sobre
+Sobre nós	Sobre nós
+Sobre nós...	Sobre nós...
 Soro e farmácia	Soro e farmácia
 Soro e infusão	Soro e infusão
 Supermercado / Varejo	Supermercado / Varejo
@@ -375,6 +384,7 @@ Texto de Apoio	Texto de Apoio
 Tickets	Tickets
 Todas as finalidades	Todas as finalidades
 Todos	Todos
+Todos os direitos reservados a Marcelo Maurin Martins	Todos os direitos reservados a Marcelo Maurin Martins
 Token / Chave API:	Token / Chave API:
 Transporte biológico	Transporte biológico
 Tubos / comprovante coleta	Tubos / comprovante coleta
@@ -397,6 +407,7 @@ Validade de produtos	Validade de produtos
 Validar configuração	Validar configuração
 Varejo	Varejo
 Ver modelos no início	Ver modelos no início
+WhatsApp:	WhatsApp:
 Wizard de Impressão	Wizard de Impressão
 ZPL (Zebra)	ZPL (Zebra)
 Zebra / Ribbon (rolo)	Zebra / Ribbon (rolo)

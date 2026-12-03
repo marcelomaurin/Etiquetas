@@ -9,10 +9,10 @@ uses
   ExtCtrls, ComCtrls, Buttons, setmain, dmbase, registro, config, gondola, import,
   maladireta, etqlab, pix, pulseira, etiquetasmedicas, etfarm,
   etiquetasnovas, etiquetaspimaco, inicio, qrmidia, mercadolivre, notarecibo, calendario,
-  uIdioma;
+  sobre, uIdioma;
 
 const
-  versao = '0130';
+  versao = '0131';
 
 type
 
@@ -112,6 +112,8 @@ type
     FlblVersaoTopo: TLabel;
     FMenuIdioma: TMenuItem;
     FMenuCadastros: TMenuItem;
+    FMenuAjuda: TMenuItem;
+    FMenuSobreNos: TMenuItem;
     FAtualizandoIdioma: Boolean;
     procedure AbrirModeloInicio(Sender: TObject);
     procedure AlternarInicio(Sender: TObject);
@@ -125,6 +127,7 @@ type
     procedure ConstruirBarraIdiomaTopo;
     procedure IdiomaTopoChange(Sender: TObject);
     procedure MenuIdiomaClick(Sender: TObject);
+    procedure MenuSobreNosClick(Sender: TObject);
     procedure AtualizarCaptionsMenuCadastros;
   public
     aplicacao : string;
@@ -734,6 +737,14 @@ begin
   miImport.Caption := 'Importar dados (telas clássicas)';
   miexit.Caption := 'Sair';
 
+  FMenuAjuda := TMenuItem.Create(Self);
+  FMenuAjuda.Caption := 'Ajuda';
+  FMenuSobreNos := TMenuItem.Create(Self);
+  FMenuSobreNos.Caption := 'Sobre nós...';
+  FMenuSobreNos.OnClick := @MenuSobreNosClick;
+  FMenuAjuda.Add(FMenuSobreNos);
+  MainMenu1.Items.Insert(MainMenu1.Items.IndexOf(miexit), FMenuAjuda);
+
   AplicarIdioma(FSetMain.Idioma, False);
 end;
 
@@ -807,6 +818,18 @@ begin
   Idx := TMenuItem(Sender).HelpContext - 9000;
   if (Idx >= Low(IDIOMAS_SUPORTADOS)) and (Idx <= High(IDIOMAS_SUPORTADOS)) then
     AplicarIdioma(IDIOMAS_SUPORTADOS[Idx].Codigo, True);
+end;
+
+procedure TfrmMain.MenuSobreNosClick(Sender: TObject);
+var
+  Janela: TfrmSobre;
+begin
+  Janela := TfrmSobre.CreateSobre(Self, versao);
+  try
+    Janela.ShowModal;
+  finally
+    Janela.Free;
+  end;
 end;
 
 procedure TfrmMain.AtualizarCaptionsMenuCadastros;

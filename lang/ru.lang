@@ -48,6 +48,7 @@ Abrir PDF para conferir e imprimir	Открыть PDF для проверки и
 Abrir registros	Открыть записи
 Address:	Адрес:
 Agosto	Август
+Ajuda	Справка
 Alternar início / tela clássica	Переключить главную / классический вид
 Altura (mm)	Высота (мм)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	В таблицах хранятся записи, используемые для печати каждого шаблона этикеток.
@@ -98,6 +99,7 @@ Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	П�
 Conteúdo Digital: QR Code (Manuais e Vídeos)	Цифровой контент: QR-код (инструкции и видео)
 Conteúdo digital	Цифровой контент
 Convencional · Papel A4	Обычный · Бумага A4
+Copiar contato	Копировать контакты
 Cor	Цвет
 Crachá com foto	Бейдж с фото
 Crachá de operador	Бейдж оператора
@@ -116,6 +118,7 @@ Código de barras	Штрихкоды
 DEL DB	УДАЛИТЬ БД
 DLL Library:	Библиотека DLL:
 DOMINGO	ВОСКРЕСЕНЬЕ
+Dados de contato copiados.	Контактные данные скопированы.
 Data	Дата
 Data Base Connection Parameters\n\n\n\n\n 	Параметры подключения к БД
 Data Base:	База данных:
@@ -125,6 +128,8 @@ Database deleted	База данных удалена
 Database not exist!	База данных не существует!
 Descrição do Produto	Описание товара
 Descrição do Produto *	Описание товара *
+Desenvolvedor e Contato	Разработчик и контакты
+Desenvolvido por:	Разработчик:
 Desmarcar Todos	Снять выделение
 Desmarcar todos	Снять выделение
 Despacho médico e laboratorial — 100 × 150 mm	Медицинская отправка — 100 × 150 мм
@@ -133,6 +138,7 @@ Dezembro	Декабрь
 Dimensão:	Размер:
 Documento	Документ
 Dose unitária	Единичная доза
+E-mail:	Эл. почта:
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (рулонный термо)
 Editar Modelo	Редактировать шаблон
@@ -360,7 +366,10 @@ Servidor local / sem API Key obrigatória	Локальный сервер / API-
 Setembro	Сентябрь
 Setor	Отдел
 Setup de Impressao	Настройка печати
+Sistema para gerenciamento e impressão de etiquetas	Система управления и печати этикеток
 Sobre	О программе
+Sobre nós	О нас
+Sobre nós...	О нас...
 Soro e farmácia	Растворы и аптека
 Soro e infusão	Инфузии и капельницы
 Supermercado / Varejo	Супермаркет / Розница
@@ -375,6 +384,7 @@ Texto de Apoio	Доп. текст
 Tickets	Ценники / Этикетки
 Todas as finalidades	Все категории
 Todos	Все
+Todos os direitos reservados a Marcelo Maurin Martins	Все права защищены — Marcelo Maurin Martins
 Token / Chave API:	Токен / API-ключ:
 Transporte biológico	Биологический транспорт
 Tubos / comprovante coleta	Пробирки / квитанция
@@ -397,6 +407,7 @@ Validade de produtos	Срок годности товаров
 Validar configuração	Проверить настройки
 Varejo	Розница
 Ver modelos no início	Показать шаблоны на главной
+WhatsApp:	WhatsApp:
 Wizard de Impressão	Мастер печати
 ZPL (Zebra)	ZPL (Zebra)
 Zebra / Ribbon (rolo)	Zebra / Ribbon (рулон)

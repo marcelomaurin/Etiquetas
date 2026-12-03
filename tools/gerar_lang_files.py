@@ -1650,6 +1650,93 @@ EXTRA_TRANSLATIONS = {
         "AI 图像配置有效（%s / %s）。",
         "画像生成AI設定は有効です（%s / %s）。"
     ),
+    # === Menu Ajuda / Sobre nós ===
+    "Ajuda": (
+        "Help", "Ayuda", "Справка", "مساعدة", "Aide",
+        "Hilfe", "सहायता", "帮助", "ヘルプ"
+    ),
+    "Sobre nós...": (
+        "About Us...", "Sobre nosotros...", "О нас...", "من نحن...", "À propos de nous...",
+        "Über uns...", "हमारे बारे में...", "关于我们...", "私たちについて..."
+    ),
+    "Sobre nós": (
+        "About Us", "Sobre nosotros", "О нас", "من نحن", "À propos de nous",
+        "Über uns", "हमारे बारे में", "关于我们", "私たちについて"
+    ),
+    "Sistema para gerenciamento e impressão de etiquetas": (
+        "Label management and printing system",
+        "Sistema de gestión e impresión de etiquetas",
+        "Система управления и печати этикеток",
+        "نظام إدارة وطباعة الملصقات",
+        "Système de gestion et d'impression d'étiquettes",
+        "System zur Verwaltung und zum Drucken von Etiketten",
+        "लेबल प्रबंधन और मुद्रण प्रणाली",
+        "标签管理与打印系统",
+        "ラベル管理・印刷システム"
+    ),
+    "Desenvolvedor e Contato": (
+        "Developer & Contact",
+        "Desarrollador y Contacto",
+        "Разработчик и контакты",
+        "المطور والتواصل",
+        "Développeur et Contact",
+        "Entwickler & Kontakt",
+        "डेवलपर और संपर्क",
+        "开发者与联系方式",
+        "開発者・お問い合わせ"
+    ),
+    "Desenvolvido por:": (
+        "Developed by:",
+        "Desarrollado por:",
+        "Разработчик:",
+        "تم التطوير بواسطة:",
+        "Développé par :",
+        "Entwickelt von:",
+        "द्वारा विकसित:",
+        "开发者：",
+        "開発者："
+    ),
+    "E-mail:": (
+        "E-mail:", "Correo:", "Эл. почта:", "البريد الإلكتروني:", "E-mail :",
+        "E-Mail:", "ईमेल:", "电子邮箱：", "メール："
+    ),
+    "WhatsApp:": (
+        "WhatsApp:", "WhatsApp:", "WhatsApp:", "واتساب:", "WhatsApp :",
+        "WhatsApp:", "व्हाट्सऐप:", "WhatsApp：", "WhatsApp："
+    ),
+    "Todos os direitos reservados a Marcelo Maurin Martins": (
+        "All rights reserved to Marcelo Maurin Martins",
+        "Todos los derechos reservados a Marcelo Maurin Martins",
+        "Все права защищены — Marcelo Maurin Martins",
+        "جميع الحقوق محفوظة لـ Marcelo Maurin Martins",
+        "Tous droits réservés à Marcelo Maurin Martins",
+        "Alle Rechte vorbehalten: Marcelo Maurin Martins",
+        "सर्वाधिकार सुरक्षित: Marcelo Maurin Martins",
+        "版权所有 © Marcelo Maurin Martins",
+        "無断転載を禁ず © Marcelo Maurin Martins"
+    ),
+    "Copiar contato": (
+        "Copy contact",
+        "Copiar contacto",
+        "Копировать контакты",
+        "نسخ جهة الاتصال",
+        "Copier le contact",
+        "Kontakt kopieren",
+        "संपर्क कॉपी करें",
+        "复制联系方式",
+        "連絡先をコピー"
+    ),
+    "Dados de contato copiados.": (
+        "Contact details copied.",
+        "Datos de contacto copiados.",
+        "Контактные данные скопированы.",
+        "تم نسخ بيانات الاتصال.",
+        "Coordonnées copiées.",
+        "Kontaktdaten kopiert.",
+        "संपर्क विवरण कॉपी किया गया।",
+        "联系方式已复制。",
+        "連絡先をコピーしました。"
+    ),
 }
 
 

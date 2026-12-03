@@ -48,6 +48,7 @@ Abrir PDF para conferir e imprimir	Ouvrir le PDF pour vérifier et imprimer
 Abrir registros	Ouvrir les données
 Address:	Adresse :
 Agosto	Août
+Ajuda	Aide
 Alternar início / tela clássica	Basculer Accueil / Vue classique
 Altura (mm)	Hauteur (mm)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	Les tables stockent les données utilisées pour chaque modèle d'étiquette.
@@ -98,6 +99,7 @@ Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	Bas
 Conteúdo Digital: QR Code (Manuais e Vídeos)	Contenu Numérique : QR Code (Manuels et Vidéos)
 Conteúdo digital	Contenu numérique
 Convencional · Papel A4	Conventionnel · Papier A4
+Copiar contato	Copier le contact
 Cor	Couleur
 Crachá com foto	Badge avec photo
 Crachá de operador	Badge opérateur
@@ -116,6 +118,7 @@ Código de barras	Code-barres
 DEL DB	SUPPR. BD
 DLL Library:	Bibliothèque DLL :
 DOMINGO	DIMANCHE
+Dados de contato copiados.	Coordonnées copiées.
 Data	Date
 Data Base Connection Parameters\n\n\n\n\n 	Paramètres de connexion à la base de données
 Data Base:	Base de données :
@@ -125,6 +128,8 @@ Database deleted	Base de données supprimée
 Database not exist!	La base de données n'existe pas !
 Descrição do Produto	Description du produit
 Descrição do Produto *	Description du produit *
+Desenvolvedor e Contato	Développeur et Contact
+Desenvolvido por:	Développé par :
 Desmarcar Todos	Tout décocher
 Desmarcar todos	Tout décocher
 Despacho médico e laboratorial — 100 × 150 mm	Expédition médicale et labo — 100 × 150 mm
@@ -133,6 +138,7 @@ Dezembro	Décembre
 Dimensão:	Dimension :
 Documento	Document
 Dose unitária	Dose unitaire
+E-mail:	E-mail :
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (thermique bobine)
 Editar Modelo	Modifier le modèle
@@ -360,7 +366,10 @@ Servidor local / sem API Key obrigatória	Serveur local / Clé API facultative
 Setembro	Septembre
 Setor	Service
 Setup de Impressao	Configuration d'impression
+Sistema para gerenciamento e impressão de etiquetas	Système de gestion et d'impression d'étiquettes
 Sobre	À propos
+Sobre nós	À propos de nous
+Sobre nós...	À propos de nous...
 Soro e farmácia	Sérum et pharmacie
 Soro e infusão	Perfusion et sérum
 Supermercado / Varejo	Supermarché / Commerce
@@ -375,6 +384,7 @@ Texto de Apoio	Texte d'accompagnement
 Tickets	Étiquettes / Tickets
 Todas as finalidades	Toutes les catégories
 Todos	Tous
+Todos os direitos reservados a Marcelo Maurin Martins	Tous droits réservés à Marcelo Maurin Martins
 Token / Chave API:	Jeton / Clé API :
 Transporte biológico	Transport biologique
 Tubos / comprovante coleta	Tubes / reçu prélèvement
@@ -397,6 +407,7 @@ Validade de produtos	Date de péremption
 Validar configuração	Valider la configuration
 Varejo	Commerce
 Ver modelos no início	Voir les modèles à l'accueil
+WhatsApp:	WhatsApp :
 Wizard de Impressão	Assistant d'impression
 ZPL (Zebra)	ZPL (Zebra)
 Zebra / Ribbon (rolo)	Zebra / Ribbon (rouleau)

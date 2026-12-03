@@ -48,6 +48,7 @@ Abrir PDF para conferir e imprimir	जांचने और प्रिंट 
 Abrir registros	रिकॉर्ड खोलें
 Address:	पता:
 Agosto	अगस्त
+Ajuda	सहायता
 Alternar início / tela clássica	प्रारंभ / क्लासिक दृश्य बदलें
 Altura (mm)	ऊंचाई (मिमी)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	तालिकाएं प्रत्येक लेबल टेम्पलेट को प्रिंट करने के लिए उपयोग किए जाने वाले रिकॉर्ड सहेजती हैं।
@@ -98,6 +99,7 @@ Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	क
 Conteúdo Digital: QR Code (Manuais e Vídeos)	डिजिटल सामग्री: QR कोड (मैनुअल और वीडियो)
 Conteúdo digital	डिजिटल सामग्री
 Convencional · Papel A4	मानक · A4 पेपर
+Copiar contato	संपर्क कॉपी करें
 Cor	रंग
 Crachá com foto	फोटो आईडी बैज
 Crachá de operador	ऑपरेटर बैज
@@ -116,6 +118,7 @@ Código de barras	बारकोड
 DEL DB	DB हटाएं
 DLL Library:	DLL लाइब्रेरी:
 DOMINGO	रविवार
+Dados de contato copiados.	संपर्क विवरण कॉपी किया गया।
 Data	दिनांक
 Data Base Connection Parameters\n\n\n\n\n 	डेटाबेस कनेक्शन पैरामीटर
 Data Base:	डेटाबेस:
@@ -125,6 +128,8 @@ Database deleted	डेटाबेस हटाया गया
 Database not exist!	डेटाबेस मौजूद नहीं है!
 Descrição do Produto	उत्पाद विवरण
 Descrição do Produto *	उत्पाद विवरण *
+Desenvolvedor e Contato	डेवलपर और संपर्क
+Desenvolvido por:	द्वारा विकसित:
 Desmarcar Todos	सभी अचयनित करें
 Desmarcar todos	सभी अचयनित करें
 Despacho médico e laboratorial — 100 × 150 mm	चिकित्सा और लैब प्रेषण — 100 × 150 मिमी
@@ -133,6 +138,7 @@ Dezembro	दिसंबर
 Dimensão:	आकार:
 Documento	दस्तावेज़
 Dose unitária	यूनिट खुराक
+E-mail:	ईमेल:
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (थर्मल रोल)
 Editar Modelo	टेम्पलेट संपादित करें
@@ -360,7 +366,10 @@ Servidor local / sem API Key obrigatória	स्थानीय सर्वर 
 Setembro	सितंबर
 Setor	विभाग
 Setup de Impressao	प्रिंट सेटअप
+Sistema para gerenciamento e impressão de etiquetas	लेबल प्रबंधन और मुद्रण प्रणाली
 Sobre	परिचय
+Sobre nós	हमारे बारे में
+Sobre nós...	हमारे बारे में...
 Soro e farmácia	सिरम और फ़ार्मेसी
 Soro e infusão	सिरम और इन्फ्यूजन
 Supermercado / Varejo	सुपरमार्केट / खुदरा
@@ -375,6 +384,7 @@ Texto de Apoio	सहायक पाठ
 Tickets	टिकट / लेबल
 Todas as finalidades	सभी श्रेणियां
 Todos	सभी
+Todos os direitos reservados a Marcelo Maurin Martins	सर्वाधिकार सुरक्षित: Marcelo Maurin Martins
 Token / Chave API:	टोकन / API कुंजी:
 Transporte biológico	जैविक परिवहन
 Tubos / comprovante coleta	ट्यूब / संग्रह पर्ची
@@ -397,6 +407,7 @@ Validade de produtos	उत्पाद समाप्ति तिथि
 Validar configuração	सेटिंग्स सत्यापित करें
 Varejo	खुदरा
 Ver modelos no início	प्रारंभ में टेम्पलेट देखें
+WhatsApp:	व्हाट्सऐप:
 Wizard de Impressão	प्रिंट विज़ार्ड
 ZPL (Zebra)	ZPL (Zebra)
 Zebra / Ribbon (rolo)	Zebra / रिबन (रोल)

@@ -48,6 +48,7 @@ Abrir PDF para conferir e imprimir	PDF zum Prüfen und Drucken öffnen
 Abrir registros	Datensätze öffnen
 Address:	Adresse:
 Agosto	August
+Ajuda	Hilfe
 Alternar início / tela clássica	Startseite / Klassische Ansicht wechseln
 Altura (mm)	Höhe (mm)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	Die Tabellen speichern die Datensätze für jedes Etikettenmodell.
@@ -98,6 +99,7 @@ Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	Akt
 Conteúdo Digital: QR Code (Manuais e Vídeos)	Digitale Inhalte: QR-Code (Handbücher & Videos)
 Conteúdo digital	Digitale Inhalte
 Convencional · Papel A4	Standard · A4-Papier
+Copiar contato	Kontakt kopieren
 Cor	Farbe
 Crachá com foto	Ausweis mit Foto
 Crachá de operador	Bedienungsausweis
@@ -116,6 +118,7 @@ Código de barras	Barcodes
 DEL DB	DB LÖSCHEN
 DLL Library:	DLL-Bibliothek:
 DOMINGO	SONNTAG
+Dados de contato copiados.	Kontaktdaten kopiert.
 Data	Datum
 Data Base Connection Parameters\n\n\n\n\n 	Datenbank-Verbindungsparameter
 Data Base:	Datenbank:
@@ -125,6 +128,8 @@ Database deleted	Datenbank gelöscht
 Database not exist!	Datenbank existiert nicht!
 Descrição do Produto	Produktbeschreibung
 Descrição do Produto *	Produktbeschreibung *
+Desenvolvedor e Contato	Entwickler & Kontakt
+Desenvolvido por:	Entwickelt von:
 Desmarcar Todos	Alle abwählen
 Desmarcar todos	Alle abwählen
 Despacho médico e laboratorial — 100 × 150 mm	Medizinischer & Labor-Versand — 100 × 150 mm
@@ -133,6 +138,7 @@ Dezembro	Dezember
 Dimensão:	Größe:
 Documento	Dokument
 Dose unitária	Einzeldosis
+E-mail:	E-Mail:
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (Thermorolle)
 Editar Modelo	Vorlage bearbeiten
@@ -360,7 +366,10 @@ Servidor local / sem API Key obrigatória	Lokaler Server / API-Key optional
 Setembro	September
 Setor	Abteilung
 Setup de Impressao	Druckereinrichtung
+Sistema para gerenciamento e impressão de etiquetas	System zur Verwaltung und zum Drucken von Etiketten
 Sobre	Über
+Sobre nós	Über uns
+Sobre nós...	Über uns...
 Soro e farmácia	Infusion & Apotheke
 Soro e infusão	Infusion & Serum
 Supermercado / Varejo	Supermarkt / Einzelhandel
@@ -375,6 +384,7 @@ Texto de Apoio	Begleittext
 Tickets	Etiketten / Tickets
 Todas as finalidades	Alle Kategorien
 Todos	Alle
+Todos os direitos reservados a Marcelo Maurin Martins	Alle Rechte vorbehalten: Marcelo Maurin Martins
 Token / Chave API:	Token / API-Schlüssel:
 Transporte biológico	Biologischer Transport
 Tubos / comprovante coleta	Röhrchen / Beleg
@@ -397,6 +407,7 @@ Validade de produtos	Haltbarkeit von Produkten
 Validar configuração	Einstellungen prüfen
 Varejo	Einzelhandel
 Ver modelos no início	Vorlagen auf Startseite anzeigen
+WhatsApp:	WhatsApp:
 Wizard de Impressão	Druckassistent
 ZPL (Zebra)	ZPL (Zebra)
 Zebra / Ribbon (rolo)	Zebra / Farbband (Rolle)

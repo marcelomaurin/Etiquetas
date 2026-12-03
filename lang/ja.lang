@@ -48,6 +48,7 @@ Abrir PDF para conferir e imprimir	PDFを開いて確認・印刷
 Abrir registros	レコードを開く
 Address:	住所：
 Agosto	8月
+Ajuda	ヘルプ
 Alternar início / tela clássica	ホーム / クラシック画面を切替
 Altura (mm)	高さ (mm)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	テーブルには各ラベルテンプレートで使用するレコードが保存されます。
@@ -98,6 +99,7 @@ Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	使
 Conteúdo Digital: QR Code (Manuais e Vídeos)	デジタルコンテンツ：QRコード（マニュアル・動画）
 Conteúdo digital	デジタルコンテンツ
 Convencional · Papel A4	通常 · A4用紙
+Copiar contato	連絡先をコピー
 Cor	色
 Crachá com foto	顔写真入り社員証
 Crachá de operador	オペレーター証
@@ -116,6 +118,7 @@ Código de barras	バーコード
 DEL DB	DB 削除
 DLL Library:	DLL ライブラリ：
 DOMINGO	日曜日
+Dados de contato copiados.	連絡先をコピーしました。
 Data	日付
 Data Base Connection Parameters\n\n\n\n\n 	データベース接続設定
 Data Base:	データベース：
@@ -125,6 +128,8 @@ Database deleted	データベースを削除しました
 Database not exist!	データベースが存在しません！
 Descrição do Produto	商品名・説明
 Descrição do Produto *	商品名・説明 *
+Desenvolvedor e Contato	開発者・お問い合わせ
+Desenvolvido por:	開発者：
 Desmarcar Todos	すべて解除
 Desmarcar todos	すべて解除
 Despacho médico e laboratorial — 100 × 150 mm	医療・検査出荷ラベル — 100 × 150 mm
@@ -133,6 +138,7 @@ Dezembro	12月
 Dimensão:	サイズ：
 Documento	身分証番号
 Dose unitária	単回投与
+E-mail:	メール：
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS（サーマルロール）
 Editar Modelo	テンプレート編集
@@ -360,7 +366,10 @@ Servidor local / sem API Key obrigatória	ローカルサーバー / APIキー�
 Setembro	9月
 Setor	部門
 Setup de Impressao	印刷設定
+Sistema para gerenciamento e impressão de etiquetas	ラベル管理・印刷システム
 Sobre	バージョン情報
+Sobre nós	私たちについて
+Sobre nós...	私たちについて...
 Soro e farmácia	輸液・薬局
 Soro e infusão	点滴・輸液
 Supermercado / Varejo	スーパー・小売
@@ -375,6 +384,7 @@ Texto de Apoio	補足テキスト
 Tickets	チケット・値札
 Todas as finalidades	すべての用途
 Todos	すべて
+Todos os direitos reservados a Marcelo Maurin Martins	無断転載を禁ず © Marcelo Maurin Martins
 Token / Chave API:	トークン / APIキー：
 Transporte biológico	生物学的輸送
 Tubos / comprovante coleta	採血管・採取票
@@ -397,6 +407,7 @@ Validade de produtos	消費・賞味期限
 Validar configuração	設定を検証
 Varejo	小売
 Ver modelos no início	ホームでテンプレートを表示
+WhatsApp:	WhatsApp：
 Wizard de Impressão	印刷ウィザード
 ZPL (Zebra)	ZPL (Zebra)
 Zebra / Ribbon (rolo)	Zebra / リボン（ロール）

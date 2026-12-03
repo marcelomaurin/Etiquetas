@@ -6,6 +6,16 @@ O projeto nasceu para facilitar a criação, seleção, importação e impressã
 
 ![Painel inicial com seleção visual de impressora](img/screens/inicio-visual.png)
 
+## Novidades da versão 0131
+
+Instalador: [`bin/setup_etiquetas_0131.exe`](bin/setup_etiquetas_0131.exe) ·
+histórico completo no [CHANGELOG](CHANGELOG.md).
+
+- **Menu Ajuda e diálogo "Sobre nós":** novo menu suspenso **Ajuda → Sobre nós...**
+  com informações do desenvolvedor, contatos (e-mail e WhatsApp com abertura direta),
+  cópia rápida para a área de transferência, direitos reservados e tradução para os
+  10 idiomas suportados.
+
 ## Novidades da versão 0130
 
 Instalador: [`bin/setup_etiquetas_0130.exe`](bin/setup_etiquetas_0130.exe) ·

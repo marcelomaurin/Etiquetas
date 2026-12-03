@@ -5,7 +5,8 @@ program testar_inicio;
 uses
   Interfaces, Forms, Classes, SysUtils, Graphics, Controls, StdCtrls,
   ExtCtrls, inicio, qrmidia, enviosarquivo, zipper, mercadolivre,
-  ZConnection, tabelafinalidade, crudfinalidade, wizardimpressao, etiquetasnovas;
+  ZConnection, tabelafinalidade, crudfinalidade, wizardimpressao, etiquetasnovas,
+  sobre, uIdioma;
 
 var
   Log: TStringList;
@@ -203,6 +204,51 @@ begin
   Check(True, 'Janela de importação Mercado Livre criada');
 end;
 
+procedure TestarSobre;
+var
+  S, SEn: TfrmSobre;
+  I: Integer;
+  TextoTudo, TextoEn: string;
+begin
+  DefinirIdioma('pt');
+  S := TfrmSobre.CreateSobre(nil, '0131');
+  try
+    Capturar(S, 'sobre');
+    TextoTudo := S.Caption;
+    for I := 0 to S.ComponentCount - 1 do
+      if S.Components[I] is TLabel then
+        TextoTudo := TextoTudo + LineEnding + TLabel(S.Components[I]).Caption;
+    Check(Pos('Sobre nós', S.Caption) > 0, 'Sobre nós exibe título em português');
+    Check(Pos('v0131', TextoTudo) > 0, 'Sobre nós exibe versão 0131');
+    Check(Pos('Marcelo Maurin Martins', TextoTudo) > 0, 'Sobre nós exibe nome do autor');
+    Check(Pos('marcelomaurinmartins@gmail.com', TextoTudo) > 0, 'Sobre nós exibe e-mail');
+    Check(Pos('16981434112', TextoTudo) > 0, 'Sobre nós exibe WhatsApp');
+    Check(Pos('Todos os direitos reservados a Marcelo Maurin Martins', TextoTudo) > 0,
+      'Sobre nós exibe direitos reservados');
+  finally
+    S.Free;
+  end;
+
+  DefinirIdioma('en');
+  try
+    SEn := TfrmSobre.CreateSobre(nil, '0131');
+    try
+      TextoEn := SEn.Caption;
+      for I := 0 to SEn.ComponentCount - 1 do
+        if SEn.Components[I] is TLabel then
+          TextoEn := TextoEn + LineEnding + TLabel(SEn.Components[I]).Caption;
+      Check(Pos('About Us', SEn.Caption) > 0, 'Sobre nós traduz título para inglês');
+      Check(Pos('Marcelo Maurin Martins', TextoEn) > 0, 'Sobre nós mantém nome do autor em inglês');
+      Check(Pos('All rights reserved to Marcelo Maurin Martins', TextoEn) > 0,
+        'Sobre nós traduz direitos reservados para inglês');
+    finally
+      SEn.Free;
+    end;
+  finally
+    DefinirIdioma('pt');
+  end;
+end;
+
 procedure TestarImportacao;
 const ZPL: RawByteString = '^XA^FO30,30^FDTESTE^FS^XZ';
 var A: TArquivoEnvio; Z: TZipper; S, D: TMemoryStream; L: TStringList;
@@ -332,6 +378,7 @@ begin
     try
       TestarImportacao;
       TestarInicio;
+      TestarSobre;
       TestarQR;
       TestarJanelaEnvios;
       TestarBancoETelas;

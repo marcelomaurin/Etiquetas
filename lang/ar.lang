@@ -48,6 +48,7 @@ Abrir PDF para conferir e imprimir	فتح PDF للمراجعة والطباعة
 Abrir registros	فتح السجلات
 Address:	العنوان:
 Agosto	أغسطس
+Ajuda	مساعدة
 Alternar início / tela clássica	تبديل البداية / العرض الكلاسيكي
 Altura (mm)	الارتفاع (مم)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	تحتفظ الجداول بالسجلات المستخدمة عند طباعة كل قالب ملصق.
@@ -98,6 +99,7 @@ Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	ه�
 Conteúdo Digital: QR Code (Manuais e Vídeos)	محتوى رقمي: رمز QR (أدلة وفيديو)
 Conteúdo digital	محتوى رقمي
 Convencional · Papel A4	عادية · ورق A4
+Copiar contato	نسخ جهة الاتصال
 Cor	اللون
 Crachá com foto	بطاقة بصورة
 Crachá de operador	بطاقة المشغّل
@@ -116,6 +118,7 @@ Código de barras	الباركود
 DEL DB	حذف القاعدة
 DLL Library:	مكتبة DLL:
 DOMINGO	الأحد
+Dados de contato copiados.	تم نسخ بيانات الاتصال.
 Data	التاريخ
 Data Base Connection Parameters\n\n\n\n\n 	معلمات اتصال قاعدة البيانات
 Data Base:	قاعدة البيانات:
@@ -125,6 +128,8 @@ Database deleted	تم حذف قاعدة البيانات
 Database not exist!	قاعدة البيانات غير موجودة!
 Descrição do Produto	وصف المنتج
 Descrição do Produto *	وصف المنتج *
+Desenvolvedor e Contato	المطور والتواصل
+Desenvolvido por:	تم التطوير بواسطة:
 Desmarcar Todos	إلغاء تحديد الكل
 Desmarcar todos	إلغاء تحديد الكل
 Despacho médico e laboratorial — 100 × 150 mm	إرسال طبي ومختبري — 100 × 150 مم
@@ -133,6 +138,7 @@ Dezembro	ديسمبر
 Dimensão:	الحجم:
 Documento	المستند
 Dose unitária	جرعة موحدة
+E-mail:	البريد الإلكتروني:
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (لفة حرارية)
 Editar Modelo	تعديل القالب
@@ -360,7 +366,10 @@ Servidor local / sem API Key obrigatória	خادم محلي / مفتاح API ا�
 Setembro	سبتمبر
 Setor	القسم
 Setup de Impressao	إعداد الطباعة
+Sistema para gerenciamento e impressão de etiquetas	نظام إدارة وطباعة الملصقات
 Sobre	حول
+Sobre nós	من نحن
+Sobre nós...	من نحن...
 Soro e farmácia	المحاليل والصيدلية
 Soro e infusão	المحاليل الوريدية
 Supermercado / Varejo	السوبرماركت / التجزئة
@@ -375,6 +384,7 @@ Texto de Apoio	نص داعم
 Tickets	التذاكر / الملصقات
 Todas as finalidades	جميع الأغراض
 Todos	الكل
+Todos os direitos reservados a Marcelo Maurin Martins	جميع الحقوق محفوظة لـ Marcelo Maurin Martins
 Token / Chave API:	الرمز / مفتاح API:
 Transporte biológico	النقل البيولوجي
 Tubos / comprovante coleta	أنابيب / إيصال سحب
@@ -397,6 +407,7 @@ Validade de produtos	صلاحية المنتجات
 Validar configuração	التحقق من الإعدادات
 Varejo	التجزئة
 Ver modelos no início	عرض القوالب في البداية
+WhatsApp:	واتساب:
 Wizard de Impressão	معالج الطباعة
 ZPL (Zebra)	ZPL (Zebra)
 Zebra / Ribbon (rolo)	زيبرا / ريبون (لفة)

@@ -48,6 +48,7 @@ Abrir PDF para conferir e imprimir	打开 PDF 核对并打印
 Abrir registros	打开记录
 Address:	地址：
 Agosto	八月
+Ajuda	帮助
 Alternar início / tela clássica	切换首页 / 经典视图
 Altura (mm)	高度 (mm)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	数据表保存用于打印各类标签模板的记录。
@@ -98,6 +99,7 @@ Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	是
 Conteúdo Digital: QR Code (Manuais e Vídeos)	数字内容：二维码（手册与视频）
 Conteúdo digital	数字内容
 Convencional · Papel A4	常规 · A4 纸
+Copiar contato	复制联系方式
 Cor	颜色
 Crachá com foto	带照片工牌
 Crachá de operador	操作员证
@@ -116,6 +118,7 @@ Código de barras	条形码
 DEL DB	删除数据库
 DLL Library:	DLL 库：
 DOMINGO	星期日
+Dados de contato copiados.	联系方式已复制。
 Data	日期
 Data Base Connection Parameters\n\n\n\n\n 	数据库连接参数
 Data Base:	数据库：
@@ -125,6 +128,8 @@ Database deleted	数据库已删除
 Database not exist!	数据库不存在！
 Descrição do Produto	产品描述
 Descrição do Produto *	产品描述 *
+Desenvolvedor e Contato	开发者与联系方式
+Desenvolvido por:	开发者：
 Desmarcar Todos	取消全选
 Desmarcar todos	取消全选
 Despacho médico e laboratorial — 100 × 150 mm	医疗与实验室发货 — 100 × 150 mm
@@ -133,6 +138,7 @@ Dezembro	十二月
 Dimensão:	尺寸：
 Documento	证件号
 Dose unitária	单剂量
+E-mail:	电子邮箱：
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS（热敏纸卷）
 Editar Modelo	编辑模板
@@ -360,7 +366,10 @@ Servidor local / sem API Key obrigatória	本地服务器 / 无需必填API密�
 Setembro	九月
 Setor	部门
 Setup de Impressao	打印设置
+Sistema para gerenciamento e impressão de etiquetas	标签管理与打印系统
 Sobre	关于
+Sobre nós	关于我们
+Sobre nós...	关于我们...
 Soro e farmácia	输液与药房
 Soro e infusão	输液与药液
 Supermercado / Varejo	超市 / 零售
@@ -375,6 +384,7 @@ Texto de Apoio	辅助说明
 Tickets	价签 / 小票
 Todas as finalidades	全部分类
 Todos	全部
+Todos os direitos reservados a Marcelo Maurin Martins	版权所有 © Marcelo Maurin Martins
 Token / Chave API:	令牌 / API 密钥：
 Transporte biológico	生物样本运输
 Tubos / comprovante coleta	采血管 / 采集凭证
@@ -397,6 +407,7 @@ Validade de produtos	商品保质期
 Validar configuração	验证配置
 Varejo	零售
 Ver modelos no início	在首页查看模板
+WhatsApp:	WhatsApp：
 Wizard de Impressão	打印向导
 ZPL (Zebra)	ZPL (Zebra)
 Zebra / Ribbon (rolo)	Zebra / 碳带（卷纸）

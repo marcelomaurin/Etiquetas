@@ -48,6 +48,7 @@ Abrir PDF para conferir e imprimir	Open PDF to check and print
 Abrir registros	Open records
 Address:	Address:
 Agosto	August
+Ajuda	Help
 Alternar início / tela clássica	Switch Start / Classic View
 Altura (mm)	Height (mm)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	Tables store the records used when printing each label template.
@@ -98,6 +99,7 @@ Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	Swi
 Conteúdo Digital: QR Code (Manuais e Vídeos)	Digital Content: QR Code (Manuals & Videos)
 Conteúdo digital	Digital content
 Convencional · Papel A4	Standard · A4 Paper
+Copiar contato	Copy contact
 Cor	Color
 Crachá com foto	Photo ID badge
 Crachá de operador	Operator badge
@@ -116,6 +118,7 @@ Código de barras	Barcodes
 DEL DB	DEL DB
 DLL Library:	DLL Library:
 DOMINGO	SUNDAY
+Dados de contato copiados.	Contact details copied.
 Data	Date
 Data Base Connection Parameters\n\n\n\n\n 	Database Connection Parameters
 Data Base:	Database:
@@ -125,6 +128,8 @@ Database deleted	Database deleted
 Database not exist!	Database does not exist!
 Descrição do Produto	Product Description
 Descrição do Produto *	Product Description *
+Desenvolvedor e Contato	Developer & Contact
+Desenvolvido por:	Developed by:
 Desmarcar Todos	Unselect All
 Desmarcar todos	Unselect all
 Despacho médico e laboratorial — 100 × 150 mm	Medical & lab dispatch — 100 × 150 mm
@@ -133,6 +138,7 @@ Dezembro	December
 Dimensão:	Size:
 Documento	Document / ID
 Dose unitária	Unit dose
+E-mail:	E-mail:
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (thermal roll)
 Editar Modelo	Edit Template
@@ -360,7 +366,10 @@ Servidor local / sem API Key obrigatória	Local server / API Key optional
 Setembro	September
 Setor	Department
 Setup de Impressao	Print Setup
+Sistema para gerenciamento e impressão de etiquetas	Label management and printing system
 Sobre	About
+Sobre nós	About Us
+Sobre nós...	About Us...
 Soro e farmácia	IV & pharmacy
 Soro e infusão	IV & infusion
 Supermercado / Varejo	Supermarket / Retail
@@ -375,6 +384,7 @@ Texto de Apoio	Supporting Text
 Tickets	Tickets
 Todas as finalidades	All purposes
 Todos	All
+Todos os direitos reservados a Marcelo Maurin Martins	All rights reserved to Marcelo Maurin Martins
 Token / Chave API:	Token / API Key:
 Transporte biológico	Biological transport
 Tubos / comprovante coleta	Tubes / collection slip
@@ -397,6 +407,7 @@ Validade de produtos	Product expiration
 Validar configuração	Validate settings
 Varejo	Retail
 Ver modelos no início	Show templates on Start
+WhatsApp:	WhatsApp:
 Wizard de Impressão	Print Wizard
 ZPL (Zebra)	ZPL (Zebra)
 Zebra / Ribbon (rolo)	Zebra / Ribbon (roll)
