@@ -6,6 +6,18 @@ O projeto nasceu para facilitar a criação, seleção, importação e impressã
 
 ![Painel inicial com seleção visual de impressora](img/screens/inicio-visual.png)
 
+## Novidades da versão 0132
+
+Instalador: [`bin/setup_etiquetas_0132.exe`](bin/setup_etiquetas_0132.exe) ·
+histórico completo no [CHANGELOG](CHANGELOG.md).
+
+- **Gerador de Recibos A4:** aba de dados no padrão de CRUD (Novo, Salvar, Cancelar,
+  Excluir, Duplicar), impressão só dos registros marcados, exportação e importação
+  CSV (a importação substitui apenas os registros do modelo atual).
+- **8 novos modelos A4 nos 10 idiomas:** certificado de curso, convite de casamento,
+  convite de evento, crachá, vale-presente, carta de recomendação, menção honrosa e
+  ficha de cliente, com o botão "Adicionar Modelos Padrão" para bancos já instalados.
+
 ## Novidades da versão 0131
 
 Instalador: [`bin/setup_etiquetas_0131.exe`](bin/setup_etiquetas_0131.exe) ·

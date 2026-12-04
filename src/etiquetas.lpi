@@ -22,8 +22,8 @@
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <MajorVersionNr Value="1"/>
-      <MinorVersionNr Value="31"/>
-      <StringTable ProductName="Etiquetas" ProductVersion="0131" FileDescription="Etiquetas 0131"/>
+      <MinorVersionNr Value="32"/>
+      <StringTable ProductName="Etiquetas" ProductVersion="0132" FileDescription="Etiquetas 0132"/>
     </VersionInfo>
     <BuildModes Count="1">
       <Item1 Name="Default" Default="True"/>

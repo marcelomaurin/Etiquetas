@@ -1,6 +1,11 @@
 # Histórico de versões — Etiquetas
 
-## Não lançado
+## 0132 — 04/12/2026
+
+Instalador: `bin/setup_etiquetas_0132.exe`.
+
+- **Versão 0132 (1.32.0.0):** atualizada em `src/main.pas`, `src/etiquetas.lpi` e
+  `install/win/etiqueta.iss`.
 
 - **Gerador de Recibos A4 — aba "3. Dados do Modelo (CRUD)" (`src/notarecibo.pas`):**
   - Layout no padrão de CRUD: barra de ferramentas (Novo, Salvar, Cancelar, Excluir,
