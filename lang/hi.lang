@@ -20,13 +20,20 @@
  · visitante / acompanhante	 · विज़िटर / अटेंडेंट
  · volumes e destinatário	 · पैकेज और प्राप्तकर्ता
  · volumes e destinatário (100×150 mm)	 · पैकेज और प्राप्तकर्ता (100×150 मिमी)
+%d de %d registro(s)	%d में से %d रिकॉर्ड
+%d marcado(s) para imprimir	%d प्रिंट हेतु चिह्नित
+%d modelo(s) padrão adicionado(s).	%d डिफ़ॉल्ट मॉडल जोड़े गए।
 %d porta(s) serial(is) detectada(s).	%d सीरियल पोर्ट मिले।
+%d registro(s)	%d रिकॉर्ड
+%d registro(s) exportado(s) para:	%d रिकॉर्ड यहाँ निर्यात किए गए:
+%s (%d marcados)	%s (%d चिह्नित)
 &Cancelar	रद्द करें (&C)
 &Editar	संपादित (&E)
 &Excluir	हटाएं (&D)
 &Fechar	बंद करें (&C)
 &Novo	नया (&N)
 &Salvar	सहेजें (&S)
+(Somente este modelo. Os outros modelos não são alterados.)	(केवल यह मॉडल। अन्य मॉडल नहीं बदलते।)
 + Abrir Outro	+ अन्य खोलें
 0. Modelos	0. टेम्पलेट
 1  Tipo de impressora	1  प्रिंटर प्रकार
@@ -43,12 +50,17 @@
 < Voltar	< पीछे
 A URL / Endpoint deve começar com http:// ou https://.	URL / एंडपॉइंट http:// या https:// से शुरू होना चाहिए।
 A importação do CSV terminou com erros em alguns registros.	CSV आयात कुछ रिकॉर्ड में त्रुटियों के साथ समाप्त हुआ।
+A importação foi cancelada e os dados anteriores do modelo foram mantidos.	आयात रद्द कर दिया गया और मॉडल का पिछला डेटा सुरक्षित रखा गया।
+ATENÇÃO: os %d registro(s) atuais do modelo "%s" serão APAGADOS antes da importação.	ध्यान दें: आयात से पहले मॉडल "%1:s" के वर्तमान %0:d रिकॉर्ड हटा दिए जाएँगे।
 Abril	अप्रैल
 Abrir PDF para conferir e imprimir	जांचने और प्रिंट करने के लिए PDF खोलें
 Abrir registros	रिकॉर्ड खोलें
 Address:	पता:
+Adicionar Modelos Padrão	डिफ़ॉल्ट मॉडल जोड़ें
 Agosto	अगस्त
 Ajuda	सहायता
+Alterações não salvas	असहेजे बदलाव
+Alterações não salvas — clique em Salvar ou Cancelar	बदलाव सहेजे नहीं गए — सहेजें या रद्द करें पर क्लिक करें
 Alternar início / tela clássica	प्रारंभ / क्लासिक दृश्य बदलें
 Altura (mm)	ऊंचाई (मिमी)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	तालिकाएं प्रत्येक लेबल टेम्पलेट को प्रिंट करने के लिए उपयोग किए जाने वाले रिकॉर्ड सहेजती हैं।
@@ -70,6 +82,7 @@ Buscar modelo de etiqueta...	लेबल टेम्पलेट खोजे�
 Buscar modelo...	टेम्पलेट खोजें...
 Buscar nos registros...	रिकॉर्ड में खोजें...
 CONFIRMAR E IMPRIMIR	पुष्टि करें और प्रिंट करें
+Cadastrado em %s	%s को दर्ज किया गया
 Cadastro	पंजीकरण
 Cadastro de Enderecos (Direct Mail)	पता पुस्तिका (डायरेक्ट मेल)
 Cadastro de Rotulos / Farmacia	लेबल / फ़ार्मेसी पंजीकरण
@@ -95,10 +108,13 @@ Configuração de IA de Imagem válida (%s / %s).	एआई इमेज कॉ�
 Configurações	सेटिंग्स
 Confirmar Exclusão	हटाने की पुष्टि करें
 Confirmar exclusão	हटाने की पुष्टि करें
+Confirmar exportação	निर्यात की पुष्टि करें
+Confirmar importação	आयात की पुष्टि करें
 Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	क्या सक्रिय डेटाबेस को चयनित भाषा में बदलें?
 Conteúdo Digital: QR Code (Manuais e Vídeos)	डिजिटल सामग्री: QR कोड (मैनुअल और वीडियो)
 Conteúdo digital	डिजिटल सामग्री
 Convencional · Papel A4	मानक · A4 पेपर
+Copia para o seu banco os modelos de exemplo do idioma atual que ainda não existem (certificado, convites, crachá etc.)	वर्तमान भाषा के वे नमूना मॉडल आपके डेटाबेस में कॉपी करता है जो अभी नहीं हैं (प्रमाण पत्र, निमंत्रण, पहचान पत्र आदि)
 Copiar contato	संपर्क कॉपी करें
 Cor	रंग
 Crachá com foto	फोटो आईडी बैज
@@ -110,11 +126,14 @@ Crachá: Visitante / Acompanhante Hospitalar	बैज: विज़िटर / 
 Crachás	बैज
 Crachás e identificação	बैज और पहचान
 Criar etiqueta  >	लेबल बनाएं  >
+Criar um novo registro com os valores do atual (Ctrl+D)	वर्तमान मानों से नया रिकॉर्ड बनाएँ (Ctrl+D)
+Ctrl+N novo · Ctrl+S salvar · Esc cancelar · Del excluir · Espaço marca/desmarca	Ctrl+N नया · Ctrl+S सहेजें · Esc रद्द · Del हटाएँ · Space चिह्नित/अचिह्नित
 Código de Barras	बारकोड
 Código de Barras *	बारकोड *
 Código de Barras EAN-13	EAN-13 बारकोड
 Código de Barras EAN-13 *	EAN-13 बारकोड *
 Código de barras	बारकोड
+Cópia do registro #%d — ajuste os campos e clique em Salvar	रिकॉर्ड #%d की प्रतिलिपि — फ़ील्ड बदलें और सहेजें पर क्लिक करें
 DEL DB	DB हटाएं
 DLL Library:	DLL लाइब्रेरी:
 DOMINGO	रविवार
@@ -126,8 +145,13 @@ Data Nasc. / Idade / Sexo	जन्म तिथि / आयु / लिंग
 Database Operations:	डेटाबेस क्रियाएं:
 Database deleted	डेटाबेस हटाया गया
 Database not exist!	डेटाबेस मौजूद नहीं है!
+Defina os rótulos na aba Máscara de Campos.	फ़ील्ड मास्क टैब में लेबल निर्धारित करें।
+Descartar alterações não salvas (Esc)	बिना सहेजे बदलाव छोड़ें (Esc)
 Descrição do Produto	उत्पाद विवरण
 Descrição do Produto *	उत्पाद विवरण *
+Deseja LIMPAR agora os registros do modelo "%s" no banco?	क्या अब डेटाबेस से मॉडल "%s" के रिकॉर्ड साफ़ करने हैं?
+Deseja continuar?	क्या आप जारी रखना चाहते हैं?
+Deseja descartar essas alterações?	क्या आप ये बदलाव छोड़ना चाहते हैं?
 Desenvolvedor e Contato	डेवलपर और संपर्क
 Desenvolvido por:	द्वारा विकसित:
 Desmarcar Todos	सभी अचयनित करें
@@ -138,9 +162,11 @@ Dezembro	दिसंबर
 Dimensão:	आकार:
 Documento	दस्तावेज़
 Dose unitária	यूनिट खुराक
+Duplicar	प्रतिलिपि
 E-mail:	ईमेल:
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (थर्मल रोल)
+Editando registro #%d	रिकॉर्ड #%d संपादित किया जा रहा है
 Editar Modelo	टेम्पलेट संपादित करें
 Emissão de Etiquetas — Assistente em 3 Etapas	लेबल प्रिंटिंग — 3-चरणीय विज़ार्ड
 Endereço de Entrega	डिलीवरी पता
@@ -148,8 +174,12 @@ Envelopes e expedição	लिफाफे और प्रेषण
 Enviar ZPL à impressora Zebra	Zebra प्रिंटर पर ZPL भेजें
 Envio / sacola logística	शिपिंग / लॉजिस्टिक्स बैग
 Envio e despacho	प्रेषण और शिपिंग
+Erro na importação	आयात में त्रुटि
 Escolher imagem...	छवि चुनें...
 Escolher logo...	लोगो चुनें...
+Esta operação não pode ser desfeita.	यह कार्रवाई पूर्ववत नहीं की जा सकती।
+Este modelo não possui registros para exportar.	इस मॉडल में निर्यात के लिए कोई रिकॉर्ड नहीं है।
+Este modelo não possui registros.	इस मॉडल में कोई रिकॉर्ड नहीं है।
 Etiqueta tipo ML (150 × 100 mm)	ML प्रकार लेबल (150 × 100 मिमी)
 Etiqueta tipo ML (80 mm)	ML लेबल (80 मिमी)
 Etiqueta tipo ML em A4 (150 × 100 mm)	A4 पर ML लेबल (150 × 100 मिमी)
@@ -159,7 +189,11 @@ Etiquetas adesivas com ou sem ribbon	रिबन के साथ या बि
 Evento	ईवेंट
 Exame / Material	परीक्षण / नमूना
 Exame laboratorial — 51 × 25 mm	प्रयोगशाला परीक्षण — 51 × 25 मिमी
+Exclui todos os registros deste modelo (os outros modelos não são alterados)	इस मॉडल के सभी रिकॉर्ड हटाता है (अन्य मॉडल नहीं बदलते)
 Excluir	हटाएं
+Excluir TODOS os %d registro(s) do modelo "%s"?	मॉडल "%1:s" के सभी %0:d रिकॉर्ड हटाएँ?
+Excluir o registro #%d?	रिकॉर्ड #%d हटाएँ?
+Excluir o registro selecionado (Del)	चयनित रिकॉर्ड हटाएँ (Del)
 Exclusivo 55/58 mm · entrega compacta	केवल 55/58 मिमी · कॉम्पैक्ट डिलीवरी
 Exclusivo 55/58 mm · gôndola móvel	केवल 55/58 मिमी · मोबाइल शेल्फ
 Exclusivo 55/58 mm · pedido portátil	केवल 55/58 मिमी · पोर्टेबल ऑर्डर
@@ -175,8 +209,10 @@ Exclusivo Ribbon · hemoterapia (100×70 mm)	केवल रिबन · ही
 Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	केवल रिबन/ज़ेबरा · नवजात 25 × 285 मिमी
 Exclusivo Térmica 80 col · cozinha e balcão	केवल थर्मल 80 कॉलम · किचन और काउंटर
 Exclusivo Térmica 80 col · recepção e fila	केवल थर्मल 80 कॉलम · रिसेप्शन और कतार
+Exportar %d registro(s) do modelo "%s" para:	मॉडल "%1:s" के %0:d रिकॉर्ड यहाँ निर्यात करें:
 Exportar CSV	CSV निर्यात
 Exportar CSV...	CSV निर्यात करें...
+Exportar registros do modelo para CSV	मॉडल के रिकॉर्ड CSV में निर्यात करें
 Exportação concluída	निर्यात पूर्ण
 Fail in Import CSV	CSV आयात विफल
 Falha ao conectar ao banco de dados	डेटाबेस से कनेक्ट करने में विफल
@@ -191,6 +227,7 @@ Gerador de Recibos e Modelos	रसीद और टेम्पलेट जन
 Gerador de recibos, receitas e dispensas médicas em A4	A4 में रसीद, नुस्खे और चिकित्सा प्रमाण पत्र जनरेटर
 Gerenciar registros — 	रिकॉर्ड प्रबंधित करें — 
 Gerenciar todas as tabelas...	सभी तालिकाएं प्रबंधित करें...
+Grava os registros deste modelo em um arquivo CSV	इस मॉडल के रिकॉर्ड CSV फ़ाइल में सहेजता है
 Grupo Sanguíneo ABO / Fator Rh	रक्त समूह ABO / Rh
 Hemocomponente	रक्त घटक
 Hospital & Farmácia	अस्पताल और फ़ार्मेसी
@@ -201,6 +238,7 @@ Idioma	भाषा
 Idioma do aplicativo	ऐप की भाषा
 Idioma:	भाषा:
 Import Database Options	डेटाबेस आयात विकल्प
+Importar %d registro(s) do arquivo:	फ़ाइल से %d रिकॉर्ड आयात करें:
 Importar / Exportar CSV...	CSV आयात / निर्यात...
 Importar CSV	CSV आयात
 Importar CSV...	CSV आयात करें...
@@ -209,14 +247,21 @@ Importar dados (telas clássicas)	डेटा आयात करें (क्
 Importar etiqueta  >	लेबल आयात करें  >
 Importar etiqueta original PDF em folha A4	A4 शीट पर मूल PDF लेबल आयात करें
 Importar etiqueta original PDF, ZIP ou ZPL	मूल PDF, ZIP या ZPL लेबल आयात करें
+Importar registros CSV para o modelo	मॉडल में CSV रिकॉर्ड आयात करें
 Importação concluída	आयात पूर्ण
+Importação concluída: %d registro(s) importado(s), %d registro(s) anterior(es) removido(s).	आयात पूर्ण: %d रिकॉर्ड आयात हुए, %d पुराने रिकॉर्ड हटाए गए।
 Importação do CSV de produtos concluída com sucesso.	उत्पाद CSV आयात सफलतापूर्वक पूर्ण हुआ।
 Importação do CSV realizada com sucesso.	CSV आयात सफलतापूर्वक संपन्न हुआ।
 Impressoras	प्रिंटर
+Imprime os registros marcados na lista. Sem marcações, imprime o registro atual.	सूची में चिह्नित रिकॉर्ड प्रिंट करता है। कुछ चिह्नित न हो तो वर्तमान रिकॉर्ड।
+Imprime todos os registros exibidos na lista	सूची में दिखाए गए सभी रिकॉर्ड प्रिंट करता है
 Imprimir	प्रिंट करें
 Imprimir A4	A4 प्रिंट करें
 Imprimir Direto (POS / ZPL)	डायरेक्ट प्रिंट (POS / ZPL)
 Imprimir Gráfico (Windows)	ग्राफ़िक्स प्रिंट (Windows)
+Imprimir Marcados	चिह्नित प्रिंट करें
+Imprimir Marcados (%d)	चिह्नित प्रिंट करें (%d)
+Imprimir Todos	सभी प्रिंट करें
 Informe a descrição do evento.	कृपया ईवेंट का विवरण दर्ज करें।
 Informe ou selecione um modelo de IA de Imagem.	एआई इमेज मॉडल दर्ज करें या चुनें।
 Inverter seleção	चयन उलटें
@@ -231,6 +276,7 @@ Laboratório: Tubo de Coleta / Vacutainer	प्रयोगशाला: कल
 Largura (mm)	चौड़ाई (मिमी)
 Layout CSV not valid!	अमान्य CSV लेआउट!
 Limpar	साफ़ करें
+Limpar Modelo	मॉडल साफ़ करें
 Limpar filtro	फ़िल्टर साफ़ करें
 Limpar tabela	तालिका साफ़ करें
 Linha inicial na folha:	शीट पर प्रारंभ पंक्ति:
@@ -246,6 +292,7 @@ Maio	मई
 Mais ▾	अधिक ▾
 Mala direta	डायरेक्ट मेल
 Manuais e vídeos · QR Code	मैनुअल और वीडियो · QR कोड
+Marca para impressão todos os registros exibidos	दिखाए गए सभी रिकॉर्ड को प्रिंट हेतु चिह्नित करता है
 Marcar Todos	सभी चुनें
 Marcar todos	सभी चुनें
 Março	मार्च
@@ -275,10 +322,21 @@ Novo Evento	नया ईवेंट
 Novo Modelo	नया टेम्पलेट
 Novo Registro	नया रिकॉर्ड
 Novo registro	नया रिकॉर्ड
+Novo registro (Ctrl+N)	नया रिकॉर्ड (Ctrl+N)
+Não foi encontrado o banco de modelos padrão (pasta db do programa).	डिफ़ॉल्ट मॉडल डेटाबेस नहीं मिला (प्रोग्राम का db फ़ोल्डर)।
 Não foi possível criar a pasta do banco de dados	डेटाबेस फ़ोल्डर नहीं बनाया जा सका
 Não há registros cadastrados para imprimir.	प्रिंट करने के लिए कोई रिकॉर्ड सहेजा नहीं गया है।
+Não há registros para imprimir.	प्रिंट करने के लिए कोई रिकॉर्ड नहीं है।
+O arquivo não contém registros.	फ़ाइल में कोई रिकॉर्ड नहीं है।
+O arquivo só tem o cabeçalho, nenhum registro para importar.	फ़ाइल में केवल हेडर है, आयात के लिए कोई रिकॉर्ड नहीं।
+O programa já está usando o banco de modelos padrão.	प्रोग्राम पहले से डिफ़ॉल्ट मॉडल डेटाबेस का उपयोग कर रहा है।
 O provedor %s exige Token / Chave API.	प्रदाता %s के लिए टोकन / API कुंजी आवश्यक है।
+O registro atual tem alterações que não foram salvas.	वर्तमान रिकॉर्ड में बिना सहेजे बदलाव हैं।
 Observação	टिप्पणी
+Os modelos e registros que você já tem não serão alterados. Continuar?	आपके मौजूदा मॉडल और रिकॉर्ड नहीं बदलेंगे। जारी रखें?
+Os registros dos outros modelos não serão alterados.	अन्य मॉडलों के रिकॉर्ड नहीं बदलेंगे।
+Os registros marcados não existem mais. Marque novamente na lista.	चिह्नित रिकॉर्ड अब मौजूद नहीं हैं। सूची में फिर से चिह्नित करें।
+Os seguintes %d modelo(s) serão adicionados ao seu banco:	निम्नलिखित %d मॉडल आपके डेटाबेस में जोड़े जाएँगे:
 Outros	अन्य
 Outubro	अक्टूबर
 PIX Brazil	PIX ब्राज़ील
@@ -304,6 +362,8 @@ Pimaco A4268 · 4 por folha A4	Pimaco A4268 · प्रति A4 शीट 4
 Pimaco Carta 6182 · 14 por folha	Pimaco लेटर 6182 · प्रति शीट 14
 Porta Serial:	सीरियल पोर्ट:
 Posologia / Instrução de Uso	खुराक / उपयोग निर्देश
+Preencha os campos e clique em Salvar (máx. 255 caracteres por campo)	फ़ील्ड भरें और सहेजें पर क्लिक करें (प्रति फ़ील्ड अधिकतम 255 अक्षर)
+Preencha pelo menos um campo antes de salvar o registro.	रिकॉर्ड सहेजने से पहले कम से कम एक फ़ील्ड भरें।
 Preferências	प्राथमिकताएं
 Preço de Venda	विक्रय मूल्य
 Preço de Venda *	विक्रय मूल्य *
@@ -352,11 +412,16 @@ Salvar PNG	PNG सहेजें
 Salvar Registro	रिकॉर्ड सहेजें
 Salvar imagem PNG	PNG छवि सहेजें
 Salvar na tabela	तालिका में सहेजें
+Salvar o registro (Ctrl+S)	रिकॉर्ड सहेजें (Ctrl+S)
 Save	सहेजें
 Saúde	स्वास्थ्य
+Se o arquivo já existir, o conteúdo anterior será substituído.	यदि फ़ाइल पहले से मौजूद है, तो उसकी पिछली सामग्री बदल दी जाएगी।
 Selecionar	चुनें
 Selecionar Dados	डेटा चुनें
 Selecionar Tipo de Impressora	प्रिंटर प्रकार चुनें
+Selecione na lista o registro que deseja duplicar.	सूची में वह रिकॉर्ड चुनें जिसकी प्रतिलिपि बनानी है।
+Selecione na lista o registro que deseja excluir.	सूची में वह रिकॉर्ड चुनें जिसे हटाना है।
+Selecione ou crie um modelo antes de trabalhar com os registros.	रिकॉर्ड पर काम करने से पहले कोई मॉडल चुनें या बनाएँ।
 Selecione um modelo da lista ou digite o identificador desejado.	सूची से मॉडल चुनें या वांछित मॉडल आईडी लिखें।
 Sender	प्रेषक
 Senha / ticket portátil 55 mm	पोर्टेबल टिकट 55 मिमी
@@ -372,6 +437,7 @@ Sobre nós	हमारे बारे में
 Sobre nós...	हमारे बारे में...
 Soro e farmácia	सिरम और फ़ार्मेसी
 Soro e infusão	सिरम और इन्फ्यूजन
+Substitui os registros deste modelo pelos do arquivo CSV	इस मॉडल के रिकॉर्ड को CSV फ़ाइल के रिकॉर्ड से बदलता है
 Supermercado / Varejo	सुपरमार्केट / खुदरा
 Supermercado/Saúde: Validade ANVISA RDC 216	सुपरमार्केट/स्वास्थ्य: समाप्ति तिथि
 Supermercado: Balança Padaria/Açougue (EAN-13)	सुपरमार्केट: बेकरी/मीट स्केल (EAN-13)
@@ -385,6 +451,7 @@ Tickets	टिकट / लेबल
 Todas as finalidades	सभी श्रेणियां
 Todos	सभी
 Todos os direitos reservados a Marcelo Maurin Martins	सर्वाधिकार सुरक्षित: Marcelo Maurin Martins
+Todos os modelos padrão já estão no seu banco.	सभी डिफ़ॉल्ट मॉडल पहले से आपके डेटाबेस में हैं।
 Token / Chave API:	टोकन / API कुंजी:
 Transporte biológico	जैविक परिवहन
 Tubos / comprovante coleta	ट्यूब / संग्रह पर्ची

@@ -5,7 +5,7 @@ unit notarecibo;
 interface
 
 uses
-  Classes, SysUtils, Math, DB, Forms, Controls, Graphics, Dialogs,
+  Classes, SysUtils, Math, DB, Forms, Controls, Graphics, Dialogs, LCLType,
   StdCtrls, ExtCtrls, ComCtrls, Grids, ExtDlgs, Spin, LazUTF8,
   ZDataset, ZConnection, dmbase, recibohtml, uIdioma;
 
@@ -17,6 +17,8 @@ type
     QtdDados: Integer;
     DtCad: string;
   end;
+
+  TDadosNotaArray = array of TDadoNota;
 
   { TfrmNotaRecibo }
   TfrmNotaRecibo = class(TForm)
@@ -53,6 +55,7 @@ type
     FBtnSelecionarDadosAba0: TButton;
     FBtnRenomearAba0: TButton;
     FBtnExcluirAba0: TButton;
+    FBtnModelosPadraoAba0: TButton;
     FGridModelos: TStringGrid;
 
     { Aba Editor Visual }
@@ -72,13 +75,34 @@ type
     FBtnSalvarMascara: TButton;
 
     { Aba Dados CRUD }
-    FPainelDadosTopo: TPanel;
+    FPainelDadosTopo: TFlowPanel;
+    FPainelLista: TPanel;
+    FBarraBusca: TPanel;
+    FLblBuscaDados: TLabel;
+    FBtnMarcarTodos: TButton;
+    FBtnDesmarcarTodos: TButton;
+    FPainelForm: TPanel;
+    FPainelFormTopo: TPanel;
+    FPainelFormRodape: TPanel;
+    FLblSubStatusDado: TLabel;
+    FBtnSalvarForm: TButton;
+    FBtnCancelarForm: TButton;
+    FStatusDados: TStatusBar;
+    FMarcados: array of Int64;
+    FDadoAlterado: Boolean;
+    FRegistroDtCad: string;
+    FTotalDados: Integer;
     FEdtBuscaDados: TEdit;
     FBtnNovoDado: TButton;
     FBtnSalvarDado: TButton;
     FBtnExcluirDado: TButton;
     FBtnImprimirSel: TButton;
     FBtnImprimirTodos: TButton;
+    FBtnDuplicarDado: TButton;
+    FBtnCancelarDado: TButton;
+    FBtnExcluirTodosDados: TButton;
+    FBtnExportarCsv: TButton;
+    FBtnImportarCsv: TButton;
     FGridDados: TStringGrid;
     FSplitDados: TSplitter;
     FScrollCamposDados: TScrollBox;
@@ -107,7 +131,22 @@ type
     procedure AtualizarBotoesTags;
     procedure AtualizarCamposMascara;
     procedure AtualizarColunasECamposDados;
-    procedure CarregarDadosModelo(const Filtro: string = '');
+    procedure CarregarDadosModelo(const Filtro: string = ''; SelecionarId: Int64 = 0);
+    function ContarDadosModelo: Integer;
+    function ExcluirDadosDoModelo(Conn: TZConnection): Integer;
+    procedure InserirDado(Conn: TZConnection; const Valores: array of string);
+    function ValidarModeloParaDados: Boolean;
+    procedure ExportarDadosCsv;
+    procedure ImportarDadosCsv;
+    procedure ImportarModelosPadrao;
+    procedure BtnModelosPadraoClick(Sender: TObject);
+    procedure AtualizarEstadoDados;
+    function EstaMarcado(Id: Int64): Boolean;
+    procedure DefinirMarca(Id: Int64; Marcar: Boolean);
+    procedure MarcarVisiveis(Marcar: Boolean);
+    function ConfirmarDescartarAlteracoes: Boolean;
+    function ObterDadosMarcados: TDadosNotaArray;
+    procedure ImprimirListaDados(const Lista: TDadosNotaArray; const Titulo: string);
     procedure LimparFormularioDado;
     procedure PreencherFormularioDado(const D: TDadoNota);
     function ObterDadoAtualOuVazio: TDadoNota;
@@ -136,6 +175,18 @@ type
     procedure BtnSalvarDadoClick(Sender: TObject);
     procedure BtnExcluirDadoClick(Sender: TObject);
     procedure BtnImprimirTodosClick(Sender: TObject);
+    procedure BtnDuplicarDadoClick(Sender: TObject);
+    procedure BtnCancelarDadoClick(Sender: TObject);
+    procedure BtnExcluirTodosDadosClick(Sender: TObject);
+    procedure BtnExportarCsvClick(Sender: TObject);
+    procedure BtnImportarCsvClick(Sender: TObject);
+    procedure BtnMarcarTodosClick(Sender: TObject);
+    procedure BtnDesmarcarTodosClick(Sender: TObject);
+    procedure BtnImprimirMarcadosClick(Sender: TObject);
+    procedure EditCampoDadoChange(Sender: TObject);
+    procedure GridDadosDrawCell(Sender: TObject; aCol, aRow: Integer; aRect: TRect; aState: TGridDrawState);
+    procedure GridDadosMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure TabDadosKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure EdtBuscaModelosChange(Sender: TObject);
     procedure GridModelosSelectCell(Sender: TObject; aCol, aRow: Integer; var CanSelect: Boolean);
     procedure GridModelosDblClick(Sender: TObject);
@@ -525,6 +576,17 @@ begin
   FBtnExcluirAba0.Caption := 'Excluir';
   FBtnExcluirAba0.OnClick := @BtnExcluirModeloClick;
 
+  FBtnModelosPadraoAba0 := TButton.Create(FPainelModelosTopo);
+  FBtnModelosPadraoAba0.Parent := FPainelModelosTopo;
+  FBtnModelosPadraoAba0.Left := 855;
+  FBtnModelosPadraoAba0.Top := 10;
+  FBtnModelosPadraoAba0.Width := 150;
+  FBtnModelosPadraoAba0.Height := 28;
+  FBtnModelosPadraoAba0.Caption := 'Adicionar Modelos Padrão';
+  FBtnModelosPadraoAba0.Hint := 'Copia para o seu banco os modelos de exemplo do idioma atual que ainda não existem (certificado, convites, crachá etc.)';
+  FBtnModelosPadraoAba0.ShowHint := True;
+  FBtnModelosPadraoAba0.OnClick := @BtnModelosPadraoClick;
+
   FGridModelos := TStringGrid.Create(FTabModelos);
   FGridModelos.Parent := FTabModelos;
   FGridModelos.Align := alClient;
@@ -791,105 +853,204 @@ end;
 procedure TfrmNotaRecibo.ConstruirAbaDados;
 var
   I: Integer;
+
+  function NovoBotao(const Cap, Dica: string; Largura: Integer; Evento: TNotifyEvent): TButton;
+  begin
+    Result := TButton.Create(FPainelDadosTopo);
+    Result.Parent := FPainelDadosTopo;
+    Result.Width := Largura;
+    Result.Height := 30;
+    Result.Caption := Cap;
+    Result.Hint := Dica;
+    Result.ShowHint := True;
+    Result.BorderSpacing.Around := 3;
+    Result.OnClick := Evento;
+  end;
+
+  procedure NovoSeparador;
+  var
+    B: TBevel;
+  begin
+    B := TBevel.Create(FPainelDadosTopo);
+    B.Parent := FPainelDadosTopo;
+    B.Shape := bsLeftLine;
+    B.Width := 8;
+    B.Height := 30;
+    B.BorderSpacing.Around := 3;
+    B.BorderSpacing.Left := 8;
+  end;
+
 begin
-  FPainelDadosTopo := TPanel.Create(FTabDados);
+  { ---- Barra de ferramentas padrão de CRUD ---- }
+  FPainelDadosTopo := TFlowPanel.Create(FTabDados);
   FPainelDadosTopo.Parent := FTabDados;
   FPainelDadosTopo.Align := alTop;
-  FPainelDadosTopo.Height := 46;
+  FPainelDadosTopo.AutoSize := True;
   FPainelDadosTopo.BevelOuter := bvNone;
+  FPainelDadosTopo.BorderSpacing.Around := 4;
 
-  FEdtBuscaDados := TEdit.Create(FPainelDadosTopo);
-  FEdtBuscaDados.Parent := FPainelDadosTopo;
-  FEdtBuscaDados.Left := 12;
-  FEdtBuscaDados.Top := 11;
-  FEdtBuscaDados.Width := 220;
+  FBtnNovoDado := NovoBotao('Novo', 'Novo registro (Ctrl+N)', 80, @BtnNovoDadoClick);
+  FBtnSalvarDado := NovoBotao('Salvar', 'Salvar o registro (Ctrl+S)', 80, @BtnSalvarDadoClick);
+  FBtnCancelarDado := NovoBotao('Cancelar', 'Descartar alterações não salvas (Esc)', 80, @BtnCancelarDadoClick);
+  FBtnExcluirDado := NovoBotao('Excluir', 'Excluir o registro selecionado (Del)', 80, @BtnExcluirDadoClick);
+  FBtnDuplicarDado := NovoBotao('Duplicar', 'Criar um novo registro com os valores do atual (Ctrl+D)', 80, @BtnDuplicarDadoClick);
+  NovoSeparador;
+  FBtnImprimirSel := NovoBotao('Imprimir Marcados', 'Imprime os registros marcados na lista. Sem marcações, imprime o registro atual.', 160, @BtnImprimirMarcadosClick);
+  FBtnImprimirTodos := NovoBotao('Imprimir Todos', 'Imprime todos os registros exibidos na lista', 110, @BtnImprimirTodosClick);
+  NovoSeparador;
+  FBtnExportarCsv := NovoBotao('Exportar CSV', 'Grava os registros deste modelo em um arquivo CSV', 100, @BtnExportarCsvClick);
+  FBtnImportarCsv := NovoBotao('Importar CSV', 'Substitui os registros deste modelo pelos do arquivo CSV', 100, @BtnImportarCsvClick);
+  FBtnExcluirTodosDados := NovoBotao('Limpar Modelo', 'Exclui todos os registros deste modelo (os outros modelos não são alterados)', 105, @BtnExcluirTodosDadosClick);
+
+  { ---- Barra de status ---- }
+  FStatusDados := TStatusBar.Create(FTabDados);
+  FStatusDados.Parent := FTabDados;
+  FStatusDados.SimplePanel := False;
+  with FStatusDados.Panels.Add do Width := 170;
+  with FStatusDados.Panels.Add do Width := 210;
+  with FStatusDados.Panels.Add do Width := 600;
+  FStatusDados.Panels[2].Text := 'Ctrl+N novo · Ctrl+S salvar · Esc cancelar · Del excluir · Espaço marca/desmarca';
+
+  { ---- Lista (lado esquerdo) ---- }
+  FPainelLista := TPanel.Create(FTabDados);
+  FPainelLista.Parent := FTabDados;
+  FPainelLista.Align := alLeft;
+  FPainelLista.Width := 620;
+  FPainelLista.BevelOuter := bvNone;
+
+  FBarraBusca := TPanel.Create(FPainelLista);
+  FBarraBusca.Parent := FPainelLista;
+  FBarraBusca.Align := alTop;
+  FBarraBusca.Height := 38;
+  FBarraBusca.BevelOuter := bvNone;
+
+  FLblBuscaDados := TLabel.Create(FBarraBusca);
+  FLblBuscaDados.Parent := FBarraBusca;
+  FLblBuscaDados.Left := 8;
+  FLblBuscaDados.Top := 11;
+  FLblBuscaDados.Caption := 'Pesquisar:';
+
+  FEdtBuscaDados := TEdit.Create(FBarraBusca);
+  FEdtBuscaDados.Parent := FBarraBusca;
+  FEdtBuscaDados.Left := 74;
+  FEdtBuscaDados.Top := 7;
+  FEdtBuscaDados.Width := 250;
   FEdtBuscaDados.TextHint := 'Buscar nos registros...';
   FEdtBuscaDados.OnChange := @EdtBuscaDadosChange;
 
-  FBtnNovoDado := TButton.Create(FPainelDadosTopo);
-  FBtnNovoDado.Parent := FPainelDadosTopo;
-  FBtnNovoDado.Left := 244;
-  FBtnNovoDado.Top := 9;
-  FBtnNovoDado.Width := 95;
-  FBtnNovoDado.Height := 28;
-  FBtnNovoDado.Caption := 'Novo Registro';
-  FBtnNovoDado.OnClick := @BtnNovoDadoClick;
+  FBtnMarcarTodos := TButton.Create(FBarraBusca);
+  FBtnMarcarTodos.Parent := FBarraBusca;
+  FBtnMarcarTodos.Left := 334;
+  FBtnMarcarTodos.Top := 5;
+  FBtnMarcarTodos.Width := 100;
+  FBtnMarcarTodos.Height := 28;
+  FBtnMarcarTodos.Caption := 'Marcar todos';
+  FBtnMarcarTodos.Hint := 'Marca para impressão todos os registros exibidos';
+  FBtnMarcarTodos.ShowHint := True;
+  FBtnMarcarTodos.OnClick := @BtnMarcarTodosClick;
 
-  FBtnSalvarDado := TButton.Create(FPainelDadosTopo);
-  FBtnSalvarDado.Parent := FPainelDadosTopo;
-  FBtnSalvarDado.Left := 346;
-  FBtnSalvarDado.Top := 9;
-  FBtnSalvarDado.Width := 105;
-  FBtnSalvarDado.Height := 28;
-  FBtnSalvarDado.Caption := 'Salvar Registro';
-  FBtnSalvarDado.OnClick := @BtnSalvarDadoClick;
+  FBtnDesmarcarTodos := TButton.Create(FBarraBusca);
+  FBtnDesmarcarTodos.Parent := FBarraBusca;
+  FBtnDesmarcarTodos.Left := 440;
+  FBtnDesmarcarTodos.Top := 5;
+  FBtnDesmarcarTodos.Width := 110;
+  FBtnDesmarcarTodos.Height := 28;
+  FBtnDesmarcarTodos.Caption := 'Desmarcar todos';
+  FBtnDesmarcarTodos.OnClick := @BtnDesmarcarTodosClick;
 
-  FBtnExcluirDado := TButton.Create(FPainelDadosTopo);
-  FBtnExcluirDado.Parent := FPainelDadosTopo;
-  FBtnExcluirDado.Left := 458;
-  FBtnExcluirDado.Top := 9;
-  FBtnExcluirDado.Width := 95;
-  FBtnExcluirDado.Height := 28;
-  FBtnExcluirDado.Caption := 'Excluir';
-  FBtnExcluirDado.OnClick := @BtnExcluirDadoClick;
-
-  FBtnImprimirSel := TButton.Create(FPainelDadosTopo);
-  FBtnImprimirSel.Parent := FPainelDadosTopo;
-  FBtnImprimirSel.Left := 570;
-  FBtnImprimirSel.Top := 9;
-  FBtnImprimirSel.Width := 135;
-  FBtnImprimirSel.Height := 28;
-  FBtnImprimirSel.Caption := 'Imprimir Selecionado';
-  FBtnImprimirSel.OnClick := @BtnPreviaA4Click;
-
-  FBtnImprimirTodos := TButton.Create(FPainelDadosTopo);
-  FBtnImprimirTodos.Parent := FPainelDadosTopo;
-  FBtnImprimirTodos.Left := 712;
-  FBtnImprimirTodos.Top := 9;
-  FBtnImprimirTodos.Width := 125;
-  FBtnImprimirTodos.Height := 28;
-  FBtnImprimirTodos.Caption := 'Imprimir Todos';
-  FBtnImprimirTodos.OnClick := @BtnImprimirTodosClick;
-
-  FGridDados := TStringGrid.Create(FTabDados);
-  FGridDados.Parent := FTabDados;
-  FGridDados.Align := alLeft;
-  FGridDados.Width := 640;
-  FGridDados.Options := FGridDados.Options + [goRowSelect, goColSizing];
+  FGridDados := TStringGrid.Create(FPainelLista);
+  FGridDados.Parent := FPainelLista;
+  FGridDados.Align := alClient;
+  FGridDados.Options := FGridDados.Options + [goRowSelect, goColSizing] - [goRangeSelect];
   FGridDados.FixedCols := 0;
+  FGridDados.DefaultRowHeight := 24;
+  FGridDados.AlternateColor := $00F7F3EF;
   FGridDados.OnSelectCell := @GridDadosSelectCell;
+  FGridDados.OnDrawCell := @GridDadosDrawCell;
+  FGridDados.OnMouseUp := @GridDadosMouseUp;
+  FGridDados.OnKeyDown := @TabDadosKeyDown;
 
   FSplitDados := TSplitter.Create(FTabDados);
   FSplitDados.Parent := FTabDados;
   FSplitDados.Align := alLeft;
-  FSplitDados.Left := 641;
+  FSplitDados.Left := FPainelLista.Left + FPainelLista.Width + 1;
   FSplitDados.Width := 6;
 
-  FScrollCamposDados := TScrollBox.Create(FTabDados);
-  FScrollCamposDados.Parent := FTabDados;
-  FScrollCamposDados.Align := alClient;
+  { ---- Formulário (lado direito) ---- }
+  FPainelForm := TPanel.Create(FTabDados);
+  FPainelForm.Parent := FTabDados;
+  FPainelForm.Align := alClient;
+  FPainelForm.BevelOuter := bvNone;
 
-  FLblStatusDado := TLabel.Create(FScrollCamposDados);
-  FLblStatusDado.Parent := FScrollCamposDados;
+  FPainelFormTopo := TPanel.Create(FPainelForm);
+  FPainelFormTopo.Parent := FPainelForm;
+  FPainelFormTopo.Align := alTop;
+  FPainelFormTopo.Height := 52;
+  FPainelFormTopo.BevelOuter := bvNone;
+  FPainelFormTopo.ParentBackground := False;
+  FPainelFormTopo.Color := $00F3E9DD;
+
+  FLblStatusDado := TLabel.Create(FPainelFormTopo);
+  FLblStatusDado.Parent := FPainelFormTopo;
   FLblStatusDado.Left := 16;
-  FLblStatusDado.Top := 12;
-  FLblStatusDado.Caption := 'Novo registro (máx. 255 caracteres por campo)';
+  FLblStatusDado.Top := 8;
   FLblStatusDado.Font.Style := [fsBold];
+  FLblStatusDado.Font.Size := 11;
+  FLblStatusDado.Caption := 'Novo registro';
+
+  FLblSubStatusDado := TLabel.Create(FPainelFormTopo);
+  FLblSubStatusDado.Parent := FPainelFormTopo;
+  FLblSubStatusDado.Left := 16;
+  FLblSubStatusDado.Top := 30;
+  FLblSubStatusDado.Font.Color := clGrayText;
+  FLblSubStatusDado.Caption := 'Preencha os campos e clique em Salvar (máx. 255 caracteres por campo)';
+
+  FPainelFormRodape := TPanel.Create(FPainelForm);
+  FPainelFormRodape.Parent := FPainelForm;
+  FPainelFormRodape.Align := alBottom;
+  FPainelFormRodape.Height := 46;
+  FPainelFormRodape.BevelOuter := bvNone;
+
+  FBtnCancelarForm := TButton.Create(FPainelFormRodape);
+  FBtnCancelarForm.Parent := FPainelFormRodape;
+  FBtnCancelarForm.Align := alRight;
+  FBtnCancelarForm.Width := 100;
+  FBtnCancelarForm.BorderSpacing.Around := 8;
+  FBtnCancelarForm.Caption := 'Cancelar';
+  FBtnCancelarForm.OnClick := @BtnCancelarDadoClick;
+
+  FBtnSalvarForm := TButton.Create(FPainelFormRodape);
+  FBtnSalvarForm.Parent := FPainelFormRodape;
+  FBtnSalvarForm.Align := alRight;
+  FBtnSalvarForm.Width := 100;
+  FBtnSalvarForm.BorderSpacing.Around := 8;
+  FBtnSalvarForm.Caption := 'Salvar';
+  FBtnSalvarForm.Font.Style := [fsBold];
+  FBtnSalvarForm.OnClick := @BtnSalvarDadoClick;
+
+  FScrollCamposDados := TScrollBox.Create(FPainelForm);
+  FScrollCamposDados.Parent := FPainelForm;
+  FScrollCamposDados.Align := alClient;
+  FScrollCamposDados.BorderStyle := bsNone;
 
   for I := 1 to 20 do
   begin
     FLblsCamposDados[I] := TLabel.Create(FScrollCamposDados);
     FLblsCamposDados[I].Parent := FScrollCamposDados;
     FLblsCamposDados[I].Left := 16;
-    FLblsCamposDados[I].Top := 44 + (I - 1) * 48;
+    FLblsCamposDados[I].Top := 12 + (I - 1) * 50;
 
     FEditsCamposDados[I] := TEdit.Create(FScrollCamposDados);
     FEditsCamposDados[I].Parent := FScrollCamposDados;
     FEditsCamposDados[I].Left := 16;
-    FEditsCamposDados[I].Top := 62 + (I - 1) * 48;
-    FEditsCamposDados[I].Width := 420;
+    FEditsCamposDados[I].Top := 30 + (I - 1) * 50;
+    FEditsCamposDados[I].Width := 440;
     FEditsCamposDados[I].MaxLength := 255;
+    FEditsCamposDados[I].OnKeyDown := @TabDadosKeyDown;
+    FEditsCamposDados[I].OnChange := @EditCampoDadoChange;
   end;
+
+  AtualizarEstadoDados;
 end;
 
 procedure TfrmNotaRecibo.CarregarListaModelos(SelecionarId: Int64 = 0);
@@ -950,6 +1111,11 @@ var
   Conn: TZConnection;
   I: Integer;
 begin
+  if NotaId <> FModeloAtual.Id then
+  begin
+    SetLength(FMarcados, 0);
+    FDadoAlterado := False;
+  end;
   Conn := Conexao;
   if not Assigned(Conn) then Exit;
 
@@ -1152,7 +1318,7 @@ begin
     if Trim(FModeloAtual.Rotulos[I]) <> '' then
       TemRotulo := True;
 
-  Y := 44;
+  Y := 12;
   Visiveis := 0;
   for I := 1 to 20 do
   begin
@@ -1167,7 +1333,7 @@ begin
       FEditsCamposDados[I].Visible := True;
       FLblsCamposDados[I].Top := Y;
       FEditsCamposDados[I].Top := Y + 18;
-      Inc(Y, 48);
+      Inc(Y, 50);
       Inc(Visiveis);
     end
     else
@@ -1180,13 +1346,13 @@ begin
     FLblStatusDado.Caption := 'Defina os rótulos na aba Máscara de Campos.';
 end;
 
-procedure TfrmNotaRecibo.CarregarDadosModelo(const Filtro: string = '');
+procedure TfrmNotaRecibo.CarregarDadosModelo(const Filtro: string = ''; SelecionarId: Int64 = 0);
 var
   Q: TZQuery;
   Conn: TZConnection;
   ColMap: array of Integer;
-  I, C, Lin, NCols: Integer;
-  TemRotulo, PassaFiltro: Boolean;
+  I, C, Lin, NCols, Total, IdxSel: Integer;
+  TemRotulo, PassaFiltro, CarregandoAnt: Boolean;
   Busca, TextoLinha: string;
   D: TDadoNota;
 begin
@@ -1194,6 +1360,7 @@ begin
   if not Assigned(Conn) then Exit;
 
   SetLength(FDados, 0);
+  Total := 0;
   Busca := UTF8LowerCase(Trim(Filtro));
 
   TemRotulo := False;
@@ -1221,6 +1388,7 @@ begin
 
     while not Q.EOF do
     begin
+      Inc(Total);
       D.Id := Q.FieldByName('id').AsLargeInt;
       D.NotaId := Q.FieldByName('nota_id').AsLargeInt;
       D.DtCad := Q.FieldByName('dtcad').AsString;
@@ -1244,22 +1412,27 @@ begin
     Q.Free;
   end;
 
-  FGridDados.ColCount := 2 + Length(ColMap);
+  CarregandoAnt := FCarregando;
+  FCarregando := True;
+  try
+  FGridDados.ColCount := 3 + Length(ColMap);
   FGridDados.RowCount := Max(2, Length(FDados) + 1);
-  FGridDados.Cells[0, 0] := 'ID';
-  FGridDados.ColWidths[0] := 48;
+  FGridDados.Cells[0, 0] := '';
+  FGridDados.ColWidths[0] := 30;
+  FGridDados.Cells[1, 0] := 'ID';
+  FGridDados.ColWidths[1] := 48;
 
   for C := 0 to High(ColMap) do
   begin
     I := ColMap[C];
     if Trim(FModeloAtual.Rotulos[I]) <> '' then
-      FGridDados.Cells[C + 1, 0] := FModeloAtual.Rotulos[I]
+      FGridDados.Cells[C + 2, 0] := FModeloAtual.Rotulos[I]
     else
-      FGridDados.Cells[C + 1, 0] := Format('Coluna %.2d', [I]);
-    FGridDados.ColWidths[C + 1] := 130;
+      FGridDados.Cells[C + 2, 0] := Format('Coluna %.2d', [I]);
+    FGridDados.ColWidths[C + 2] := 130;
   end;
-  FGridDados.Cells[Length(ColMap) + 1, 0] := 'Cadastro';
-  FGridDados.ColWidths[Length(ColMap) + 1] := 130;
+  FGridDados.Cells[Length(ColMap) + 2, 0] := 'Cadastro';
+  FGridDados.ColWidths[Length(ColMap) + 2] := 130;
 
   if Length(FDados) = 0 then
   begin
@@ -1271,34 +1444,72 @@ begin
   begin
     for Lin := 0 to High(FDados) do
     begin
-      FGridDados.Cells[0, Lin + 1] := IntToStr(FDados[Lin].Id);
+      FGridDados.Cells[0, Lin + 1] := '';
+      FGridDados.Cells[1, Lin + 1] := IntToStr(FDados[Lin].Id);
       for C := 0 to High(ColMap) do
-        FGridDados.Cells[C + 1, Lin + 1] := FDados[Lin].Colunas[ColMap[C]];
-      FGridDados.Cells[Length(ColMap) + 1, Lin + 1] := FDados[Lin].DtCad;
+        FGridDados.Cells[C + 2, Lin + 1] := FDados[Lin].Colunas[ColMap[C]];
+      FGridDados.Cells[Length(ColMap) + 2, Lin + 1] := FDados[Lin].DtCad;
     end;
-    FGridDados.Row := 1;
-    PreencherFormularioDado(FDados[0]);
+    IdxSel := 0;
+    if SelecionarId > 0 then
+      for Lin := 0 to High(FDados) do
+        if FDados[Lin].Id = SelecionarId then
+        begin
+          IdxSel := Lin;
+          Break;
+        end;
+    FGridDados.Row := IdxSel + 1;
+    PreencherFormularioDado(FDados[IdxSel]);
   end;
+  finally
+    FCarregando := CarregandoAnt;
+  end;
+  FGridDados.Invalidate;
+
+  if Busca <> '' then
+    FStatusDados.Panels[0].Text := TrFmt('%d de %d registro(s)', [Length(FDados), Total])
+  else
+    FStatusDados.Panels[0].Text := TrFmt('%d registro(s)', [Total]);
+  FTotalDados := Total;
+  AtualizarEstadoDados;
 end;
 
 procedure TfrmNotaRecibo.LimparFormularioDado;
 var
   I: Integer;
+  CarregandoAnt: Boolean;
 begin
   FRegistroSelecionadoId := 0;
-  FLblStatusDado.Caption := 'Novo registro (máx. 255 caracteres por campo)';
-  for I := 1 to 20 do
-    FEditsCamposDados[I].Text := '';
+  FRegistroDtCad := '';
+  CarregandoAnt := FCarregando;
+  FCarregando := True;
+  try
+    for I := 1 to 20 do
+      FEditsCamposDados[I].Text := '';
+  finally
+    FCarregando := CarregandoAnt;
+  end;
+  FDadoAlterado := False;
+  AtualizarEstadoDados;
 end;
 
 procedure TfrmNotaRecibo.PreencherFormularioDado(const D: TDadoNota);
 var
   I: Integer;
+  CarregandoAnt: Boolean;
 begin
   FRegistroSelecionadoId := D.Id;
-  FLblStatusDado.Caption := Format('Editando registro #%d (cadastrado em %s)', [D.Id, D.DtCad]);
-  for I := 1 to 20 do
-    FEditsCamposDados[I].Text := D.Colunas[I];
+  FRegistroDtCad := D.DtCad;
+  CarregandoAnt := FCarregando;
+  FCarregando := True;
+  try
+    for I := 1 to 20 do
+      FEditsCamposDados[I].Text := D.Colunas[I];
+  finally
+    FCarregando := CarregandoAnt;
+  end;
+  FDadoAlterado := False;
+  AtualizarEstadoDados;
 end;
 
 function TfrmNotaRecibo.ObterDadoAtualOuVazio: TDadoNota;
@@ -1609,23 +1820,415 @@ begin
   CarregarDadosModelo(FEdtBuscaDados.Text);
 end;
 
+procedure TfrmNotaRecibo.AtualizarEstadoDados;
+var
+  I, Visiveis: Integer;
+  Titulo: string;
+begin
+  if not Assigned(FStatusDados) then Exit;
+
+  if FRegistroSelecionadoId > 0 then
+  begin
+    Titulo := TrFmt('Editando registro #%d', [FRegistroSelecionadoId]);
+    if FDadoAlterado then
+      FLblSubStatusDado.Caption := Tr('Alterações não salvas — clique em Salvar ou Cancelar')
+    else
+      FLblSubStatusDado.Caption := TrFmt('Cadastrado em %s', [FRegistroDtCad]);
+  end
+  else
+  begin
+    Titulo := Tr('Novo registro');
+    FLblSubStatusDado.Caption := Tr('Preencha os campos e clique em Salvar (máx. 255 caracteres por campo)');
+  end;
+  if FDadoAlterado then
+    Titulo := Titulo + ' *';
+  FLblStatusDado.Caption := Titulo;
+
+  Visiveis := 0;
+  for I := 1 to 20 do
+    if FEditsCamposDados[I].Visible then
+      Inc(Visiveis);
+  if Visiveis = 0 then
+    FLblSubStatusDado.Caption := Tr('Defina os rótulos na aba Máscara de Campos.');
+
+  FBtnSalvarDado.Enabled := FDadoAlterado;
+  FBtnSalvarForm.Enabled := FDadoAlterado;
+  FBtnCancelarDado.Enabled := FDadoAlterado;
+  FBtnCancelarForm.Enabled := FDadoAlterado;
+  FBtnExcluirDado.Enabled := FRegistroSelecionadoId > 0;
+  FBtnDuplicarDado.Enabled := FRegistroSelecionadoId > 0;
+  FBtnImprimirTodos.Enabled := Length(FDados) > 0;
+  FBtnExportarCsv.Enabled := FTotalDados > 0;
+  FBtnExcluirTodosDados.Enabled := FTotalDados > 0;
+
+  if Length(FMarcados) > 0 then
+    FBtnImprimirSel.Caption := TrFmt('Imprimir Marcados (%d)', [Length(FMarcados)])
+  else
+    FBtnImprimirSel.Caption := Tr('Imprimir Marcados');
+  FStatusDados.Panels[1].Text := TrFmt('%d marcado(s) para imprimir', [Length(FMarcados)]);
+end;
+
+function TfrmNotaRecibo.EstaMarcado(Id: Int64): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 0 to High(FMarcados) do
+    if FMarcados[I] = Id then
+      Exit(True);
+end;
+
+procedure TfrmNotaRecibo.DefinirMarca(Id: Int64; Marcar: Boolean);
+var
+  I, N: Integer;
+begin
+  if Id <= 0 then Exit;
+  for I := 0 to High(FMarcados) do
+    if FMarcados[I] = Id then
+    begin
+      if not Marcar then
+      begin
+        N := High(FMarcados);
+        FMarcados[I] := FMarcados[N];
+        SetLength(FMarcados, N);
+      end;
+      Exit;
+    end;
+  if Marcar then
+  begin
+    N := Length(FMarcados);
+    SetLength(FMarcados, N + 1);
+    FMarcados[N] := Id;
+  end;
+end;
+
+procedure TfrmNotaRecibo.MarcarVisiveis(Marcar: Boolean);
+var
+  I: Integer;
+begin
+  for I := 0 to High(FDados) do
+    DefinirMarca(FDados[I].Id, Marcar);
+  FGridDados.Invalidate;
+  AtualizarEstadoDados;
+end;
+
+function TfrmNotaRecibo.ConfirmarDescartarAlteracoes: Boolean;
+begin
+  Result := (not FDadoAlterado) or
+    (MessageDlg(Tr('Alterações não salvas'),
+      Tr('O registro atual tem alterações que não foram salvas.') + LineEnding +
+      Tr('Deseja descartar essas alterações?'),
+      mtConfirmation, [mbYes, mbNo], 0) = mrYes);
+end;
+
+{ Busca no banco todos os registros marcados (mesmo os que estão ocultos
+  pelo filtro de pesquisa), na ordem de cadastro. }
+function TfrmNotaRecibo.ObterDadosMarcados: TDadosNotaArray;
+var
+  Q: TZQuery;
+  D: TDadoNota;
+  I, N: Integer;
+begin
+  SetLength(Result, 0);
+  if (Length(FMarcados) = 0) or (FModeloAtual.Id <= 0) or not Assigned(Conexao) then Exit;
+  Q := TZQuery.Create(nil);
+  try
+    Q.Connection := Conexao;
+    Q.SQL.Text := 'SELECT * FROM nota_dados WHERE nota_id = :nid ORDER BY id';
+    Q.ParamByName('nid').AsLargeInt := FModeloAtual.Id;
+    Q.Open;
+    while not Q.EOF do
+    begin
+      D.Id := Q.FieldByName('id').AsLargeInt;
+      if EstaMarcado(D.Id) then
+      begin
+        D.NotaId := Q.FieldByName('nota_id').AsLargeInt;
+        D.DtCad := Q.FieldByName('dtcad').AsString;
+        for I := 1 to 20 do
+          D.Colunas[I] := Q.FieldByName(Format('coluna%.2d', [I])).AsString;
+        N := Length(Result);
+        SetLength(Result, N + 1);
+        Result[N] := D;
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TfrmNotaRecibo.ImprimirListaDados(const Lista: TDadosNotaArray; const Titulo: string);
+var
+  TodasPaginas, PaginasReg: TFPList;
+  I, J: Integer;
+  HtmlFinal: string;
+begin
+  if Length(Lista) = 0 then
+  begin
+    ShowMessage(Tr('Não há registros para imprimir.'));
+    Exit;
+  end;
+
+  TodasPaginas := TFPList.Create;
+  try
+    for I := 0 to High(Lista) do
+    begin
+      HtmlFinal := SubstituirTagsNota(FEditorHtml.Lines.Text, FModeloAtual, Lista[I], False);
+      PaginasReg := RenderizarHtmlPaginas(HtmlFinal, A4_LARGURA_PX, A4_ALTURA_PX, A4_MARGEM_PX, A4_FONTE_PX);
+      try
+        for J := 0 to PaginasReg.Count - 1 do
+          TodasPaginas.Add(PaginasReg[J]);
+      finally
+        PaginasReg.Free; { Os bitmaps foram transferidos para TodasPaginas }
+      end;
+    end;
+    ImprimirPaginasFortes(Self, TodasPaginas, Titulo, True);
+  finally
+    LiberarPaginasBitmap(TodasPaginas);
+  end;
+end;
+
+procedure TfrmNotaRecibo.BtnImprimirTodosClick(Sender: TObject);
+begin
+  if Length(FDados) = 0 then
+  begin
+    ShowMessage(Tr('Não há registros cadastrados para imprimir.'));
+    Exit;
+  end;
+  ImprimirListaDados(FDados, FModeloAtual.Nome + ' (Lote)');
+end;
+
+procedure TfrmNotaRecibo.BtnImprimirMarcadosClick(Sender: TObject);
+var
+  Lista: TDadosNotaArray;
+begin
+  if Length(FMarcados) = 0 then
+  begin
+    { Sem marcações: imprime o registro que está no formulário }
+    BtnPreviaA4Click(Sender);
+    Exit;
+  end;
+  Lista := ObterDadosMarcados;
+  if Length(Lista) = 0 then
+  begin
+    SetLength(FMarcados, 0);
+    FGridDados.Invalidate;
+    AtualizarEstadoDados;
+    ShowMessage(Tr('Os registros marcados não existem mais. Marque novamente na lista.'));
+    Exit;
+  end;
+  ImprimirListaDados(Lista, TrFmt('%s (%d marcados)', [FModeloAtual.Nome, Length(Lista)]));
+end;
+
+procedure TfrmNotaRecibo.BtnMarcarTodosClick(Sender: TObject);
+begin
+  MarcarVisiveis(True);
+end;
+
+procedure TfrmNotaRecibo.BtnDesmarcarTodosClick(Sender: TObject);
+begin
+  SetLength(FMarcados, 0);
+  FGridDados.Invalidate;
+  AtualizarEstadoDados;
+end;
+
+procedure TfrmNotaRecibo.EditCampoDadoChange(Sender: TObject);
+begin
+  if FCarregando then Exit;
+  if not FDadoAlterado then
+  begin
+    FDadoAlterado := True;
+    AtualizarEstadoDados;
+  end;
+end;
+
+procedure TfrmNotaRecibo.GridDadosDrawCell(Sender: TObject; aCol, aRow: Integer;
+  aRect: TRect; aState: TGridDrawState);
+var
+  Cx, Cy, Lado: Integer;
+  Caixa: TRect;
+  Marcado: Boolean;
+  I: Integer;
+begin
+  if aCol <> 0 then Exit;
+  if aRow = 0 then
+  begin
+    { Cabeçalho: marcado quando todos os registros exibidos estão marcados }
+    Marcado := Length(FDados) > 0;
+    for I := 0 to High(FDados) do
+      if not EstaMarcado(FDados[I].Id) then
+      begin
+        Marcado := False;
+        Break;
+      end;
+  end
+  else if (aRow - 1) <= High(FDados) then
+    Marcado := EstaMarcado(FDados[aRow - 1].Id)
+  else
+    Exit;
+
+  Lado := 14;
+  Cx := (aRect.Left + aRect.Right) div 2;
+  Cy := (aRect.Top + aRect.Bottom) div 2;
+  Caixa := Rect(Cx - Lado div 2, Cy - Lado div 2, Cx + Lado div 2, Cy + Lado div 2);
+  with FGridDados.Canvas do
+  begin
+    Pen.Width := 1;
+    Pen.Color := clGray;
+    Brush.Style := bsSolid;
+    if Marcado then
+      Brush.Color := $00D77800
+    else
+      Brush.Color := clWindow;
+    Rectangle(Caixa);
+    if Marcado then
+    begin
+      Pen.Color := clWhite;
+      Pen.Width := 2;
+      MoveTo(Caixa.Left + 3, Cy);
+      LineTo(Cx - 1, Caixa.Bottom - 4);
+      LineTo(Caixa.Right - 3, Caixa.Top + 3);
+      Pen.Width := 1;
+    end;
+  end;
+end;
+
+procedure TfrmNotaRecibo.GridDadosMouseUp(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Integer);
+var
+  ACol, ARow, I: Integer;
+  TodosMarcados: Boolean;
+begin
+  if Button <> mbLeft then Exit;
+  FGridDados.MouseToCell(X, Y, ACol, ARow);
+  if ACol <> 0 then Exit;
+  if ARow = 0 then
+  begin
+    TodosMarcados := Length(FDados) > 0;
+    for I := 0 to High(FDados) do
+      if not EstaMarcado(FDados[I].Id) then
+      begin
+        TodosMarcados := False;
+        Break;
+      end;
+    MarcarVisiveis(not TodosMarcados);
+  end
+  else if (ARow >= 1) and (ARow - 1 <= High(FDados)) then
+  begin
+    DefinirMarca(FDados[ARow - 1].Id, not EstaMarcado(FDados[ARow - 1].Id));
+    FGridDados.Invalidate;
+    AtualizarEstadoDados;
+  end;
+end;
+
 procedure TfrmNotaRecibo.GridDadosSelectCell(Sender: TObject; aCol, aRow: Integer;
   var CanSelect: Boolean);
 var
   Idx: Integer;
 begin
+  if FCarregando then Exit;
   Idx := aRow - 1;
   if (Idx >= 0) and (Idx < Length(FDados)) then
   begin
+    if FDados[Idx].Id = FRegistroSelecionadoId then Exit;
+    if not ConfirmarDescartarAlteracoes then
+    begin
+      CanSelect := False;
+      Exit;
+    end;
     PreencherFormularioDado(FDados[Idx]);
     AtualizarPrevia;
   end;
 end;
 
 procedure TfrmNotaRecibo.BtnNovoDadoClick(Sender: TObject);
+var
+  Idx: Integer;
 begin
+  if not ConfirmarDescartarAlteracoes then Exit;
   LimparFormularioDado;
   AtualizarPrevia;
+  for Idx := 1 to 20 do
+    if FEditsCamposDados[Idx].Visible and FEditsCamposDados[Idx].CanFocus then
+    begin
+      FEditsCamposDados[Idx].SetFocus;
+      Break;
+    end;
+end;
+
+function TfrmNotaRecibo.ValidarModeloParaDados: Boolean;
+begin
+  Result := (FModeloAtual.Id > 0) and Assigned(Conexao);
+  if not Result then
+    ShowMessage(Tr('Selecione ou crie um modelo antes de trabalhar com os registros.'));
+end;
+
+function TfrmNotaRecibo.ContarDadosModelo: Integer;
+var
+  Q: TZQuery;
+begin
+  Result := 0;
+  if (FModeloAtual.Id <= 0) or not Assigned(Conexao) then Exit;
+  Q := TZQuery.Create(nil);
+  try
+    Q.Connection := Conexao;
+    Q.SQL.Text := 'SELECT COUNT(*) AS qtd FROM nota_dados WHERE nota_id = :nid';
+    Q.ParamByName('nid').AsLargeInt := FModeloAtual.Id;
+    Q.Open;
+    Result := Q.FieldByName('qtd').AsInteger;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ Exclui somente os registros do modelo atual. Os dados dos demais modelos
+  permanecem intactos. }
+function TfrmNotaRecibo.ExcluirDadosDoModelo(Conn: TZConnection): Integer;
+var
+  Q: TZQuery;
+begin
+  Result := 0;
+  if FModeloAtual.Id <= 0 then Exit;
+  Q := TZQuery.Create(nil);
+  try
+    Q.Connection := Conn;
+    Q.SQL.Text := 'DELETE FROM nota_dados WHERE nota_id = :nid';
+    Q.ParamByName('nid').AsLargeInt := FModeloAtual.Id;
+    Q.ExecSQL;
+    Result := Q.RowsAffected;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TfrmNotaRecibo.InserirDado(Conn: TZConnection; const Valores: array of string);
+var
+  Q: TZQuery;
+  SQL: string;
+  I: Integer;
+begin
+  Q := TZQuery.Create(nil);
+  try
+    Q.Connection := Conn;
+    SQL := 'INSERT INTO nota_dados (nota_id';
+    for I := 1 to 20 do
+      SQL := SQL + Format(', coluna%.2d', [I]);
+    SQL := SQL + ', dtcad) VALUES (:nid';
+    for I := 1 to 20 do
+      SQL := SQL + Format(', :c%d', [I]);
+    SQL := SQL + ', :dt)';
+    Q.SQL.Text := SQL;
+    Q.ParamByName('nid').AsLargeInt := FModeloAtual.Id;
+    Q.ParamByName('dt').AsString := AgoraISO;
+    for I := 1 to 20 do
+      if I - 1 <= High(Valores) then
+        Q.ParamByName('c' + IntToStr(I)).AsString := UTF8Copy(Valores[I - 1], 1, 255)
+      else
+        Q.ParamByName('c' + IntToStr(I)).AsString := '';
+    Q.ExecSQL;
+  finally
+    Q.Free;
+  end;
 end;
 
 procedure TfrmNotaRecibo.BtnSalvarDadoClick(Sender: TObject);
@@ -1634,48 +2237,64 @@ var
   Conn: TZConnection;
   SQL: string;
   I: Integer;
+  Valores: array[0..19] of string;
+  TemConteudo: Boolean;
+  IdSalvo: Int64;
 begin
-  if FModeloAtual.Id <= 0 then Exit;
+  if not ValidarModeloParaDados then Exit;
   Conn := Conexao;
-  if not Assigned(Conn) then Exit;
 
-  Q := TZQuery.Create(nil);
-  try
-    Q.Connection := Conn;
-    if FRegistroSelecionadoId <= 0 then
-    begin
-      SQL := 'INSERT INTO nota_dados (nota_id';
-      for I := 1 to 20 do
-        SQL := SQL + Format(', coluna%.2d', [I]);
-      SQL := SQL + ', dtcad) VALUES (:nid';
-      for I := 1 to 20 do
-        SQL := SQL + Format(', :c%d', [I]);
-      SQL := SQL + ', :dt)';
-      Q.SQL.Text := SQL;
-      Q.ParamByName('nid').AsLargeInt := FModeloAtual.Id;
-      Q.ParamByName('dt').AsString := AgoraISO;
-    end
-    else
-    begin
+  TemConteudo := False;
+  for I := 1 to 20 do
+  begin
+    Valores[I - 1] := FEditsCamposDados[I].Text;
+    if Trim(Valores[I - 1]) <> '' then
+      TemConteudo := True;
+  end;
+  if not TemConteudo then
+  begin
+    ShowMessage(Tr('Preencha pelo menos um campo antes de salvar o registro.'));
+    Exit;
+  end;
+
+  IdSalvo := FRegistroSelecionadoId;
+  if FRegistroSelecionadoId <= 0 then
+  begin
+    InserirDado(Conn, Valores);
+    Q := TZQuery.Create(nil);
+    try
+      Q.Connection := Conn;
+      Q.SQL.Text := 'SELECT last_insert_rowid() AS novo_id';
+      Q.Open;
+      IdSalvo := Q.FieldByName('novo_id').AsLargeInt;
+    finally
+      Q.Free;
+    end;
+  end
+  else
+  begin
+    Q := TZQuery.Create(nil);
+    try
+      Q.Connection := Conn;
       SQL := 'UPDATE nota_dados SET ';
       for I := 1 to 20 do
       begin
         if I > 1 then SQL := SQL + ', ';
         SQL := SQL + Format('coluna%.2d = :c%d', [I, I]);
       end;
-      SQL := SQL + ' WHERE id = :id';
+      SQL := SQL + ' WHERE id = :id AND nota_id = :nid';
       Q.SQL.Text := SQL;
       Q.ParamByName('id').AsLargeInt := FRegistroSelecionadoId;
+      Q.ParamByName('nid').AsLargeInt := FModeloAtual.Id;
+      for I := 1 to 20 do
+        Q.ParamByName('c' + IntToStr(I)).AsString := Valores[I - 1];
+      Q.ExecSQL;
+    finally
+      Q.Free;
     end;
-
-    for I := 1 to 20 do
-      Q.ParamByName('c' + IntToStr(I)).AsString := FEditsCamposDados[I].Text;
-    Q.ExecSQL;
-  finally
-    Q.Free;
   end;
 
-  CarregarDadosModelo(FEdtBuscaDados.Text);
+  CarregarDadosModelo(FEdtBuscaDados.Text, IdSalvo);
   AtualizarPrevia;
 end;
 
@@ -1684,8 +2303,13 @@ var
   Q: TZQuery;
   Conn: TZConnection;
 begin
-  if FRegistroSelecionadoId <= 0 then Exit;
-  if MessageDlg('Confirmar exclusão', 'Excluir o registro selecionado?',
+  if FRegistroSelecionadoId <= 0 then
+  begin
+    ShowMessage(Tr('Selecione na lista o registro que deseja excluir.'));
+    Exit;
+  end;
+  if MessageDlg(Tr('Confirmar exclusão'),
+    TrFmt('Excluir o registro #%d?', [FRegistroSelecionadoId]),
     mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
     Exit;
 
@@ -1695,8 +2319,9 @@ begin
   Q := TZQuery.Create(nil);
   try
     Q.Connection := Conn;
-    Q.SQL.Text := 'DELETE FROM nota_dados WHERE id = :id';
+    Q.SQL.Text := 'DELETE FROM nota_dados WHERE id = :id AND nota_id = :nid';
     Q.ParamByName('id').AsLargeInt := FRegistroSelecionadoId;
+    Q.ParamByName('nid').AsLargeInt := FModeloAtual.Id;
     Q.ExecSQL;
   finally
     Q.Free;
@@ -1706,35 +2331,634 @@ begin
   AtualizarPrevia;
 end;
 
-procedure TfrmNotaRecibo.BtnImprimirTodosClick(Sender: TObject);
+procedure TfrmNotaRecibo.BtnDuplicarDadoClick(Sender: TObject);
 var
-  TodasPaginas, PaginasReg: TFPList;
-  I, J: Integer;
-  HtmlFinal: string;
+  IdOrigem: Int64;
 begin
-  if Length(FDados) = 0 then
+  if not ValidarModeloParaDados then Exit;
+  IdOrigem := FRegistroSelecionadoId;
+  if IdOrigem <= 0 then
   begin
-    ShowMessage('Não há registros cadastrados para imprimir.');
+    ShowMessage(Tr('Selecione na lista o registro que deseja duplicar.'));
+    Exit;
+  end;
+  { Mantém os valores na tela, mas passa a tratar como registro novo }
+  FRegistroSelecionadoId := 0;
+  FRegistroDtCad := '';
+  FDadoAlterado := True;
+  AtualizarEstadoDados;
+  FLblSubStatusDado.Caption := TrFmt('Cópia do registro #%d — ajuste os campos e clique em Salvar', [IdOrigem]);
+  if FEditsCamposDados[1].CanFocus then
+    FEditsCamposDados[1].SetFocus;
+end;
+
+procedure TfrmNotaRecibo.BtnCancelarDadoClick(Sender: TObject);
+var
+  I: Integer;
+begin
+  FDadoAlterado := False;
+  if FRegistroSelecionadoId > 0 then
+  begin
+    for I := 0 to High(FDados) do
+      if FDados[I].Id = FRegistroSelecionadoId then
+      begin
+        PreencherFormularioDado(FDados[I]);
+        Break;
+      end;
+  end
+  else
+    LimparFormularioDado;
+  AtualizarPrevia;
+end;
+
+procedure TfrmNotaRecibo.BtnExcluirTodosDadosClick(Sender: TObject);
+var
+  Qtd: Integer;
+begin
+  if not ValidarModeloParaDados then Exit;
+  Qtd := ContarDadosModelo;
+  if Qtd = 0 then
+  begin
+    ShowMessage(Tr('Este modelo não possui registros.'));
+    Exit;
+  end;
+  if MessageDlg(Tr('Confirmar exclusão'),
+    TrFmt('Excluir TODOS os %d registro(s) do modelo "%s"?', [Qtd, FModeloAtual.Nome]) +
+      LineEnding + LineEnding + Tr('Os registros dos outros modelos não serão alterados.') +
+      LineEnding + Tr('Esta operação não pode ser desfeita.'),
+    mtWarning, [mbYes, mbNo], 0, mbNo) <> mrYes then
+    Exit;
+
+  ExcluirDadosDoModelo(Conexao);
+  CarregarDadosModelo(FEdtBuscaDados.Text);
+  AtualizarPrevia;
+end;
+
+procedure TfrmNotaRecibo.TabDadosKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if ssCtrl in Shift then
+  begin
+    case Key of
+      VK_S: begin BtnSalvarDadoClick(Sender); Key := 0; end;
+      VK_N: begin BtnNovoDadoClick(Sender); Key := 0; end;
+      VK_D: begin BtnDuplicarDadoClick(Sender); Key := 0; end;
+    end;
+  end
+  else if (Key = VK_DELETE) and (Sender = FGridDados) then
+  begin
+    BtnExcluirDadoClick(Sender);
+    Key := 0;
+  end
+  else if Key = VK_ESCAPE then
+  begin
+    BtnCancelarDadoClick(Sender);
+    Key := 0;
+  end;
+end;
+
+{ ---------- CSV ---------- }
+
+function CsvEscapar(const Valor: string; Delim: Char): string;
+begin
+  if (Pos(Delim, Valor) > 0) or (Pos('"', Valor) > 0) or
+     (Pos(#10, Valor) > 0) or (Pos(#13, Valor) > 0) or
+     (Valor <> Trim(Valor)) then
+    Result := '"' + StringReplace(Valor, '"', '""', [rfReplaceAll]) + '"'
+  else
+    Result := Valor;
+end;
+
+function CsvDetectarDelimitador(const Texto: string): Char;
+var
+  I, NPv, NVg, NTab: Integer;
+  EmAspas: Boolean;
+begin
+  NPv := 0; NVg := 0; NTab := 0;
+  EmAspas := False;
+  for I := 1 to Length(Texto) do
+  begin
+    case Texto[I] of
+      '"': EmAspas := not EmAspas;
+      ';': if not EmAspas then Inc(NPv);
+      ',': if not EmAspas then Inc(NVg);
+      #9:  if not EmAspas then Inc(NTab);
+      #10, #13: if not EmAspas then Break;
+    end;
+  end;
+  if (NTab > NPv) and (NTab > NVg) then
+    Result := #9
+  else if NVg > NPv then
+    Result := ','
+  else
+    Result := ';';
+end;
+
+{ Lê o CSV inteiro respeitando aspas (inclusive quebras de linha dentro de
+  campos entre aspas). Cada linha vira um TStringList em Linhas. }
+procedure CsvLerTexto(const Texto: string; Delim: Char; Linhas: TFPList);
+var
+  I, N: Integer;
+  Campo: string;
+  Linha: TStringList;
+  EmAspas, LinhaTemAlgo: Boolean;
+  Ch: Char;
+
+  procedure FecharCampo;
+  begin
+    Linha.Add(Campo);
+    Campo := '';
+  end;
+
+  procedure FecharLinha;
+  var
+    J: Integer;
+    Vazia: Boolean;
+  begin
+    FecharCampo;
+    Vazia := True;
+    for J := 0 to Linha.Count - 1 do
+      if Trim(Linha[J]) <> '' then
+      begin
+        Vazia := False;
+        Break;
+      end;
+    if Vazia and not LinhaTemAlgo then
+      Linha.Free
+    else
+      Linhas.Add(Linha);
+    Linha := TStringList.Create;
+    LinhaTemAlgo := False;
+  end;
+
+begin
+  N := Length(Texto);
+  I := 1;
+  if Copy(Texto, 1, 3) = #$EF#$BB#$BF then
+    I := 4;
+  Campo := '';
+  EmAspas := False;
+  LinhaTemAlgo := False;
+  Linha := TStringList.Create;
+  try
+    while I <= N do
+    begin
+      Ch := Texto[I];
+      if EmAspas then
+      begin
+        if Ch = '"' then
+        begin
+          if (I < N) and (Texto[I + 1] = '"') then
+          begin
+            Campo := Campo + '"';
+            Inc(I);
+          end
+          else
+            EmAspas := False;
+        end
+        else
+          Campo := Campo + Ch;
+      end
+      else if Ch = '"' then
+      begin
+        EmAspas := True;
+        LinhaTemAlgo := True;
+      end
+      else if Ch = Delim then
+        FecharCampo
+      else if (Ch = #13) or (Ch = #10) then
+      begin
+        if (Ch = #13) and (I < N) and (Texto[I + 1] = #10) then
+          Inc(I);
+        FecharLinha;
+      end
+      else
+        Campo := Campo + Ch;
+      Inc(I);
+    end;
+    if (Campo <> '') or (Linha.Count > 0) or LinhaTemAlgo then
+      FecharLinha;
+  finally
+    Linha.Free;
+  end;
+end;
+
+function NormalizarCabecalho(const S: string): string;
+begin
+  Result := UTF8LowerCase(Trim(S));
+  Result := StringReplace(Result, ' ', '', [rfReplaceAll]);
+  Result := StringReplace(Result, '_', '', [rfReplaceAll]);
+end;
+
+procedure TfrmNotaRecibo.ExportarDadosCsv;
+const
+  DELIM = ';';
+var
+  Q: TZQuery;
+  Dlg: TSaveDialog;
+  Usada: array[1..20] of Boolean;
+  Linhas: array of array[1..20] of string;
+  Saida: TStringList;
+  I, N: Integer;
+  Linha, Arquivo, NomeSugerido: string;
+  Primeiro: Boolean;
+  Fs: TFileStream;
+  Conteudo: string;
+begin
+  if not ValidarModeloParaDados then Exit;
+
+  { Lê todos os registros do modelo (ignora o filtro de busca da tela) }
+  SetLength(Linhas, 0);
+  for I := 1 to 20 do
+    Usada[I] := Trim(FModeloAtual.Rotulos[I]) <> '';
+  Q := TZQuery.Create(nil);
+  try
+    Q.Connection := Conexao;
+    Q.SQL.Text := 'SELECT * FROM nota_dados WHERE nota_id = :nid ORDER BY id';
+    Q.ParamByName('nid').AsLargeInt := FModeloAtual.Id;
+    Q.Open;
+    while not Q.EOF do
+    begin
+      N := Length(Linhas);
+      SetLength(Linhas, N + 1);
+      for I := 1 to 20 do
+      begin
+        Linhas[N][I] := Q.FieldByName(Format('coluna%.2d', [I])).AsString;
+        if Linhas[N][I] <> '' then
+          Usada[I] := True;
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+
+  if Length(Linhas) = 0 then
+  begin
+    ShowMessage(Tr('Este modelo não possui registros para exportar.'));
     Exit;
   end;
 
-  TodasPaginas := TFPList.Create;
+  NomeSugerido := Trim(FModeloAtual.Nome);
+  for I := 1 to Length(NomeSugerido) do
+    if NomeSugerido[I] in ['\', '/', ':', '*', '?', '"', '<', '>', '|'] then
+      NomeSugerido[I] := '_';
+  if NomeSugerido = '' then
+    NomeSugerido := 'registros';
+
+  Dlg := TSaveDialog.Create(nil);
   try
-    for I := 0 to High(FDados) do
+    Dlg.Title := Tr('Exportar registros do modelo para CSV');
+    Dlg.Filter := 'Arquivo CSV (*.csv)|*.csv|Todos os arquivos (*.*)|*.*';
+    Dlg.DefaultExt := 'csv';
+    Dlg.FileName := NomeSugerido + '.csv';
+    Dlg.Options := Dlg.Options + [ofOverwritePrompt, ofPathMustExist];
+    if not Dlg.Execute then Exit;
+    Arquivo := Dlg.FileName;
+  finally
+    Dlg.Free;
+  end;
+
+  if MessageDlg(Tr('Confirmar exportação'),
+    TrFmt('Exportar %d registro(s) do modelo "%s" para:', [Length(Linhas), FModeloAtual.Nome]) +
+      LineEnding + Arquivo + LineEnding + LineEnding +
+      Tr('Se o arquivo já existir, o conteúdo anterior será substituído.'),
+    mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+    Exit;
+
+  Saida := TStringList.Create;
+  try
+    Linha := '';
+    Primeiro := True;
+    for I := 1 to 20 do
+      if Usada[I] then
+      begin
+        if not Primeiro then Linha := Linha + DELIM;
+        if Trim(FModeloAtual.Rotulos[I]) <> '' then
+          Linha := Linha + CsvEscapar(Trim(FModeloAtual.Rotulos[I]), DELIM)
+        else
+          Linha := Linha + Format('coluna%.2d', [I]);
+        Primeiro := False;
+      end;
+    Saida.Add(Linha);
+
+    for N := 0 to High(Linhas) do
     begin
-      HtmlFinal := SubstituirTagsNota(FEditorHtml.Lines.Text, FModeloAtual, FDados[I], False);
-      PaginasReg := RenderizarHtmlPaginas(HtmlFinal, A4_LARGURA_PX, A4_ALTURA_PX, A4_MARGEM_PX, A4_FONTE_PX);
-      try
-        for J := 0 to PaginasReg.Count - 1 do
-          TodasPaginas.Add(PaginasReg[J]);
-      finally
-        PaginasReg.Free; { Os bitmaps foram transferidos para TodasPaginas }
+      Linha := '';
+      Primeiro := True;
+      for I := 1 to 20 do
+        if Usada[I] then
+        begin
+          if not Primeiro then Linha := Linha + DELIM;
+          Linha := Linha + CsvEscapar(Linhas[N][I], DELIM);
+          Primeiro := False;
+        end;
+      Saida.Add(Linha);
+    end;
+
+    { UTF-8 com BOM para o Excel abrir os acentos corretamente }
+    Saida.LineBreak := #13#10;
+    Conteudo := #$EF#$BB#$BF + Saida.Text;
+    Fs := TFileStream.Create(Arquivo, fmCreate);
+    try
+      if Length(Conteudo) > 0 then
+        Fs.WriteBuffer(Conteudo[1], Length(Conteudo));
+    finally
+      Fs.Free;
+    end;
+  finally
+    Saida.Free;
+  end;
+
+  if MessageDlg(Tr('Exportação concluída'),
+    TrFmt('%d registro(s) exportado(s) para:', [Length(Linhas)]) + LineEnding + Arquivo +
+      LineEnding + LineEnding +
+      TrFmt('Deseja LIMPAR agora os registros do modelo "%s" no banco?', [FModeloAtual.Nome]) +
+      LineEnding + Tr('(Somente este modelo. Os outros modelos não são alterados.)'),
+    mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes then
+  begin
+    ExcluirDadosDoModelo(Conexao);
+    CarregarDadosModelo(FEdtBuscaDados.Text);
+    AtualizarPrevia;
+  end;
+end;
+
+procedure TfrmNotaRecibo.ImportarDadosCsv;
+var
+  Dlg: TOpenDialog;
+  Arquivo, Texto, Cab: string;
+  Fs: TFileStream;
+  Linhas: TFPList;
+  Linha: TStringList;
+  Delim: Char;
+  Mapa: array of Integer; { posição no CSV -> coluna 1..20 (0 = ignorar) }
+  I, J, K, Inicio, Mapeadas, Atuais, Importados, Removidos: Integer;
+  Valores: array[0..19] of string;
+  Conn: TZConnection;
+  EmTransacao, TemConteudo: Boolean;
+begin
+  if not ValidarModeloParaDados then Exit;
+  Conn := Conexao;
+
+  Dlg := TOpenDialog.Create(nil);
+  try
+    Dlg.Title := Tr('Importar registros CSV para o modelo');
+    Dlg.Filter := 'Arquivo CSV (*.csv;*.txt)|*.csv;*.txt|Todos os arquivos (*.*)|*.*';
+    Dlg.Options := Dlg.Options + [ofFileMustExist];
+    if not Dlg.Execute then Exit;
+    Arquivo := Dlg.FileName;
+  finally
+    Dlg.Free;
+  end;
+
+  Fs := TFileStream.Create(Arquivo, fmOpenRead or fmShareDenyNone);
+  try
+    SetLength(Texto, Fs.Size);
+    if Fs.Size > 0 then
+      Fs.ReadBuffer(Texto[1], Fs.Size);
+  finally
+    Fs.Free;
+  end;
+  { Arquivos salvos em ANSI (Windows-1252) são convertidos para UTF-8 }
+  if (Texto <> '') and (FindInvalidUTF8Codepoint(PChar(Texto), Length(Texto)) >= 0) then
+    Texto := WinCPToUTF8(Texto);
+
+  Linhas := TFPList.Create;
+  try
+    Delim := CsvDetectarDelimitador(Texto);
+    CsvLerTexto(Texto, Delim, Linhas);
+    if Linhas.Count = 0 then
+    begin
+      ShowMessage(Tr('O arquivo não contém registros.'));
+      Exit;
+    end;
+
+    { Verifica se a primeira linha é cabeçalho: nomes "colunaNN" ou rótulos do modelo }
+    Linha := TStringList(Linhas[0]);
+    SetLength(Mapa, Linha.Count);
+    Mapeadas := 0;
+    for J := 0 to Linha.Count - 1 do
+    begin
+      Mapa[J] := 0;
+      Cab := NormalizarCabecalho(Linha[J]);
+      for K := 1 to 20 do
+        if (Cab = Format('coluna%.2d', [K])) or (Cab = 'coluna' + IntToStr(K)) or
+           ((Trim(FModeloAtual.Rotulos[K]) <> '') and
+            (Cab = NormalizarCabecalho(FModeloAtual.Rotulos[K]))) then
+        begin
+          Mapa[J] := K;
+          Inc(Mapeadas);
+          Break;
+        end;
+    end;
+
+    if Mapeadas > 0 then
+      Inicio := 1
+    else
+    begin
+      { Sem cabeçalho reconhecido: cada posição vai para a coluna de mesmo
+        número (1ª -> coluna01, 2ª -> coluna02, ...) }
+      Inicio := 0;
+      SetLength(Mapa, 20);
+      for J := 0 to 19 do
+        Mapa[J] := J + 1;
+    end;
+
+    if Linhas.Count - Inicio <= 0 then
+    begin
+      ShowMessage(Tr('O arquivo só tem o cabeçalho, nenhum registro para importar.'));
+      Exit;
+    end;
+
+    Atuais := ContarDadosModelo;
+    if MessageDlg(Tr('Confirmar importação'),
+      TrFmt('Importar %d registro(s) do arquivo:', [Linhas.Count - Inicio]) + LineEnding +
+        Arquivo + LineEnding + LineEnding +
+        TrFmt('ATENÇÃO: os %d registro(s) atuais do modelo "%s" serão APAGADOS antes da importação.',
+          [Atuais, FModeloAtual.Nome]) + LineEnding +
+        Tr('Os registros dos outros modelos não serão alterados.') + LineEnding + LineEnding +
+        Tr('Deseja continuar?'),
+      mtWarning, [mbYes, mbNo], 0, mbNo) <> mrYes then
+      Exit;
+
+    Importados := 0;
+    EmTransacao := not Conn.InTransaction;
+    if EmTransacao then
+      Conn.StartTransaction;
+    try
+      Removidos := ExcluirDadosDoModelo(Conn);
+      for I := Inicio to Linhas.Count - 1 do
+      begin
+        Linha := TStringList(Linhas[I]);
+        for K := 0 to 19 do
+          Valores[K] := '';
+        TemConteudo := False;
+        for J := 0 to Linha.Count - 1 do
+          if (J <= High(Mapa)) and (Mapa[J] > 0) then
+          begin
+            Valores[Mapa[J] - 1] := Trim(Linha[J]);
+            if Valores[Mapa[J] - 1] <> '' then
+              TemConteudo := True;
+          end;
+        if not TemConteudo then
+          Continue;
+        InserirDado(Conn, Valores);
+        Inc(Importados);
+      end;
+      if EmTransacao then
+        Conn.Commit;
+    except
+      on E: Exception do
+      begin
+        if EmTransacao then
+          Conn.Rollback;
+        MessageDlg(Tr('Erro na importação'),
+          Tr('A importação foi cancelada e os dados anteriores do modelo foram mantidos.') +
+          LineEnding + LineEnding + E.Message, mtError, [mbOK], 0);
+        Exit;
       end;
     end;
-    ImprimirPaginasFortes(Self, TodasPaginas, FModeloAtual.Nome + ' (Lote)', True);
   finally
-    LiberarPaginasBitmap(TodasPaginas);
+    for I := 0 to Linhas.Count - 1 do
+      TObject(Linhas[I]).Free;
+    Linhas.Free;
   end;
+
+  FEdtBuscaDados.Text := '';
+  CarregarDadosModelo('');
+  AtualizarPrevia;
+  ShowMessage(TrFmt('Importação concluída: %d registro(s) importado(s), %d registro(s) anterior(es) removido(s).',
+    [Importados, Removidos]));
+end;
+
+{ Copia do banco-modelo do idioma atual (db\etiqueta_<idioma>.db instalado com
+  o programa) os modelos que ainda não existem no banco do usuário, junto com
+  o registro de exemplo de cada um. Nada do que já existe é alterado. }
+procedure TfrmNotaRecibo.ImportarModelosPadrao;
+var
+  Conn: TZConnection;
+  Q, Q2: TZQuery;
+  Tpl, Lista, SQLCols, SQLDados: string;
+  Ids: array of Int64;
+  I, N, Adicionados: Integer;
+  NovoId: Int64;
+begin
+  Conn := Conexao;
+  if not Assigned(Conn) then Exit;
+
+  Tpl := fdmBase.FindTemplateDatabase(IdiomaAtual);
+  if (Tpl = '') or not FileExists(Tpl) then
+  begin
+    ShowMessage(Tr('Não foi encontrado o banco de modelos padrão (pasta db do programa).'));
+    Exit;
+  end;
+  if SameText(ExpandFileName(Tpl), ExpandFileName(Conn.Database)) then
+  begin
+    ShowMessage(Tr('O programa já está usando o banco de modelos padrão.'));
+    Exit;
+  end;
+
+  SQLCols := 'nome, texto';
+  for I := 1 to 20 do
+    SQLCols := SQLCols + Format(', rotulo%.2d', [I]);
+  SQLDados := '';
+  for I := 1 to 20 do
+  begin
+    if I > 1 then SQLDados := SQLDados + ', ';
+    SQLDados := SQLDados + Format('coluna%.2d', [I]);
+  end;
+
+  Adicionados := 0;
+  Q := TZQuery.Create(nil);
+  Q2 := TZQuery.Create(nil);
+  try
+    Q.Connection := Conn;
+    Q2.Connection := Conn;
+    Q.SQL.Text := 'ATTACH DATABASE ''' + StringReplace(Tpl, '''', '''''', [rfReplaceAll]) + ''' AS tpl';
+    Q.ExecSQL;
+    try
+      Q.SQL.Text := 'SELECT id, nome FROM tpl.nota ' +
+        'WHERE nome NOT IN (SELECT nome FROM main.nota) ORDER BY id';
+      Q.Open;
+      SetLength(Ids, 0);
+      Lista := '';
+      while not Q.EOF do
+      begin
+        N := Length(Ids);
+        SetLength(Ids, N + 1);
+        Ids[N] := Q.FieldByName('id').AsLargeInt;
+        Lista := Lista + '  • ' + Q.FieldByName('nome').AsString + LineEnding;
+        Q.Next;
+      end;
+      Q.Close;
+
+      if Length(Ids) = 0 then
+      begin
+        ShowMessage(Tr('Todos os modelos padrão já estão no seu banco.'));
+        Exit;
+      end;
+
+      if MessageDlg(Tr('Adicionar Modelos Padrão'),
+        TrFmt('Os seguintes %d modelo(s) serão adicionados ao seu banco:', [Length(Ids)]) +
+        LineEnding + LineEnding + Lista + LineEnding +
+        Tr('Os modelos e registros que você já tem não serão alterados. Continuar?'),
+        mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+        Exit;
+
+      for I := 0 to High(Ids) do
+      begin
+        Q.SQL.Text := 'INSERT INTO main.nota (' + SQLCols + ', dtcad) SELECT ' + SQLCols +
+          ', :dt FROM tpl.nota WHERE id = :id';
+        Q.ParamByName('dt').AsString := AgoraISO;
+        Q.ParamByName('id').AsLargeInt := Ids[I];
+        Q.ExecSQL;
+
+        Q2.SQL.Text := 'SELECT last_insert_rowid() AS novo_id';
+        Q2.Open;
+        NovoId := Q2.FieldByName('novo_id').AsLargeInt;
+        Q2.Close;
+
+        Q.SQL.Text := 'INSERT INTO main.nota_dados (nota_id, ' + SQLDados + ', dtcad) SELECT :nid, ' +
+          SQLDados + ', :dt FROM tpl.nota_dados WHERE nota_id = :id ORDER BY id';
+        Q.ParamByName('nid').AsLargeInt := NovoId;
+        Q.ParamByName('dt').AsString := AgoraISO;
+        Q.ParamByName('id').AsLargeInt := Ids[I];
+        Q.ExecSQL;
+        Inc(Adicionados);
+      end;
+    finally
+      Q.Close;
+      Q.SQL.Text := 'DETACH DATABASE tpl';
+      try
+        Q.ExecSQL;
+      except
+        { ignora: o banco anexado é liberado ao fechar a conexão }
+      end;
+    end;
+  finally
+    Q2.Free;
+    Q.Free;
+  end;
+
+  if Adicionados > 0 then
+  begin
+    CarregarListaModelos(FModeloAtual.Id);
+    ShowMessage(TrFmt('%d modelo(s) padrão adicionado(s).', [Adicionados]));
+  end;
+end;
+
+procedure TfrmNotaRecibo.BtnModelosPadraoClick(Sender: TObject);
+begin
+  ImportarModelosPadrao;
+end;
+
+procedure TfrmNotaRecibo.BtnExportarCsvClick(Sender: TObject);
+begin
+  ExportarDadosCsv;
+end;
+
+procedure TfrmNotaRecibo.BtnImportarCsvClick(Sender: TObject);
+begin
+  ImportarDadosCsv;
 end;
 
 procedure TfrmNotaRecibo.PopularGridModelos(const Filtro: string = '');

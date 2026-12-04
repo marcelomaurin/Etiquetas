@@ -20,13 +20,20 @@
  · visitante / acompanhante	 · visiteur / accompagnant
  · volumes e destinatário	 · colis et destinataire
  · volumes e destinatário (100×150 mm)	 · colis et destinataire (100×150 mm)
+%d de %d registro(s)	%d sur %d enregistrement(s)
+%d marcado(s) para imprimir	%d sélectionné(s) pour impression
+%d modelo(s) padrão adicionado(s).	%d modèle(s) par défaut ajouté(s).
 %d porta(s) serial(is) detectada(s).	%d port(s) série détecté(s).
+%d registro(s)	%d enregistrement(s)
+%d registro(s) exportado(s) para:	%d enregistrement(s) exporté(s) vers :
+%s (%d marcados)	%s (%d sélectionnés)
 &Cancelar	&Annuler
 &Editar	&Modifier
 &Excluir	&Supprimer
 &Fechar	&Fermer
 &Novo	&Nouveau
 &Salvar	&Enregistrer
+(Somente este modelo. Os outros modelos não são alterados.)	(Uniquement ce modèle. Les autres modèles ne sont pas modifiés.)
 + Abrir Outro	+ Ouvrir un autre
 0. Modelos	0. Modèles
 1  Tipo de impressora	1  Type d'imprimante
@@ -43,12 +50,17 @@
 < Voltar	< Précédent
 A URL / Endpoint deve começar com http:// ou https://.	L'URL / point de terminaison doit commencer par http:// ou https://.
 A importação do CSV terminou com erros em alguns registros.	L'importation CSV s'est terminée avec des erreurs sur certains enregistrements.
+A importação foi cancelada e os dados anteriores do modelo foram mantidos.	L'importation a été annulée et les données précédentes du modèle ont été conservées.
+ATENÇÃO: os %d registro(s) atuais do modelo "%s" serão APAGADOS antes da importação.	ATTENTION : les %d enregistrement(s) actuels du modèle « %s » seront SUPPRIMÉS avant l'importation.
 Abril	Avril
 Abrir PDF para conferir e imprimir	Ouvrir le PDF pour vérifier et imprimer
 Abrir registros	Ouvrir les données
 Address:	Adresse :
+Adicionar Modelos Padrão	Ajouter les modèles par défaut
 Agosto	Août
 Ajuda	Aide
+Alterações não salvas	Modifications non enregistrées
+Alterações não salvas — clique em Salvar ou Cancelar	Modifications non enregistrées — cliquez sur Enregistrer ou Annuler
 Alternar início / tela clássica	Basculer Accueil / Vue classique
 Altura (mm)	Hauteur (mm)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	Les tables stockent les données utilisées pour chaque modèle d'étiquette.
@@ -70,6 +82,7 @@ Buscar modelo de etiqueta...	Rechercher un modèle d'étiquette...
 Buscar modelo...	Rechercher un modèle...
 Buscar nos registros...	Rechercher dans les données...
 CONFIRMAR E IMPRIMIR	CONFIRMER & IMPRIMER
+Cadastrado em %s	Créé le %s
 Cadastro	Création
 Cadastro de Enderecos (Direct Mail)	Carnet d'adresses (Publipostage)
 Cadastro de Rotulos / Farmacia	Registre d'étiquettes / Pharmacie
@@ -95,10 +108,13 @@ Configuração de IA de Imagem válida (%s / %s).	Configuration IA Image valide 
 Configurações	Paramètres
 Confirmar Exclusão	Confirmer la suppression
 Confirmar exclusão	Confirmer la suppression
+Confirmar exportação	Confirmer l'exportation
+Confirmar importação	Confirmer l'importation
 Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	Basculer la base de données active vers la langue sélectionnée ?
 Conteúdo Digital: QR Code (Manuais e Vídeos)	Contenu Numérique : QR Code (Manuels et Vidéos)
 Conteúdo digital	Contenu numérique
 Convencional · Papel A4	Conventionnel · Papier A4
+Copia para o seu banco os modelos de exemplo do idioma atual que ainda não existem (certificado, convites, crachá etc.)	Copie dans votre base les modèles d'exemple de la langue actuelle que vous n'avez pas encore (certificat, invitations, badge, etc.)
 Copiar contato	Copier le contact
 Cor	Couleur
 Crachá com foto	Badge avec photo
@@ -110,11 +126,14 @@ Crachá: Visitante / Acompanhante Hospitalar	Badge : Visiteur / Accompagnant
 Crachás	Badges
 Crachás e identificação	Badges et identification
 Criar etiqueta  >	Créer étiquette  >
+Criar um novo registro com os valores do atual (Ctrl+D)	Créer un nouvel enregistrement avec les valeurs actuelles (Ctrl+D)
+Ctrl+N novo · Ctrl+S salvar · Esc cancelar · Del excluir · Espaço marca/desmarca	Ctrl+N nouveau · Ctrl+S enregistrer · Échap annuler · Suppr supprimer · Espace cocher/décocher
 Código de Barras	Code-barres
 Código de Barras *	Code-barres *
 Código de Barras EAN-13	Code-barres EAN-13
 Código de Barras EAN-13 *	Code-barres EAN-13 *
 Código de barras	Code-barres
+Cópia do registro #%d — ajuste os campos e clique em Salvar	Copie de l'enregistrement n° %d — ajustez les champs et cliquez sur Enregistrer
 DEL DB	SUPPR. BD
 DLL Library:	Bibliothèque DLL :
 DOMINGO	DIMANCHE
@@ -126,8 +145,13 @@ Data Nasc. / Idade / Sexo	Date naiss. / Âge / Sexe
 Database Operations:	Opérations base de données :
 Database deleted	Base de données supprimée
 Database not exist!	La base de données n'existe pas !
+Defina os rótulos na aba Máscara de Campos.	Définissez les libellés dans l'onglet Masque des champs.
+Descartar alterações não salvas (Esc)	Abandonner les modifications non enregistrées (Échap)
 Descrição do Produto	Description du produit
 Descrição do Produto *	Description du produit *
+Deseja LIMPAR agora os registros do modelo "%s" no banco?	Voulez-vous EFFACER maintenant les enregistrements du modèle « %s » dans la base ?
+Deseja continuar?	Voulez-vous continuer ?
+Deseja descartar essas alterações?	Voulez-vous abandonner ces modifications ?
 Desenvolvedor e Contato	Développeur et Contact
 Desenvolvido por:	Développé par :
 Desmarcar Todos	Tout décocher
@@ -138,9 +162,11 @@ Dezembro	Décembre
 Dimensão:	Dimension :
 Documento	Document
 Dose unitária	Dose unitaire
+Duplicar	Dupliquer
 E-mail:	E-mail :
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (thermique bobine)
+Editando registro #%d	Modification de l'enregistrement n° %d
 Editar Modelo	Modifier le modèle
 Emissão de Etiquetas — Assistente em 3 Etapas	Impression d'étiquettes — Assistant en 3 étapes
 Endereço de Entrega	Adresse de livraison
@@ -148,8 +174,12 @@ Envelopes e expedição	Enveloppes et expédition
 Enviar ZPL à impressora Zebra	Envoyer ZPL à l'imprimante Zebra
 Envio / sacola logística	Envoi / sac logistique
 Envio e despacho	Expédition et envoi
+Erro na importação	Erreur d'importation
 Escolher imagem...	Choisir une image...
 Escolher logo...	Choisir un logo...
+Esta operação não pode ser desfeita.	Cette opération est irréversible.
+Este modelo não possui registros para exportar.	Ce modèle ne contient aucun enregistrement à exporter.
+Este modelo não possui registros.	Ce modèle ne contient aucun enregistrement.
 Etiqueta tipo ML (150 × 100 mm)	Étiquette type ML (150 × 100 mm)
 Etiqueta tipo ML (80 mm)	Étiquette ML (80 mm)
 Etiqueta tipo ML em A4 (150 × 100 mm)	Étiquette type ML sur A4 (150 × 100 mm)
@@ -159,7 +189,11 @@ Etiquetas adesivas com ou sem ribbon	Étiquettes adhésives avec ou sans ruban
 Evento	Événement
 Exame / Material	Examen / Matériel
 Exame laboratorial — 51 × 25 mm	Examen de laboratoire — 51 × 25 mm
+Exclui todos os registros deste modelo (os outros modelos não são alterados)	Supprime tous les enregistrements de ce modèle (les autres modèles ne sont pas modifiés)
 Excluir	Supprimer
+Excluir TODOS os %d registro(s) do modelo "%s"?	Supprimer TOUS les %d enregistrement(s) du modèle « %s » ?
+Excluir o registro #%d?	Supprimer l'enregistrement n° %d ?
+Excluir o registro selecionado (Del)	Supprimer l'enregistrement sélectionné (Suppr)
 Exclusivo 55/58 mm · entrega compacta	55/58 mm uniquement · livraison compacte
 Exclusivo 55/58 mm · gôndola móvel	55/58 mm uniquement · rayon mobile
 Exclusivo 55/58 mm · pedido portátil	55/58 mm uniquement · commande portable
@@ -175,8 +209,10 @@ Exclusivo Ribbon · hemoterapia (100×70 mm)	Ruban uniquement · hémothérapie 
 Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	Ruban/Zebra · néonatal 25 × 285 mm
 Exclusivo Térmica 80 col · cozinha e balcão	Thermique 80 col · cuisine et comptoir
 Exclusivo Térmica 80 col · recepção e fila	Thermique 80 col · accueil et file
+Exportar %d registro(s) do modelo "%s" para:	Exporter %d enregistrement(s) du modèle « %s » vers :
 Exportar CSV	Exporter CSV
 Exportar CSV...	Exporter CSV...
+Exportar registros do modelo para CSV	Exporter les enregistrements du modèle en CSV
 Exportação concluída	Exportation terminée
 Fail in Import CSV	Échec de l'importation CSV
 Falha ao conectar ao banco de dados	Échec de connexion à la base de données
@@ -191,6 +227,7 @@ Gerador de Recibos e Modelos	Générateur de Reçus et Modèles
 Gerador de recibos, receitas e dispensas médicas em A4	Générateur de reçus, ordonnances et certificats médicaux en A4
 Gerenciar registros — 	Gérer les données — 
 Gerenciar todas as tabelas...	Gérer toutes les tables...
+Grava os registros deste modelo em um arquivo CSV	Enregistre les enregistrements de ce modèle dans un fichier CSV
 Grupo Sanguíneo ABO / Fator Rh	Groupe sanguin ABO / Rh
 Hemocomponente	Composant sanguin
 Hospital & Farmácia	Hôpital & Pharmacie
@@ -201,6 +238,7 @@ Idioma	Langue
 Idioma do aplicativo	Langue de l'application
 Idioma:	Langue :
 Import Database Options	Options d'importation
+Importar %d registro(s) do arquivo:	Importer %d enregistrement(s) depuis le fichier :
 Importar / Exportar CSV...	Importer / Exporter CSV...
 Importar CSV	Importer CSV
 Importar CSV...	Importer CSV...
@@ -209,14 +247,21 @@ Importar dados (telas clássicas)	Importer des données (vues classiques)
 Importar etiqueta  >	Importer étiquette  >
 Importar etiqueta original PDF em folha A4	Importer l'étiquette PDF d'origine sur feuille A4
 Importar etiqueta original PDF, ZIP ou ZPL	Importer l'étiquette d'origine PDF, ZIP ou ZPL
+Importar registros CSV para o modelo	Importer des enregistrements CSV dans le modèle
 Importação concluída	Importation terminée
+Importação concluída: %d registro(s) importado(s), %d registro(s) anterior(es) removido(s).	Importation terminée : %d enregistrement(s) importé(s), %d ancien(s) supprimé(s).
 Importação do CSV de produtos concluída com sucesso.	Importation CSV des produits terminée avec succès.
 Importação do CSV realizada com sucesso.	Importation CSV réussie.
 Impressoras	Imprimantes
+Imprime os registros marcados na lista. Sem marcações, imprime o registro atual.	Imprime les enregistrements cochés. Sans sélection, imprime l'enregistrement actuel.
+Imprime todos os registros exibidos na lista	Imprime tous les enregistrements affichés
 Imprimir	Imprimer
 Imprimir A4	Imprimer A4
 Imprimir Direto (POS / ZPL)	Impression directe (POS / ZPL)
 Imprimir Gráfico (Windows)	Impression graphique (Windows)
+Imprimir Marcados	Imprimer la sélection
+Imprimir Marcados (%d)	Imprimer la sélection (%d)
+Imprimir Todos	Tout imprimer
 Informe a descrição do evento.	Veuillez saisir la description de l'événement.
 Informe ou selecione um modelo de IA de Imagem.	Saisissez ou sélectionnez un modèle d'IA d'image.
 Inverter seleção	Inverser la sélection
@@ -231,6 +276,7 @@ Laboratório: Tubo de Coleta / Vacutainer	Laboratoire : Tube de prélèvement
 Largura (mm)	Largeur (mm)
 Layout CSV not valid!	Format CSV invalide !
 Limpar	Effacer
+Limpar Modelo	Vider le modèle
 Limpar filtro	Effacer le filtre
 Limpar tabela	Vider la table
 Linha inicial na folha:	Ligne de départ :
@@ -246,6 +292,7 @@ Maio	Mai
 Mais ▾	Plus ▾
 Mala direta	Publipostage
 Manuais e vídeos · QR Code	Manuels et vidéos · QR Code
+Marca para impressão todos os registros exibidos	Coche pour impression tous les enregistrements affichés
 Marcar Todos	Tout cocher
 Marcar todos	Tout cocher
 Março	Mars
@@ -275,10 +322,21 @@ Novo Evento	Nouvel événement
 Novo Modelo	Nouveau modèle
 Novo Registro	Nouvel enregistrement
 Novo registro	Nouvel enregistrement
+Novo registro (Ctrl+N)	Nouvel enregistrement (Ctrl+N)
+Não foi encontrado o banco de modelos padrão (pasta db do programa).	La base des modèles par défaut est introuvable (dossier db du programme).
 Não foi possível criar a pasta do banco de dados	Impossible de créer le dossier de la base de données
 Não há registros cadastrados para imprimir.	Aucun enregistrement à imprimer.
+Não há registros para imprimir.	Aucun enregistrement à imprimer.
+O arquivo não contém registros.	Le fichier ne contient aucun enregistrement.
+O arquivo só tem o cabeçalho, nenhum registro para importar.	Le fichier ne contient que l'en-tête, aucun enregistrement à importer.
+O programa já está usando o banco de modelos padrão.	Le programme utilise déjà la base des modèles par défaut.
 O provedor %s exige Token / Chave API.	Le fournisseur %s nécessite un jeton / une clé API.
+O registro atual tem alterações que não foram salvas.	L'enregistrement actuel contient des modifications non enregistrées.
 Observação	Remarque
+Os modelos e registros que você já tem não serão alterados. Continuar?	Vos modèles et enregistrements existants ne seront pas modifiés. Continuer ?
+Os registros dos outros modelos não serão alterados.	Les enregistrements des autres modèles ne seront pas modifiés.
+Os registros marcados não existem mais. Marque novamente na lista.	Les enregistrements sélectionnés n'existent plus. Sélectionnez-les à nouveau dans la liste.
+Os seguintes %d modelo(s) serão adicionados ao seu banco:	Les %d modèle(s) suivant(s) seront ajoutés à votre base :
 Outros	Autres
 Outubro	Octobre
 PIX Brazil	PIX Brésil
@@ -304,6 +362,8 @@ Pimaco A4268 · 4 por folha A4	Pimaco A4268 · 4 par feuille A4
 Pimaco Carta 6182 · 14 por folha	Pimaco Lettre 6182 · 14 par feuille
 Porta Serial:	Port série :
 Posologia / Instrução de Uso	Posologie / Mode d'emploi
+Preencha os campos e clique em Salvar (máx. 255 caracteres por campo)	Remplissez les champs et cliquez sur Enregistrer (255 caractères max. par champ)
+Preencha pelo menos um campo antes de salvar o registro.	Remplissez au moins un champ avant d'enregistrer.
 Preferências	Préférences
 Preço de Venda	Prix de vente
 Preço de Venda *	Prix de vente *
@@ -352,11 +412,16 @@ Salvar PNG	Enregistrer PNG
 Salvar Registro	Enregistrer
 Salvar imagem PNG	Enregistrer image PNG
 Salvar na tabela	Enregistrer dans la table
+Salvar o registro (Ctrl+S)	Enregistrer (Ctrl+S)
 Save	Enregistrer
 Saúde	Santé
+Se o arquivo já existir, o conteúdo anterior será substituído.	Si le fichier existe déjà, son contenu sera remplacé.
 Selecionar	Sélectionner
 Selecionar Dados	Sélectionner données
 Selecionar Tipo de Impressora	Sélectionner le type d'imprimante
+Selecione na lista o registro que deseja duplicar.	Sélectionnez dans la liste l'enregistrement à dupliquer.
+Selecione na lista o registro que deseja excluir.	Sélectionnez dans la liste l'enregistrement à supprimer.
+Selecione ou crie um modelo antes de trabalhar com os registros.	Sélectionnez ou créez un modèle avant de travailler sur les enregistrements.
 Selecione um modelo da lista ou digite o identificador desejado.	Sélectionnez un modèle dans la liste ou saisissez l'identifiant souhaité.
 Sender	Expéditeur
 Senha / ticket portátil 55 mm	Ticket portable 55 mm
@@ -372,6 +437,7 @@ Sobre nós	À propos de nous
 Sobre nós...	À propos de nous...
 Soro e farmácia	Sérum et pharmacie
 Soro e infusão	Perfusion et sérum
+Substitui os registros deste modelo pelos do arquivo CSV	Remplace les enregistrements de ce modèle par ceux du fichier CSV
 Supermercado / Varejo	Supermarché / Commerce
 Supermercado/Saúde: Validade ANVISA RDC 216	Commerce/Santé : Date limite sanitaire
 Supermercado: Balança Padaria/Açougue (EAN-13)	Supermarché : Balance boulangerie/boucherie (EAN-13)
@@ -385,6 +451,7 @@ Tickets	Étiquettes / Tickets
 Todas as finalidades	Toutes les catégories
 Todos	Tous
 Todos os direitos reservados a Marcelo Maurin Martins	Tous droits réservés à Marcelo Maurin Martins
+Todos os modelos padrão já estão no seu banco.	Tous les modèles par défaut sont déjà dans votre base.
 Token / Chave API:	Jeton / Clé API :
 Transporte biológico	Transport biologique
 Tubos / comprovante coleta	Tubes / reçu prélèvement

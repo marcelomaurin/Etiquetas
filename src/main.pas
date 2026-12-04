@@ -12,7 +12,7 @@ uses
   sobre, uIdioma;
 
 const
-  versao = '0131';
+  versao = '0132';
 
 type
 

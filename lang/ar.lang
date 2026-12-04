@@ -20,13 +20,20 @@
  · visitante / acompanhante	 · زائر / مرافق
  · volumes e destinatário	 · الطرود والمستلم
  · volumes e destinatário (100×150 mm)	 · الطرود والمستلم (100×150 مم)
+%d de %d registro(s)	%d من %d سجل
+%d marcado(s) para imprimir	%d محدد للطباعة
+%d modelo(s) padrão adicionado(s).	تمت إضافة %d نموذج افتراضي.
 %d porta(s) serial(is) detectada(s).	تم اكتشاف %d منفذ(منافذ) تسلسلي.
+%d registro(s)	%d سجل
+%d registro(s) exportado(s) para:	تم تصدير %d سجل إلى:
+%s (%d marcados)	%s (%d محدد)
 &Cancelar	&إلغاء
 &Editar	&تعديل
 &Excluir	&حذف
 &Fechar	&إغلاق
 &Novo	&جديد
 &Salvar	&حفظ
+(Somente este modelo. Os outros modelos não são alterados.)	(هذا النموذج فقط. لا تتغير النماذج الأخرى.)
 + Abrir Outro	+ فتح آخر
 0. Modelos	0. القوالب
 1  Tipo de impressora	1  نوع الطابعة
@@ -43,12 +50,17 @@
 < Voltar	< رجوع
 A URL / Endpoint deve começar com http:// ou https://.	يجب أن يبدأ الرابط / نقطة النهاية بـ http:// أو https://.
 A importação do CSV terminou com erros em alguns registros.	انتهى استيراد CSV مع أخطاء في بعض السجلات.
+A importação foi cancelada e os dados anteriores do modelo foram mantidos.	تم إلغاء الاستيراد والإبقاء على بيانات النموذج السابقة.
+ATENÇÃO: os %d registro(s) atuais do modelo "%s" serão APAGADOS antes da importação.	تنبيه: سيتم حذف السجلات الحالية (%d) في النموذج "%s" قبل الاستيراد.
 Abril	أبريل
 Abrir PDF para conferir e imprimir	فتح PDF للمراجعة والطباعة
 Abrir registros	فتح السجلات
 Address:	العنوان:
+Adicionar Modelos Padrão	إضافة النماذج الافتراضية
 Agosto	أغسطس
 Ajuda	مساعدة
+Alterações não salvas	تغييرات غير محفوظة
+Alterações não salvas — clique em Salvar ou Cancelar	تغييرات غير محفوظة — انقر حفظ أو إلغاء
 Alternar início / tela clássica	تبديل البداية / العرض الكلاسيكي
 Altura (mm)	الارتفاع (مم)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	تحتفظ الجداول بالسجلات المستخدمة عند طباعة كل قالب ملصق.
@@ -70,6 +82,7 @@ Buscar modelo de etiqueta...	ابحث عن قالب ملصق...
 Buscar modelo...	ابحث عن قالب...
 Buscar nos registros...	ابحث في السجلات...
 CONFIRMAR E IMPRIMIR	تأكيد وطباعة
+Cadastrado em %s	تاريخ الإنشاء: %s
 Cadastro	التسجيل
 Cadastro de Enderecos (Direct Mail)	دفتر العناوين (البريد المباشر)
 Cadastro de Rotulos / Farmacia	سجل الملصقات / الصيدلية
@@ -95,10 +108,13 @@ Configuração de IA de Imagem válida (%s / %s).	إعدادات ذكاء الص
 Configurações	الإعدادات
 Confirmar Exclusão	تأكيد الحذف
 Confirmar exclusão	تأكيد الحذف
+Confirmar exportação	تأكيد التصدير
+Confirmar importação	تأكيد الاستيراد
 Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	هل تريد تبديل قاعدة البيانات النشطة إلى اللغة المحددة؟
 Conteúdo Digital: QR Code (Manuais e Vídeos)	محتوى رقمي: رمز QR (أدلة وفيديو)
 Conteúdo digital	محتوى رقمي
 Convencional · Papel A4	عادية · ورق A4
+Copia para o seu banco os modelos de exemplo do idioma atual que ainda não existem (certificado, convites, crachá etc.)	ينسخ إلى قاعدة بياناتك نماذج اللغة الحالية غير الموجودة لديك (شهادة، دعوات، بطاقة تعريف وغيرها)
 Copiar contato	نسخ جهة الاتصال
 Cor	اللون
 Crachá com foto	بطاقة بصورة
@@ -110,11 +126,14 @@ Crachá: Visitante / Acompanhante Hospitalar	بطاقة: زائر / مرافق
 Crachás	البطاقات
 Crachás e identificação	البطاقات والتعريف
 Criar etiqueta  >	إنشاء ملصق  >
+Criar um novo registro com os valores do atual (Ctrl+D)	إنشاء سجل جديد بقيم السجل الحالي (Ctrl+D)
+Ctrl+N novo · Ctrl+S salvar · Esc cancelar · Del excluir · Espaço marca/desmarca	Ctrl+N جديد · Ctrl+S حفظ · Esc إلغاء · Del حذف · مسافة تحديد/إلغاء
 Código de Barras	الباركود
 Código de Barras *	الباركود *
 Código de Barras EAN-13	باركود EAN-13
 Código de Barras EAN-13 *	باركود EAN-13 *
 Código de barras	الباركود
+Cópia do registro #%d — ajuste os campos e clique em Salvar	نسخة من السجل رقم %d — عدّل الحقول وانقر حفظ
 DEL DB	حذف القاعدة
 DLL Library:	مكتبة DLL:
 DOMINGO	الأحد
@@ -126,8 +145,13 @@ Data Nasc. / Idade / Sexo	تاريخ الميلاد / العمر / الجنس
 Database Operations:	عمليات قاعدة البيانات:
 Database deleted	تم حذف قاعدة البيانات
 Database not exist!	قاعدة البيانات غير موجودة!
+Defina os rótulos na aba Máscara de Campos.	حدد التسميات في تبويب قناع الحقول.
+Descartar alterações não salvas (Esc)	تجاهل التغييرات غير المحفوظة (Esc)
 Descrição do Produto	وصف المنتج
 Descrição do Produto *	وصف المنتج *
+Deseja LIMPAR agora os registros do modelo "%s" no banco?	هل تريد مسح سجلات النموذج "%s" من قاعدة البيانات الآن؟
+Deseja continuar?	هل تريد المتابعة؟
+Deseja descartar essas alterações?	هل تريد تجاهل هذه التغييرات؟
 Desenvolvedor e Contato	المطور والتواصل
 Desenvolvido por:	تم التطوير بواسطة:
 Desmarcar Todos	إلغاء تحديد الكل
@@ -138,9 +162,11 @@ Dezembro	ديسمبر
 Dimensão:	الحجم:
 Documento	المستند
 Dose unitária	جرعة موحدة
+Duplicar	تكرار
 E-mail:	البريد الإلكتروني:
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (لفة حرارية)
+Editando registro #%d	تعديل السجل رقم %d
 Editar Modelo	تعديل القالب
 Emissão de Etiquetas — Assistente em 3 Etapas	طباعة الملصقات — معالج من 3 خطوات
 Endereço de Entrega	عنوان التسليم
@@ -148,8 +174,12 @@ Envelopes e expedição	الأظرف والشحن
 Enviar ZPL à impressora Zebra	إرسال ZPL إلى طابعة Zebra
 Envio / sacola logística	شحن / حقيبة لوجستية
 Envio e despacho	الشحن والإرسال
+Erro na importação	خطأ في الاستيراد
 Escolher imagem...	اختر صورة...
 Escolher logo...	اختر الشعار...
+Esta operação não pode ser desfeita.	لا يمكن التراجع عن هذه العملية.
+Este modelo não possui registros para exportar.	لا توجد سجلات للتصدير في هذا النموذج.
+Este modelo não possui registros.	لا توجد سجلات في هذا النموذج.
 Etiqueta tipo ML (150 × 100 mm)	ملصق نوع ML (150 × 100 مم)
 Etiqueta tipo ML (80 mm)	ملصق نوع ML (80 مم)
 Etiqueta tipo ML em A4 (150 × 100 mm)	ملصق نوع ML على A4 (150 × 100 مم)
@@ -159,7 +189,11 @@ Etiquetas adesivas com ou sem ribbon	ملصقات لاصقة مع أو بدون 
 Evento	الحدث
 Exame / Material	الفحص / العينة
 Exame laboratorial — 51 × 25 mm	فحص مختبري — 51 × 25 مم
+Exclui todos os registros deste modelo (os outros modelos não são alterados)	يحذف جميع سجلات هذا النموذج (لا تتغير النماذج الأخرى)
 Excluir	حذف
+Excluir TODOS os %d registro(s) do modelo "%s"?	حذف جميع السجلات (%d) في النموذج "%s"؟
+Excluir o registro #%d?	حذف السجل رقم %d؟
+Excluir o registro selecionado (Del)	حذف السجل المحدد (Del)
 Exclusivo 55/58 mm · entrega compacta	55/58 مم فقط · توصيل مدمج
 Exclusivo 55/58 mm · gôndola móvel	55/58 مم فقط · رف متنقل
 Exclusivo 55/58 mm · pedido portátil	55/58 مم فقط · طلب محمول
@@ -175,8 +209,10 @@ Exclusivo Ribbon · hemoterapia (100×70 mm)	ريبون فقط · نقل الد�
 Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	ريبون/زيبرا فقط · حديثي الولادة 25 × 285 مم
 Exclusivo Térmica 80 col · cozinha e balcão	حرارية 80 عمود فقط · المطبخ
 Exclusivo Térmica 80 col · recepção e fila	حرارية 80 عمود فقط · الاستقبال والدور
+Exportar %d registro(s) do modelo "%s" para:	تصدير %d سجل من النموذج "%s" إلى:
 Exportar CSV	تصدير CSV
 Exportar CSV...	تصدير CSV...
+Exportar registros do modelo para CSV	تصدير سجلات النموذج إلى CSV
 Exportação concluída	اكتمل التصدير
 Fail in Import CSV	فشل استيراد CSV
 Falha ao conectar ao banco de dados	فشل الاتصال بقاعدة البيانات
@@ -191,6 +227,7 @@ Gerador de Recibos e Modelos	مولد الإيصالات والنماذج
 Gerador de recibos, receitas e dispensas médicas em A4	منشئ الإيصالات والوصفات والشهادات الطبية بحجم A4
 Gerenciar registros — 	إدارة السجلات — 
 Gerenciar todas as tabelas...	إدارة جميع الجداول...
+Grava os registros deste modelo em um arquivo CSV	يحفظ سجلات هذا النموذج في ملف CSV
 Grupo Sanguíneo ABO / Fator Rh	فصيلة الدم ABO / Rh
 Hemocomponente	مكون الدم
 Hospital & Farmácia	المستشفى والصيدلية
@@ -201,6 +238,7 @@ Idioma	اللغة
 Idioma do aplicativo	لغة التطبيق
 Idioma:	اللغة:
 Import Database Options	خيارات استيراد قاعدة البيانات
+Importar %d registro(s) do arquivo:	استيراد %d سجل من الملف:
 Importar / Exportar CSV...	استيراد / تصدير CSV...
 Importar CSV	استيراد CSV
 Importar CSV...	استيراد CSV...
@@ -209,14 +247,21 @@ Importar dados (telas clássicas)	استيراد البيانات (الشاشا�
 Importar etiqueta  >	استيراد ملصق  >
 Importar etiqueta original PDF em folha A4	استيراد ملصق PDF الأصلي على ورق A4
 Importar etiqueta original PDF, ZIP ou ZPL	استيراد ملصق PDF أو ZIP أو ZPL الأصلي
+Importar registros CSV para o modelo	استيراد سجلات CSV إلى النموذج
 Importação concluída	اكتمل الاستيراد
+Importação concluída: %d registro(s) importado(s), %d registro(s) anterior(es) removido(s).	اكتمل الاستيراد: تم استيراد %d سجل وحذف %d سجل سابق.
 Importação do CSV de produtos concluída com sucesso.	تم استيراد ملف CSV للمنتجات بنجاح.
 Importação do CSV realizada com sucesso.	تم استيراد ملف CSV بنجاح.
 Impressoras	الطابعات
+Imprime os registros marcados na lista. Sem marcações, imprime o registro atual.	يطبع السجلات المحددة في القائمة. إذا لم يُحدد شيء يطبع السجل الحالي.
+Imprime todos os registros exibidos na lista	يطبع جميع السجلات المعروضة في القائمة
 Imprimir	طباعة
 Imprimir A4	طباعة A4
 Imprimir Direto (POS / ZPL)	طباعة مباشرة (POS / ZPL)
 Imprimir Gráfico (Windows)	طباعة رسومية (Windows)
+Imprimir Marcados	طباعة المحدد
+Imprimir Marcados (%d)	طباعة المحدد (%d)
+Imprimir Todos	طباعة الكل
 Informe a descrição do evento.	أدخل وصف الحدث.
 Informe ou selecione um modelo de IA de Imagem.	أدخل أو اختر نموذج ذكاء الصور.
 Inverter seleção	عكس التحديد
@@ -231,6 +276,7 @@ Laboratório: Tubo de Coleta / Vacutainer	المختبر: أنبوب العين�
 Largura (mm)	العرض (مم)
 Layout CSV not valid!	تنسيق CSV غير صالح!
 Limpar	مسح
+Limpar Modelo	مسح النموذج
 Limpar filtro	مسح التصفية
 Limpar tabela	مسح الجدول
 Linha inicial na folha:	الصف الأول في الورقة:
@@ -246,6 +292,7 @@ Maio	مايو
 Mais ▾	المزيد ▾
 Mala direta	البريد المباشر
 Manuais e vídeos · QR Code	الأدلة والفيديو · رمز QR
+Marca para impressão todos os registros exibidos	يحدد جميع السجلات المعروضة للطباعة
 Marcar Todos	تحديد الكل
 Marcar todos	تحديد الكل
 Março	مارس
@@ -275,10 +322,21 @@ Novo Evento	حدث جديد
 Novo Modelo	قالب جديد
 Novo Registro	سجل جديد
 Novo registro	سجل جديد
+Novo registro (Ctrl+N)	سجل جديد (Ctrl+N)
+Não foi encontrado o banco de modelos padrão (pasta db do programa).	لم يتم العثور على قاعدة النماذج الافتراضية (مجلد db في البرنامج).
 Não foi possível criar a pasta do banco de dados	تعذر إنشاء مجلد قاعدة البيانات
 Não há registros cadastrados para imprimir.	لا توجد سجلات محفوظة للطباعة.
+Não há registros para imprimir.	لا توجد سجلات للطباعة.
+O arquivo não contém registros.	الملف لا يحتوي على سجلات.
+O arquivo só tem o cabeçalho, nenhum registro para importar.	الملف يحتوي على العناوين فقط ولا توجد سجلات للاستيراد.
+O programa já está usando o banco de modelos padrão.	البرنامج يستخدم بالفعل قاعدة النماذج الافتراضية.
 O provedor %s exige Token / Chave API.	يتطلب المزود %s رمزاً / مفتاح API.
+O registro atual tem alterações que não foram salvas.	السجل الحالي يحتوي على تغييرات غير محفوظة.
 Observação	ملاحظة
+Os modelos e registros que você já tem não serão alterados. Continuar?	لن تتغير النماذج والسجلات الموجودة لديك. هل تريد المتابعة؟
+Os registros dos outros modelos não serão alterados.	لن تتغير سجلات النماذج الأخرى.
+Os registros marcados não existem mais. Marque novamente na lista.	السجلات المحددة لم تعد موجودة. حددها مجدداً في القائمة.
+Os seguintes %d modelo(s) serão adicionados ao seu banco:	ستتم إضافة النماذج التالية (%d) إلى قاعدة بياناتك:
 Outros	أخرى
 Outubro	أكتوبر
 PIX Brazil	PIX البرازيل
@@ -304,6 +362,8 @@ Pimaco A4268 · 4 por folha A4	Pimaco A4268 · 4 في ورقة A4
 Pimaco Carta 6182 · 14 por folha	Pimaco Letter 6182 · 14 في الورقة
 Porta Serial:	المنفذ التسلسلي:
 Posologia / Instrução de Uso	الجرعة / التعليمات
+Preencha os campos e clique em Salvar (máx. 255 caracteres por campo)	املأ الحقول وانقر حفظ (255 حرفاً كحد أقصى لكل حقل)
+Preencha pelo menos um campo antes de salvar o registro.	املأ حقلاً واحداً على الأقل قبل حفظ السجل.
 Preferências	التفضيلات
 Preço de Venda	سعر البيع
 Preço de Venda *	سعر البيع *
@@ -352,11 +412,16 @@ Salvar PNG	حفظ PNG
 Salvar Registro	حفظ السجل
 Salvar imagem PNG	حفظ صورة PNG
 Salvar na tabela	حفظ في الجدول
+Salvar o registro (Ctrl+S)	حفظ السجل (Ctrl+S)
 Save	حفظ
 Saúde	الصحة
+Se o arquivo já existir, o conteúdo anterior será substituído.	إذا كان الملف موجوداً فسيتم استبدال محتواه السابق.
 Selecionar	اختيار
 Selecionar Dados	اختر البيانات
 Selecionar Tipo de Impressora	اختر نوع الطابعة
+Selecione na lista o registro que deseja duplicar.	اختر من القائمة السجل الذي تريد تكراره.
+Selecione na lista o registro que deseja excluir.	اختر من القائمة السجل الذي تريد حذفه.
+Selecione ou crie um modelo antes de trabalhar com os registros.	اختر نموذجاً أو أنشئ واحداً قبل العمل على السجلات.
 Selecione um modelo da lista ou digite o identificador desejado.	اختر نموذجاً من القائمة أو اكتب المعرّف المطلوب.
 Sender	المرسل
 Senha / ticket portátil 55 mm	تذكرة محمولة 55 مم
@@ -372,6 +437,7 @@ Sobre nós	من نحن
 Sobre nós...	من نحن...
 Soro e farmácia	المحاليل والصيدلية
 Soro e infusão	المحاليل الوريدية
+Substitui os registros deste modelo pelos do arquivo CSV	يستبدل سجلات هذا النموذج بسجلات ملف CSV
 Supermercado / Varejo	السوبرماركت / التجزئة
 Supermercado/Saúde: Validade ANVISA RDC 216	السوبرماركت/الصحة: تاريخ الصلاحية
 Supermercado: Balança Padaria/Açougue (EAN-13)	السوبرماركت: ميزان المخبز/الملحمة (EAN-13)
@@ -385,6 +451,7 @@ Tickets	التذاكر / الملصقات
 Todas as finalidades	جميع الأغراض
 Todos	الكل
 Todos os direitos reservados a Marcelo Maurin Martins	جميع الحقوق محفوظة لـ Marcelo Maurin Martins
+Todos os modelos padrão já estão no seu banco.	جميع النماذج الافتراضية موجودة بالفعل في قاعدة بياناتك.
 Token / Chave API:	الرمز / مفتاح API:
 Transporte biológico	النقل البيولوجي
 Tubos / comprovante coleta	أنابيب / إيصال سحب

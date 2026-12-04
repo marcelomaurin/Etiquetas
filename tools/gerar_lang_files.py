@@ -6,6 +6,10 @@ para os 10 idiomas suportados pelo aplicativo Etiquetas.
 """
 
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lang_recibos import RECIBOS_TRANSLATIONS  # noqa: E402
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG_DIR = os.path.join(BASE_DIR, "lang")
@@ -1754,6 +1758,7 @@ def main() -> None:
     combined = {}
     combined.update(TRANSLATIONS)
     combined.update(EXTRA_TRANSLATIONS)
+    combined.update(RECIBOS_TRANSLATIONS)
 
     for idx_lang, lang in enumerate(LANGS):
         out_path = os.path.join(LANG_DIR, f"{lang}.lang")
