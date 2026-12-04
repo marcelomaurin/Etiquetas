@@ -20,13 +20,20 @@
  · visitante / acompanhante	 · 来訪者・付添人
  · volumes e destinatário	 · 荷物・受取人
  · volumes e destinatário (100×150 mm)	 · 荷物・受取人 (100×150 mm)
+%d de %d registro(s)	%d / %d 件
+%d marcado(s) para imprimir	印刷対象 %d 件
+%d modelo(s) padrão adicionado(s).	標準テンプレートを %d 件追加しました。
 %d porta(s) serial(is) detectada(s).	%d 個のシリアルポートを検出しました。
+%d registro(s)	%d 件
+%d registro(s) exportado(s) para:	%d 件を次の場所にエクスポートしました：
+%s (%d marcados)	%s（%d 件選択）
 &Cancelar	キャンセル(&C)
 &Editar	編集(&E)
 &Excluir	削除(&D)
 &Fechar	閉じる(&C)
 &Novo	新規(&N)
 &Salvar	保存(&S)
+(Somente este modelo. Os outros modelos não são alterados.)	（このテンプレートのみ。他のテンプレートは変更されません。）
 + Abrir Outro	+ 別ウィンドウ
 0. Modelos	0. テンプレート
 1  Tipo de impressora	1  プリンターの種類
@@ -43,12 +50,17 @@
 < Voltar	< 戻る
 A URL / Endpoint deve começar com http:// ou https://.	URL / エンドポイントは http:// または https:// で始まる必要があります。
 A importação do CSV terminou com erros em alguns registros.	CSVインポート完了（一部レコードにエラーあり）。
+A importação foi cancelada e os dados anteriores do modelo foram mantidos.	インポートは中止され、テンプレートの以前のデータは保持されました。
+ATENÇÃO: os %d registro(s) atuais do modelo "%s" serão APAGADOS antes da importação.	注意：インポート前にテンプレート「%1:s」の現在の %0:d 件は削除されます。
 Abril	4月
 Abrir PDF para conferir e imprimir	PDFを開いて確認・印刷
 Abrir registros	レコードを開く
 Address:	住所：
+Adicionar Modelos Padrão	標準テンプレートを追加
 Agosto	8月
 Ajuda	ヘルプ
+Alterações não salvas	未保存の変更
+Alterações não salvas — clique em Salvar ou Cancelar	未保存の変更があります — 保存またはキャンセルをクリックしてください
 Alternar início / tela clássica	ホーム / クラシック画面を切替
 Altura (mm)	高さ (mm)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	テーブルには各ラベルテンプレートで使用するレコードが保存されます。
@@ -70,6 +82,7 @@ Buscar modelo de etiqueta...	ラベルテンプレートを検索...
 Buscar modelo...	テンプレートを検索...
 Buscar nos registros...	レコード内を検索...
 CONFIRMAR E IMPRIMIR	確定して印刷
+Cadastrado em %s	登録日時 %s
 Cadastro	登録日時
 Cadastro de Enderecos (Direct Mail)	住所録（ダイレクトメール）
 Cadastro de Rotulos / Farmacia	ラベル・薬局登録
@@ -95,10 +108,13 @@ Configuração de IA de Imagem válida (%s / %s).	画像生成AI設定は有効�
 Configurações	設定
 Confirmar Exclusão	削除の確認
 Confirmar exclusão	削除の確認
+Confirmar exportação	エクスポートの確認
+Confirmar importação	インポートの確認
 Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	使用中のデータベースを選択した言語版に切り替えますか？
 Conteúdo Digital: QR Code (Manuais e Vídeos)	デジタルコンテンツ：QRコード（マニュアル・動画）
 Conteúdo digital	デジタルコンテンツ
 Convencional · Papel A4	通常 · A4用紙
+Copia para o seu banco os modelos de exemplo do idioma atual que ainda não existem (certificado, convites, crachá etc.)	現在の言語のサンプルテンプレートのうち未登録のもの（修了証、招待状、名札など）をデータベースにコピーします
 Copiar contato	連絡先をコピー
 Cor	色
 Crachá com foto	顔写真入り社員証
@@ -110,11 +126,14 @@ Crachá: Visitante / Acompanhante Hospitalar	名札：来訪者・付添人
 Crachás	名札・IDカード
 Crachás e identificação	名札・IDカード
 Criar etiqueta  >	ラベルを作成  >
+Criar um novo registro com os valores do atual (Ctrl+D)	現在の値で新しいレコードを作成 (Ctrl+D)
+Ctrl+N novo · Ctrl+S salvar · Esc cancelar · Del excluir · Espaço marca/desmarca	Ctrl+N 新規 · Ctrl+S 保存 · Esc キャンセル · Del 削除 · Space 選択/解除
 Código de Barras	バーコード
 Código de Barras *	バーコード *
 Código de Barras EAN-13	EAN-13 バーコード
 Código de Barras EAN-13 *	EAN-13 バーコード *
 Código de barras	バーコード
+Cópia do registro #%d — ajuste os campos e clique em Salvar	レコード #%d のコピー — 項目を調整して保存をクリックしてください
 DEL DB	DB 削除
 DLL Library:	DLL ライブラリ：
 DOMINGO	日曜日
@@ -126,8 +145,13 @@ Data Nasc. / Idade / Sexo	生年月日 / 年齢 / 性別
 Database Operations:	データベース操作：
 Database deleted	データベースを削除しました
 Database not exist!	データベースが存在しません！
+Defina os rótulos na aba Máscara de Campos.	「項目マスク」タブでラベルを設定してください。
+Descartar alterações não salvas (Esc)	未保存の変更を破棄 (Esc)
 Descrição do Produto	商品名・説明
 Descrição do Produto *	商品名・説明 *
+Deseja LIMPAR agora os registros do modelo "%s" no banco?	データベースからテンプレート「%s」のレコードを今すぐ消去しますか？
+Deseja continuar?	続行しますか？
+Deseja descartar essas alterações?	これらの変更を破棄しますか？
 Desenvolvedor e Contato	開発者・お問い合わせ
 Desenvolvido por:	開発者：
 Desmarcar Todos	すべて解除
@@ -138,9 +162,11 @@ Dezembro	12月
 Dimensão:	サイズ：
 Documento	身分証番号
 Dose unitária	単回投与
+Duplicar	複製
 E-mail:	メール：
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS（サーマルロール）
+Editando registro #%d	レコード #%d を編集中
 Editar Modelo	テンプレート編集
 Emissão de Etiquetas — Assistente em 3 Etapas	ラベル印刷 — 3ステップウィザード
 Endereço de Entrega	配送先住所
@@ -148,8 +174,12 @@ Envelopes e expedição	封筒・発送
 Enviar ZPL à impressora Zebra	ZebraプリンターへZPL送信
 Envio / sacola logística	発送・物流袋
 Envio e despacho	発送・出荷
+Erro na importação	インポートエラー
 Escolher imagem...	画像を選択...
 Escolher logo...	ロゴを選択...
+Esta operação não pode ser desfeita.	この操作は元に戻せません。
+Este modelo não possui registros para exportar.	このテンプレートにはエクスポートするレコードがありません。
+Este modelo não possui registros.	このテンプレートにはレコードがありません。
 Etiqueta tipo ML (150 × 100 mm)	ML型ラベル (150 × 100 mm)
 Etiqueta tipo ML (80 mm)	ML型ラベル (80 mm)
 Etiqueta tipo ML em A4 (150 × 100 mm)	A4用紙 ML型ラベル (150 × 100 mm)
@@ -159,7 +189,11 @@ Etiquetas adesivas com ou sem ribbon	リボンあり/なしの粘着ラベル
 Evento	イベント
 Exame / Material	検査項目 / 検体
 Exame laboratorial — 51 × 25 mm	臨床検査ラベル — 51 × 25 mm
+Exclui todos os registros deste modelo (os outros modelos não são alterados)	このテンプレートのすべてのレコードを削除します（他のテンプレートは変更されません）
 Excluir	削除
+Excluir TODOS os %d registro(s) do modelo "%s"?	テンプレート「%1:s」の全 %0:d 件のレコードを削除しますか？
+Excluir o registro #%d?	レコード #%d を削除しますか？
+Excluir o registro selecionado (Del)	選択したレコードを削除 (Del)
 Exclusivo 55/58 mm · entrega compacta	55/58mmのみ · コンパクト配達
 Exclusivo 55/58 mm · gôndola móvel	55/58mmのみ · モバイル棚札
 Exclusivo 55/58 mm · pedido portátil	55/58mmのみ · 携帯注文
@@ -175,8 +209,10 @@ Exclusivo Ribbon · hemoterapia (100×70 mm)	リボンのみ · 輸血 (100×70 
 Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	リボン/Zebraのみ · 新生児 25 × 285 mm
 Exclusivo Térmica 80 col · cozinha e balcão	サーマル80桁のみ · 厨房・カウンター
 Exclusivo Térmica 80 col · recepção e fila	サーマル80桁のみ · 受付・順番待ち
+Exportar %d registro(s) do modelo "%s" para:	テンプレート「%1:s」の %0:d 件を次の場所にエクスポート：
 Exportar CSV	CSV出力
 Exportar CSV...	CSV エクスポート...
+Exportar registros do modelo para CSV	テンプレートのレコードをCSVにエクスポート
 Exportação concluída	エクスポート完了
 Fail in Import CSV	CSVインポートに失敗しました
 Falha ao conectar ao banco de dados	データベースへの接続に失敗しました
@@ -191,6 +227,7 @@ Gerador de Recibos e Modelos	領収書・帳票ジェネレーター
 Gerador de recibos, receitas e dispensas médicas em A4	A4 領収書・処方箋・診断書ジェネレーター
 Gerenciar registros — 	レコード管理 — 
 Gerenciar todas as tabelas...	すべてのテーブルを管理...
+Grava os registros deste modelo em um arquivo CSV	このテンプレートのレコードをCSVファイルに保存します
 Grupo Sanguíneo ABO / Fator Rh	血液型 ABO / Rh
 Hemocomponente	血液製剤
 Hospital & Farmácia	病院・薬局
@@ -201,6 +238,7 @@ Idioma	言語
 Idioma do aplicativo	アプリの言語
 Idioma:	言語：
 Import Database Options	データベース取込設定
+Importar %d registro(s) do arquivo:	ファイルから %d 件をインポート：
 Importar / Exportar CSV...	CSV インポート / エクスポート...
 Importar CSV	CSV取込
 Importar CSV...	CSV インポート...
@@ -209,14 +247,21 @@ Importar dados (telas clássicas)	データ取込（クラシック画面）
 Importar etiqueta  >	ラベルを取込  >
 Importar etiqueta original PDF em folha A4	A4用紙に元のPDFラベルを取込
 Importar etiqueta original PDF, ZIP ou ZPL	元の PDF / ZIP / ZPL ラベルを取込
+Importar registros CSV para o modelo	CSVのレコードをテンプレートにインポート
 Importação concluída	インポート完了
+Importação concluída: %d registro(s) importado(s), %d registro(s) anterior(es) removido(s).	インポート完了：%d 件をインポートし、以前の %d 件を削除しました。
 Importação do CSV de produtos concluída com sucesso.	商品CSVのインポートが完了しました。
 Importação do CSV realizada com sucesso.	CSVインポートが完了しました。
 Impressoras	プリンター
+Imprime os registros marcados na lista. Sem marcações, imprime o registro atual.	一覧で選択したレコードを印刷します。未選択の場合は現在のレコードを印刷します。
+Imprime todos os registros exibidos na lista	一覧に表示されているすべてのレコードを印刷します
 Imprimir	印刷
 Imprimir A4	A4 印刷
 Imprimir Direto (POS / ZPL)	ダイレクト印刷 (POS / ZPL)
 Imprimir Gráfico (Windows)	グラフィック印刷 (Windows)
+Imprimir Marcados	選択分を印刷
+Imprimir Marcados (%d)	選択分を印刷 (%d)
+Imprimir Todos	すべて印刷
 Informe a descrição do evento.	イベント内容を入力してください。
 Informe ou selecione um modelo de IA de Imagem.	画像生成AIモデルを入力または選択してください。
 Inverter seleção	選択を反転
@@ -231,6 +276,7 @@ Laboratório: Tubo de Coleta / Vacutainer	検査室：採血管
 Largura (mm)	幅 (mm)
 Layout CSV not valid!	CSVレイアウトが無効です！
 Limpar	クリア
+Limpar Modelo	テンプレートを空にする
 Limpar filtro	フィルター解除
 Limpar tabela	テーブルを空にする
 Linha inicial na folha:	用紙の開始行：
@@ -246,6 +292,7 @@ Maio	5月
 Mais ▾	その他 ▾
 Mala direta	宛名ラベル
 Manuais e vídeos · QR Code	マニュアル・動画 · QRコード
+Marca para impressão todos os registros exibidos	表示中のすべてのレコードを印刷対象にします
 Marcar Todos	すべて選択
 Marcar todos	すべて選択
 Março	3月
@@ -275,10 +322,21 @@ Novo Evento	新規イベント
 Novo Modelo	新規テンプレート
 Novo Registro	新規レコード
 Novo registro	新規レコード
+Novo registro (Ctrl+N)	新規レコード (Ctrl+N)
+Não foi encontrado o banco de modelos padrão (pasta db do programa).	標準テンプレートのデータベースが見つかりません（プログラムの db フォルダー）。
 Não foi possível criar a pasta do banco de dados	データベースフォルダを作成できませんでした
 Não há registros cadastrados para imprimir.	印刷できる登録レコードがありません。
+Não há registros para imprimir.	印刷するレコードがありません。
+O arquivo não contém registros.	ファイルにレコードがありません。
+O arquivo só tem o cabeçalho, nenhum registro para importar.	ファイルにはヘッダーしかなく、インポートするレコードがありません。
+O programa já está usando o banco de modelos padrão.	既に標準テンプレートのデータベースを使用しています。
 O provedor %s exige Token / Chave API.	プロバイダー %s にはトークン / APIキーが必要です。
+O registro atual tem alterações que não foram salvas.	現在のレコードに未保存の変更があります。
 Observação	備考
+Os modelos e registros que você já tem não serão alterados. Continuar?	既存のテンプレートとレコードは変更されません。続行しますか？
+Os registros dos outros modelos não serão alterados.	他のテンプレートのレコードは変更されません。
+Os registros marcados não existem mais. Marque novamente na lista.	選択したレコードは存在しません。一覧で選択し直してください。
+Os seguintes %d modelo(s) serão adicionados ao seu banco:	次の %d 件のテンプレートをデータベースに追加します：
 Outros	その他
 Outubro	10月
 PIX Brazil	PIX ブラジル
@@ -304,6 +362,8 @@ Pimaco A4268 · 4 por folha A4	Pimaco A4268 · A4 4面
 Pimaco Carta 6182 · 14 por folha	Pimaco レター 6182 · 1シート14面
 Porta Serial:	シリアルポート：
 Posologia / Instrução de Uso	用法・用量
+Preencha os campos e clique em Salvar (máx. 255 caracteres por campo)	項目を入力して保存をクリックしてください（各項目 最大255文字）
+Preencha pelo menos um campo antes de salvar o registro.	保存する前に少なくとも1つの項目を入力してください。
 Preferências	環境設定
 Preço de Venda	販売価格
 Preço de Venda *	販売価格 *
@@ -352,11 +412,16 @@ Salvar PNG	PNG 保存
 Salvar Registro	レコード保存
 Salvar imagem PNG	PNG画像を保存
 Salvar na tabela	テーブルに保存
+Salvar o registro (Ctrl+S)	レコードを保存 (Ctrl+S)
 Save	保存
 Saúde	医療・健康
+Se o arquivo já existir, o conteúdo anterior será substituído.	ファイルが既に存在する場合、以前の内容は置き換えられます。
 Selecionar	選択
 Selecionar Dados	データ選択
 Selecionar Tipo de Impressora	プリンターの種類を選択
+Selecione na lista o registro que deseja duplicar.	複製するレコードを一覧から選択してください。
+Selecione na lista o registro que deseja excluir.	削除するレコードを一覧から選択してください。
+Selecione ou crie um modelo antes de trabalhar com os registros.	レコードを扱う前にテンプレートを選択または作成してください。
 Selecione um modelo da lista ou digite o identificador desejado.	一覧からモデルを選択するか、希望のモデルIDを入力してください。
 Sender	差出人
 Senha / ticket portátil 55 mm	55mm モバイル整理券
@@ -372,6 +437,7 @@ Sobre nós	私たちについて
 Sobre nós...	私たちについて...
 Soro e farmácia	輸液・薬局
 Soro e infusão	点滴・輸液
+Substitui os registros deste modelo pelos do arquivo CSV	このテンプレートのレコードをCSVファイルの内容で置き換えます
 Supermercado / Varejo	スーパー・小売
 Supermercado/Saúde: Validade ANVISA RDC 216	食品衛生：消費期限ラベル
 Supermercado: Balança Padaria/Açougue (EAN-13)	スーパー：ベーカリー・精肉計量 (EAN-13)
@@ -385,6 +451,7 @@ Tickets	チケット・値札
 Todas as finalidades	すべての用途
 Todos	すべて
 Todos os direitos reservados a Marcelo Maurin Martins	無断転載を禁ず © Marcelo Maurin Martins
+Todos os modelos padrão já estão no seu banco.	標準テンプレートはすべて既にデータベースにあります。
 Token / Chave API:	トークン / APIキー：
 Transporte biológico	生物学的輸送
 Tubos / comprovante coleta	採血管・採取票

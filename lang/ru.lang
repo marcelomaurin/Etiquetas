@@ -20,13 +20,20 @@
  · visitante / acompanhante	 · посетитель / сопровождающий
  · volumes e destinatário	 · места и получатель
  · volumes e destinatário (100×150 mm)	 · места и получатель (100×150 мм)
+%d de %d registro(s)	%d из %d записей
+%d marcado(s) para imprimir	Отмечено для печати: %d
+%d modelo(s) padrão adicionado(s).	Добавлено стандартных шаблонов: %d.
 %d porta(s) serial(is) detectada(s).	Обнаружено последовательных портов: %d.
+%d registro(s)	Записей: %d
+%d registro(s) exportado(s) para:	Экспортировано записей: %d, файл:
+%s (%d marcados)	%s (отмечено: %d)
 &Cancelar	&Отмена
 &Editar	&Изменить
 &Excluir	&Удалить
 &Fechar	&Закрыть
 &Novo	&Создать
 &Salvar	&Сохранить
+(Somente este modelo. Os outros modelos não são alterados.)	(Только этот шаблон. Другие шаблоны не изменяются.)
 + Abrir Outro	+ Открыть ещё
 0. Modelos	0. Шаблоны
 1  Tipo de impressora	1  Тип принтера
@@ -43,12 +50,17 @@
 < Voltar	< Назад
 A URL / Endpoint deve começar com http:// ou https://.	URL / Конечная точка должна начинаться с http:// или https://.
 A importação do CSV terminou com erros em alguns registros.	Импорт CSV завершён с ошибками в некоторых записях.
+A importação foi cancelada e os dados anteriores do modelo foram mantidos.	Импорт отменён, прежние данные шаблона сохранены.
+ATENÇÃO: os %d registro(s) atuais do modelo "%s" serão APAGADOS antes da importação.	ВНИМАНИЕ: текущие записи (%d) шаблона «%s» будут УДАЛЕНЫ перед импортом.
 Abril	Апрель
 Abrir PDF para conferir e imprimir	Открыть PDF для проверки и печати
 Abrir registros	Открыть записи
 Address:	Адрес:
+Adicionar Modelos Padrão	Добавить стандартные шаблоны
 Agosto	Август
 Ajuda	Справка
+Alterações não salvas	Несохранённые изменения
+Alterações não salvas — clique em Salvar ou Cancelar	Изменения не сохранены — нажмите «Сохранить» или «Отмена»
 Alternar início / tela clássica	Переключить главную / классический вид
 Altura (mm)	Высота (мм)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	В таблицах хранятся записи, используемые для печати каждого шаблона этикеток.
@@ -70,6 +82,7 @@ Buscar modelo de etiqueta...	Поиск шаблона этикетки...
 Buscar modelo...	Поиск шаблона...
 Buscar nos registros...	Поиск по записям...
 CONFIRMAR E IMPRIMIR	ПОДТВЕРДИТЬ И ПЕЧАТЬ
+Cadastrado em %s	Создано: %s
 Cadastro	Создан
 Cadastro de Enderecos (Direct Mail)	Адресная книга (Direct Mail)
 Cadastro de Rotulos / Farmacia	Справочник этикеток / Аптека
@@ -95,10 +108,13 @@ Configuração de IA de Imagem válida (%s / %s).	Настройка ИИ изо
 Configurações	Настройки
 Confirmar Exclusão	Подтвердить удаление
 Confirmar exclusão	Подтвердить удаление
+Confirmar exportação	Подтверждение экспорта
+Confirmar importação	Подтверждение импорта
 Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	Переключить активную базу данных на выбранный язык?
 Conteúdo Digital: QR Code (Manuais e Vídeos)	Цифровой контент: QR-код (инструкции и видео)
 Conteúdo digital	Цифровой контент
 Convencional · Papel A4	Обычный · Бумага A4
+Copia para o seu banco os modelos de exemplo do idioma atual que ainda não existem (certificado, convites, crachá etc.)	Копирует в вашу базу примеры шаблонов текущего языка, которых у вас ещё нет (сертификат, приглашения, бейдж и др.)
 Copiar contato	Копировать контакты
 Cor	Цвет
 Crachá com foto	Бейдж с фото
@@ -110,11 +126,14 @@ Crachá: Visitante / Acompanhante Hospitalar	Бейдж: посетитель / 
 Crachás	Бейджи
 Crachás e identificação	Бейджи и пропуска
 Criar etiqueta  >	Создать этикетку  >
+Criar um novo registro com os valores do atual (Ctrl+D)	Создать новую запись со значениями текущей (Ctrl+D)
+Ctrl+N novo · Ctrl+S salvar · Esc cancelar · Del excluir · Espaço marca/desmarca	Ctrl+N новая · Ctrl+S сохранить · Esc отмена · Del удалить · Пробел отметить
 Código de Barras	Штрихкод
 Código de Barras *	Штрихкод *
 Código de Barras EAN-13	Штрихкод EAN-13
 Código de Barras EAN-13 *	Штрихкод EAN-13 *
 Código de barras	Штрихкоды
+Cópia do registro #%d — ajuste os campos e clique em Salvar	Копия записи #%d — измените поля и нажмите «Сохранить»
 DEL DB	УДАЛИТЬ БД
 DLL Library:	Библиотека DLL:
 DOMINGO	ВОСКРЕСЕНЬЕ
@@ -126,8 +145,13 @@ Data Nasc. / Idade / Sexo	Дата рожд. / Возраст / Пол
 Database Operations:	Операции с БД:
 Database deleted	База данных удалена
 Database not exist!	База данных не существует!
+Defina os rótulos na aba Máscara de Campos.	Задайте метки на вкладке «Маска полей».
+Descartar alterações não salvas (Esc)	Отменить несохранённые изменения (Esc)
 Descrição do Produto	Описание товара
 Descrição do Produto *	Описание товара *
+Deseja LIMPAR agora os registros do modelo "%s" no banco?	ОЧИСТИТЬ сейчас записи шаблона «%s» в базе данных?
+Deseja continuar?	Продолжить?
+Deseja descartar essas alterações?	Отменить эти изменения?
 Desenvolvedor e Contato	Разработчик и контакты
 Desenvolvido por:	Разработчик:
 Desmarcar Todos	Снять выделение
@@ -138,9 +162,11 @@ Dezembro	Декабрь
 Dimensão:	Размер:
 Documento	Документ
 Dose unitária	Единичная доза
+Duplicar	Копировать
 E-mail:	Эл. почта:
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS (рулонный термо)
+Editando registro #%d	Редактирование записи #%d
 Editar Modelo	Редактировать шаблон
 Emissão de Etiquetas — Assistente em 3 Etapas	Печать этикеток — мастер из 3 шагов
 Endereço de Entrega	Адрес доставки
@@ -148,8 +174,12 @@ Envelopes e expedição	Конверты и отправка
 Enviar ZPL à impressora Zebra	Отправить ZPL на принтер Zebra
 Envio / sacola logística	Отправка / пакет
 Envio e despacho	Отправка и доставка
+Erro na importação	Ошибка импорта
 Escolher imagem...	Выбрать картинку...
 Escolher logo...	Выбрать логотип...
+Esta operação não pode ser desfeita.	Это действие нельзя отменить.
+Este modelo não possui registros para exportar.	В этом шаблоне нет записей для экспорта.
+Este modelo não possui registros.	В этом шаблоне нет записей.
 Etiqueta tipo ML (150 × 100 mm)	Этикетка типа ML (150 × 100 мм)
 Etiqueta tipo ML (80 mm)	Этикетка ML (80 мм)
 Etiqueta tipo ML em A4 (150 × 100 mm)	Этикетка типа ML на A4 (150 × 100 мм)
@@ -159,7 +189,11 @@ Etiquetas adesivas com ou sem ribbon	Самоклеящиеся этикетки
 Evento	Событие
 Exame / Material	Анализ / Материал
 Exame laboratorial — 51 × 25 mm	Лабораторный анализ — 51 × 25 мм
+Exclui todos os registros deste modelo (os outros modelos não são alterados)	Удаляет все записи этого шаблона (другие шаблоны не изменяются)
 Excluir	Удалить
+Excluir TODOS os %d registro(s) do modelo "%s"?	Удалить ВСЕ записи (%d) шаблона «%s»?
+Excluir o registro #%d?	Удалить запись #%d?
+Excluir o registro selecionado (Del)	Удалить выбранную запись (Del)
 Exclusivo 55/58 mm · entrega compacta	Только 55/58 мм · компактная доставка
 Exclusivo 55/58 mm · gôndola móvel	Только 55/58 мм · мобильный ценник
 Exclusivo 55/58 mm · pedido portátil	Только 55/58 мм · мобильный заказ
@@ -175,8 +209,10 @@ Exclusivo Ribbon · hemoterapia (100×70 mm)	Только Ribbon · гемоте
 Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	Только Ribbon/Zebra · неонатальный 25 × 285 мм
 Exclusivo Térmica 80 col · cozinha e balcão	Только Термо 80 кол. · кухня и стойка
 Exclusivo Térmica 80 col · recepção e fila	Только Термо 80 кол. · приём и очередь
+Exportar %d registro(s) do modelo "%s" para:	Экспортировать записи (%d) шаблона «%s» в файл:
 Exportar CSV	Экспорт CSV
 Exportar CSV...	Экспорт CSV...
+Exportar registros do modelo para CSV	Экспорт записей шаблона в CSV
 Exportação concluída	Экспорт завершён
 Fail in Import CSV	Ошибка импорта CSV
 Falha ao conectar ao banco de dados	Ошибка подключения к базе данных
@@ -191,6 +227,7 @@ Gerador de Recibos e Modelos	Генератор квитанций и шабло
 Gerador de recibos, receitas e dispensas médicas em A4	Генератор квитанций, рецептов и справок формата A4
 Gerenciar registros — 	Управление записями — 
 Gerenciar todas as tabelas...	Управление всеми таблицами...
+Grava os registros deste modelo em um arquivo CSV	Сохраняет записи этого шаблона в файл CSV
 Grupo Sanguíneo ABO / Fator Rh	Группа крови ABO / Rh
 Hemocomponente	Компонент крови
 Hospital & Farmácia	Больница и аптека
@@ -201,6 +238,7 @@ Idioma	Язык
 Idioma do aplicativo	Язык приложения
 Idioma:	Язык:
 Import Database Options	Параметры импорта БД
+Importar %d registro(s) do arquivo:	Импортировать записи (%d) из файла:
 Importar / Exportar CSV...	Импорт / Экспорт CSV...
 Importar CSV	Импорт CSV
 Importar CSV...	Импорт CSV...
@@ -209,14 +247,21 @@ Importar dados (telas clássicas)	Импорт данных (классичес�
 Importar etiqueta  >	Импорт этикетки  >
 Importar etiqueta original PDF em folha A4	Импорт оригинальной PDF-этикетки на лист A4
 Importar etiqueta original PDF, ZIP ou ZPL	Импорт оригинальной этикетки PDF, ZIP или ZPL
+Importar registros CSV para o modelo	Импорт записей CSV в шаблон
 Importação concluída	Импорт завершён
+Importação concluída: %d registro(s) importado(s), %d registro(s) anterior(es) removido(s).	Импорт завершён: импортировано записей — %d, удалено прежних — %d.
 Importação do CSV de produtos concluída com sucesso.	Импорт CSV товаров успешно завершён.
 Importação do CSV realizada com sucesso.	Импорт CSV выполнен успешно.
 Impressoras	Принтеры
+Imprime os registros marcados na lista. Sem marcações, imprime o registro atual.	Печатает отмеченные в списке записи. Если ничего не отмечено — текущую запись.
+Imprime todos os registros exibidos na lista	Печатает все записи, показанные в списке
 Imprimir	Печать
 Imprimir A4	Печать A4
 Imprimir Direto (POS / ZPL)	Прямая печать (POS / ZPL)
 Imprimir Gráfico (Windows)	Графическая печать (Windows)
+Imprimir Marcados	Печать отмеченных
+Imprimir Marcados (%d)	Печать отмеченных (%d)
+Imprimir Todos	Печать всех
 Informe a descrição do evento.	Введите описание события.
 Informe ou selecione um modelo de IA de Imagem.	Укажите или выберите модель ИИ изображений.
 Inverter seleção	Инвертировать выбор
@@ -231,6 +276,7 @@ Laboratório: Tubo de Coleta / Vacutainer	Лаборатория: пробирк
 Largura (mm)	Ширина (мм)
 Layout CSV not valid!	Недопустимый формат CSV!
 Limpar	Очистить
+Limpar Modelo	Очистить шаблон
 Limpar filtro	Сбросить фильтр
 Limpar tabela	Очистить таблицу
 Linha inicial na folha:	Начальная строка на листе:
@@ -246,6 +292,7 @@ Maio	Май
 Mais ▾	Ещё ▾
 Mala direta	Почтовая рассылка
 Manuais e vídeos · QR Code	Инструкции и видео · QR-код
+Marca para impressão todos os registros exibidos	Отмечает для печати все показанные записи
 Marcar Todos	Выбрать все
 Marcar todos	Выбрать все
 Março	Март
@@ -275,10 +322,21 @@ Novo Evento	Новое событие
 Novo Modelo	Новый шаблон
 Novo Registro	Новая запись
 Novo registro	Новая запись
+Novo registro (Ctrl+N)	Новая запись (Ctrl+N)
+Não foi encontrado o banco de modelos padrão (pasta db do programa).	База стандартных шаблонов не найдена (папка db программы).
 Não foi possível criar a pasta do banco de dados	Не удалось создать папку базы данных
 Não há registros cadastrados para imprimir.	Нет сохранённых записей для печати.
+Não há registros para imprimir.	Нет записей для печати.
+O arquivo não contém registros.	Файл не содержит записей.
+O arquivo só tem o cabeçalho, nenhum registro para importar.	В файле только заголовок, записей для импорта нет.
+O programa já está usando o banco de modelos padrão.	Программа уже использует базу стандартных шаблонов.
 O provedor %s exige Token / Chave API.	Провайдер %s требует токен / API-ключ.
+O registro atual tem alterações que não foram salvas.	В текущей записи есть несохранённые изменения.
 Observação	Примечание
+Os modelos e registros que você já tem não serão alterados. Continuar?	Существующие шаблоны и записи не изменятся. Продолжить?
+Os registros dos outros modelos não serão alterados.	Записи других шаблонов не изменятся.
+Os registros marcados não existem mais. Marque novamente na lista.	Отмеченные записи больше не существуют. Отметьте их в списке заново.
+Os seguintes %d modelo(s) serão adicionados ao seu banco:	В вашу базу будут добавлены шаблоны (%d):
 Outros	Прочее
 Outubro	Октябрь
 PIX Brazil	PIX Бразилия
@@ -304,6 +362,8 @@ Pimaco A4268 · 4 por folha A4	Pimaco A4268 · 4 на листе A4
 Pimaco Carta 6182 · 14 por folha	Pimaco Letter 6182 · 14 на листе
 Porta Serial:	Последовательный порт:
 Posologia / Instrução de Uso	Дозировка / Применение
+Preencha os campos e clique em Salvar (máx. 255 caracteres por campo)	Заполните поля и нажмите «Сохранить» (не более 255 символов в поле)
+Preencha pelo menos um campo antes de salvar o registro.	Заполните хотя бы одно поле перед сохранением записи.
 Preferências	Параметры
 Preço de Venda	Цена продажи
 Preço de Venda *	Цена продажи *
@@ -352,11 +412,16 @@ Salvar PNG	Сохранить PNG
 Salvar Registro	Сохранить запись
 Salvar imagem PNG	Сохранить PNG
 Salvar na tabela	Сохранить в таблицу
+Salvar o registro (Ctrl+S)	Сохранить запись (Ctrl+S)
 Save	Сохранить
 Saúde	Здравоохранение
+Se o arquivo já existir, o conteúdo anterior será substituído.	Если файл уже существует, его содержимое будет заменено.
 Selecionar	Выбрать
 Selecionar Dados	Выбрать данные
 Selecionar Tipo de Impressora	Выбрать тип принтера
+Selecione na lista o registro que deseja duplicar.	Выберите в списке запись для копирования.
+Selecione na lista o registro que deseja excluir.	Выберите в списке запись для удаления.
+Selecione ou crie um modelo antes de trabalhar com os registros.	Выберите или создайте шаблон, прежде чем работать с записями.
 Selecione um modelo da lista ou digite o identificador desejado.	Выберите модель из списка или введите идентификатор вручную.
 Sender	Отправитель
 Senha / ticket portátil 55 mm	Мобильный талон 55 мм
@@ -372,6 +437,7 @@ Sobre nós	О нас
 Sobre nós...	О нас...
 Soro e farmácia	Растворы и аптека
 Soro e infusão	Инфузии и капельницы
+Substitui os registros deste modelo pelos do arquivo CSV	Заменяет записи этого шаблона данными из файла CSV
 Supermercado / Varejo	Супермаркет / Розница
 Supermercado/Saúde: Validade ANVISA RDC 216	Срок годности / санитарный контроль
 Supermercado: Balança Padaria/Açougue (EAN-13)	Супермаркет: весы пекарни/мясной (EAN-13)
@@ -385,6 +451,7 @@ Tickets	Ценники / Этикетки
 Todas as finalidades	Все категории
 Todos	Все
 Todos os direitos reservados a Marcelo Maurin Martins	Все права защищены — Marcelo Maurin Martins
+Todos os modelos padrão já estão no seu banco.	Все стандартные шаблоны уже есть в вашей базе.
 Token / Chave API:	Токен / API-ключ:
 Transporte biológico	Биологический транспорт
 Tubos / comprovante coleta	Пробирки / квитанция

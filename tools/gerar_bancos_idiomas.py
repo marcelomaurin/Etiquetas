@@ -9,6 +9,10 @@ idêntico ao db/etiqueta.db original.
 import os
 import shutil
 import sqlite3
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from modelos_extras import EXTRAS  # noqa: E402  (certificado, convites, crachá etc.)
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_DIR = os.path.join(BASE_DIR, "db")
@@ -971,7 +975,7 @@ def build_db(lang: str) -> None:
         # Atualiza modelos de nota e seus dados de exemplo
         cur.execute("DELETE FROM nota_dados")
         cur.execute("DELETE FROM nota")
-        for idx, (nome, html, rotulos, valores) in enumerate(TEMPLATES[lang], start=1):
+        for idx, (nome, html, rotulos, valores) in enumerate(TEMPLATES[lang] + EXTRAS[lang], start=1):
             r_cols = ", ".join(f"rotulo{i:02d}" for i in range(1, len(rotulos) + 1))
             r_qs = ", ".join("?" for _ in rotulos)
             cur.execute(

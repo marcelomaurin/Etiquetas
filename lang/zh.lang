@@ -20,13 +20,20 @@
  · visitante / acompanhante	 · 访客 / 陪护
  · volumes e destinatário	 · 包裹与收件人
  · volumes e destinatário (100×150 mm)	 · 包裹与收件人 (100×150 mm)
+%d de %d registro(s)	%d / %d 条记录
+%d marcado(s) para imprimir	已勾选 %d 条待打印
+%d modelo(s) padrão adicionado(s).	已添加 %d 个默认模板。
 %d porta(s) serial(is) detectada(s).	检测到 %d 个串口。
+%d registro(s)	%d 条记录
+%d registro(s) exportado(s) para:	已导出 %d 条记录到：
+%s (%d marcados)	%s（已勾选 %d 条）
 &Cancelar	取消(&C)
 &Editar	编辑(&E)
 &Excluir	删除(&D)
 &Fechar	关闭(&C)
 &Novo	新建(&N)
 &Salvar	保存(&S)
+(Somente este modelo. Os outros modelos não são alterados.)	（仅此模板，其他模板不受影响。）
 + Abrir Outro	+ 打开另一个
 0. Modelos	0. 模板
 1  Tipo de impressora	1  打印机类型
@@ -43,12 +50,17 @@
 < Voltar	< 上一步
 A URL / Endpoint deve começar com http:// ou https://.	URL / 接口地址必须以 http:// 或 https:// 开头。
 A importação do CSV terminou com erros em alguns registros.	CSV 导入完成，但部分记录出错。
+A importação foi cancelada e os dados anteriores do modelo foram mantidos.	导入已取消，模板原有数据已保留。
+ATENÇÃO: os %d registro(s) atuais do modelo "%s" serão APAGADOS antes da importação.	注意：导入前将删除模板“%1:s”当前的 %0:d 条记录。
 Abril	四月
 Abrir PDF para conferir e imprimir	打开 PDF 核对并打印
 Abrir registros	打开记录
 Address:	地址：
+Adicionar Modelos Padrão	添加默认模板
 Agosto	八月
 Ajuda	帮助
+Alterações não salvas	未保存的修改
+Alterações não salvas — clique em Salvar ou Cancelar	有未保存的修改 — 请点击保存或取消
 Alternar início / tela clássica	切换首页 / 经典视图
 Altura (mm)	高度 (mm)
 As tabelas guardam os registros usados na emissão de cada modelo de etiqueta.	数据表保存用于打印各类标签模板的记录。
@@ -70,6 +82,7 @@ Buscar modelo de etiqueta...	搜索标签模板...
 Buscar modelo...	搜索模板...
 Buscar nos registros...	在记录中搜索...
 CONFIRMAR E IMPRIMIR	确认并打印
+Cadastrado em %s	创建于 %s
 Cadastro	创建时间
 Cadastro de Enderecos (Direct Mail)	地址簿（直邮）
 Cadastro de Rotulos / Farmacia	标签 / 药房管理
@@ -95,10 +108,13 @@ Configuração de IA de Imagem válida (%s / %s).	AI 图像配置有效（%s / %
 Configurações	设置
 Confirmar Exclusão	确认删除
 Confirmar exclusão	确认删除
+Confirmar exportação	确认导出
+Confirmar importação	确认导入
 Confirme a troca do idioma do banco de dados para o novo idioma selecionado?	是否将当前数据库切换为所选语言版本？
 Conteúdo Digital: QR Code (Manuais e Vídeos)	数字内容：二维码（手册与视频）
 Conteúdo digital	数字内容
 Convencional · Papel A4	常规 · A4 纸
+Copia para o seu banco os modelos de exemplo do idioma atual que ainda não existem (certificado, convites, crachá etc.)	将当前语言中您尚未拥有的示例模板（证书、请柬、胸卡等）复制到您的数据库
 Copiar contato	复制联系方式
 Cor	颜色
 Crachá com foto	带照片工牌
@@ -110,11 +126,14 @@ Crachá: Visitante / Acompanhante Hospitalar	工牌：访客 / 陪护证
 Crachás	工牌 / 证件
 Crachás e identificação	工牌与身份标识
 Criar etiqueta  >	创建标签  >
+Criar um novo registro com os valores do atual (Ctrl+D)	以当前值新建记录 (Ctrl+D)
+Ctrl+N novo · Ctrl+S salvar · Esc cancelar · Del excluir · Espaço marca/desmarca	Ctrl+N 新建 · Ctrl+S 保存 · Esc 取消 · Del 删除 · 空格 勾选/取消
 Código de Barras	条形码
 Código de Barras *	条形码 *
 Código de Barras EAN-13	EAN-13 条形码
 Código de Barras EAN-13 *	EAN-13 条形码 *
 Código de barras	条形码
+Cópia do registro #%d — ajuste os campos e clique em Salvar	记录 #%d 的副本 — 修改字段后点击保存
 DEL DB	删除数据库
 DLL Library:	DLL 库：
 DOMINGO	星期日
@@ -126,8 +145,13 @@ Data Nasc. / Idade / Sexo	出生日期 / 年龄 / 性别
 Database Operations:	数据库操作：
 Database deleted	数据库已删除
 Database not exist!	数据库不存在！
+Defina os rótulos na aba Máscara de Campos.	请在“字段模板”页签中定义标签。
+Descartar alterações não salvas (Esc)	放弃未保存的修改 (Esc)
 Descrição do Produto	产品描述
 Descrição do Produto *	产品描述 *
+Deseja LIMPAR agora os registros do modelo "%s" no banco?	是否立即清空数据库中模板“%s”的记录？
+Deseja continuar?	是否继续？
+Deseja descartar essas alterações?	是否放弃这些修改？
 Desenvolvedor e Contato	开发者与联系方式
 Desenvolvido por:	开发者：
 Desmarcar Todos	取消全选
@@ -138,9 +162,11 @@ Dezembro	十二月
 Dimensão:	尺寸：
 Documento	证件号
 Dose unitária	单剂量
+Duplicar	复制
 E-mail:	电子邮箱：
 EPL (Zebra / Eltron)	EPL (Zebra / Eltron)
 ESC/POS (térmica de bobina)	ESC/POS（热敏纸卷）
+Editando registro #%d	正在编辑记录 #%d
 Editar Modelo	编辑模板
 Emissão de Etiquetas — Assistente em 3 Etapas	标签打印 — 3步向导
 Endereço de Entrega	收货地址
@@ -148,8 +174,12 @@ Envelopes e expedição	信封与发货
 Enviar ZPL à impressora Zebra	发送 ZPL 到 Zebra 打印机
 Envio / sacola logística	发货 / 物流袋
 Envio e despacho	发货与配送
+Erro na importação	导入错误
 Escolher imagem...	选择图片...
 Escolher logo...	选择徽标...
+Esta operação não pode ser desfeita.	此操作无法撤销。
+Este modelo não possui registros para exportar.	此模板没有可导出的记录。
+Este modelo não possui registros.	此模板没有记录。
 Etiqueta tipo ML (150 × 100 mm)	ML 快递标签 (150 × 100 mm)
 Etiqueta tipo ML (80 mm)	ML 标签 (80 mm)
 Etiqueta tipo ML em A4 (150 × 100 mm)	A4 纸 ML 标签 (150 × 100 mm)
@@ -159,7 +189,11 @@ Etiquetas adesivas com ou sem ribbon	带或不带碳带的不干胶标签
 Evento	事件
 Exame / Material	检验项目 / 样本
 Exame laboratorial — 51 × 25 mm	实验室检验 — 51 × 25 mm
+Exclui todos os registros deste modelo (os outros modelos não são alterados)	删除此模板的全部记录（其他模板不受影响）
 Excluir	删除
+Excluir TODOS os %d registro(s) do modelo "%s"?	删除模板“%1:s”的全部 %0:d 条记录？
+Excluir o registro #%d?	删除记录 #%d？
+Excluir o registro selecionado (Del)	删除所选记录 (Del)
 Exclusivo 55/58 mm · entrega compacta	仅55/58mm · 紧凑配送
 Exclusivo 55/58 mm · gôndola móvel	仅55/58mm · 移动货架
 Exclusivo 55/58 mm · pedido portátil	仅55/58mm · 便携点单
@@ -175,8 +209,10 @@ Exclusivo Ribbon · hemoterapia (100×70 mm)	仅碳带 · 输血科 (100×70 mm)
 Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm	仅碳带/Zebra · 新生儿 25 × 285 mm
 Exclusivo Térmica 80 col · cozinha e balcão	仅80列热敏 · 厨房与柜台
 Exclusivo Térmica 80 col · recepção e fila	仅80列热敏 · 接待与排队
+Exportar %d registro(s) do modelo "%s" para:	将模板“%1:s”的 %0:d 条记录导出到：
 Exportar CSV	导出 CSV
 Exportar CSV...	导出 CSV...
+Exportar registros do modelo para CSV	将模板记录导出为 CSV
 Exportação concluída	导出完成
 Fail in Import CSV	CSV 导入失败
 Falha ao conectar ao banco de dados	连接数据库失败
@@ -191,6 +227,7 @@ Gerador de Recibos e Modelos	收据与模板生成器
 Gerador de recibos, receitas e dispensas médicas em A4	A4 收据、处方和医疗证明生成器
 Gerenciar registros — 	管理记录 — 
 Gerenciar todas as tabelas...	管理所有数据表...
+Grava os registros deste modelo em um arquivo CSV	将此模板的记录保存为 CSV 文件
 Grupo Sanguíneo ABO / Fator Rh	ABO血型 / Rh因子
 Hemocomponente	血液成分
 Hospital & Farmácia	医院与药房
@@ -201,6 +238,7 @@ Idioma	语言
 Idioma do aplicativo	应用语言
 Idioma:	语言：
 Import Database Options	导入数据库选项
+Importar %d registro(s) do arquivo:	从文件导入 %d 条记录：
 Importar / Exportar CSV...	导入 / 导出 CSV...
 Importar CSV	导入 CSV
 Importar CSV...	导入 CSV...
@@ -209,14 +247,21 @@ Importar dados (telas clássicas)	导入数据（经典界面）
 Importar etiqueta  >	导入标签  >
 Importar etiqueta original PDF em folha A4	导入 A4 纸上的原始 PDF 标签
 Importar etiqueta original PDF, ZIP ou ZPL	导入原始 PDF、ZIP 或 ZPL 标签
+Importar registros CSV para o modelo	将 CSV 记录导入模板
 Importação concluída	导入完成
+Importação concluída: %d registro(s) importado(s), %d registro(s) anterior(es) removido(s).	导入完成：已导入 %d 条记录，已删除原有 %d 条记录。
 Importação do CSV de produtos concluída com sucesso.	产品 CSV 导入成功。
 Importação do CSV realizada com sucesso.	CSV 导入成功。
 Impressoras	打印机
+Imprime os registros marcados na lista. Sem marcações, imprime o registro atual.	打印列表中已勾选的记录；未勾选时打印当前记录。
+Imprime todos os registros exibidos na lista	打印列表中显示的全部记录
 Imprimir	打印
 Imprimir A4	打印 A4
 Imprimir Direto (POS / ZPL)	直接打印 (POS / ZPL)
 Imprimir Gráfico (Windows)	图形打印 (Windows)
+Imprimir Marcados	打印已勾选
+Imprimir Marcados (%d)	打印已勾选 (%d)
+Imprimir Todos	全部打印
 Informe a descrição do evento.	请输入日程描述。
 Informe ou selecione um modelo de IA de Imagem.	请输入或选择一个 AI 图像模型。
 Inverter seleção	反选
@@ -231,6 +276,7 @@ Laboratório: Tubo de Coleta / Vacutainer	实验室：采血管
 Largura (mm)	宽度 (mm)
 Layout CSV not valid!	CSV 格式无效！
 Limpar	清空
+Limpar Modelo	清空模板
 Limpar filtro	清除筛选
 Limpar tabela	清空表
 Linha inicial na folha:	纸张起始行：
@@ -246,6 +292,7 @@ Maio	五月
 Mais ▾	更多 ▾
 Mala direta	直邮地址标签
 Manuais e vídeos · QR Code	手册与视频 · 二维码
+Marca para impressão todos os registros exibidos	勾选所有显示的记录以便打印
 Marcar Todos	全选
 Marcar todos	全选
 Março	三月
@@ -275,10 +322,21 @@ Novo Evento	新建日程
 Novo Modelo	新建模板
 Novo Registro	新建记录
 Novo registro	新建记录
+Novo registro (Ctrl+N)	新建记录 (Ctrl+N)
+Não foi encontrado o banco de modelos padrão (pasta db do programa).	未找到默认模板数据库（程序的 db 文件夹）。
 Não foi possível criar a pasta do banco de dados	无法创建数据库文件夹
 Não há registros cadastrados para imprimir.	没有可打印的记录。
+Não há registros para imprimir.	没有可打印的记录。
+O arquivo não contém registros.	文件中没有记录。
+O arquivo só tem o cabeçalho, nenhum registro para importar.	文件只有表头，没有可导入的记录。
+O programa já está usando o banco de modelos padrão.	程序已在使用默认模板数据库。
 O provedor %s exige Token / Chave API.	提供商 %s 需要令牌 / API 密钥。
+O registro atual tem alterações que não foram salvas.	当前记录有未保存的修改。
 Observação	备注
+Os modelos e registros que você já tem não serão alterados. Continuar?	您现有的模板和记录不会被修改。是否继续？
+Os registros dos outros modelos não serão alterados.	其他模板的记录不会改变。
+Os registros marcados não existem mais. Marque novamente na lista.	已勾选的记录不存在，请在列表中重新勾选。
+Os seguintes %d modelo(s) serão adicionados ao seu banco:	以下 %d 个模板将添加到您的数据库：
 Outros	其他
 Outubro	十月
 PIX Brazil	PIX 巴西
@@ -304,6 +362,8 @@ Pimaco A4268 · 4 por folha A4	Pimaco A4268 · 每张A4纸4枚
 Pimaco Carta 6182 · 14 por folha	Pimaco Letter 6182 · 每页14枚
 Porta Serial:	串口：
 Posologia / Instrução de Uso	用法用量
+Preencha os campos e clique em Salvar (máx. 255 caracteres por campo)	填写字段后点击保存（每个字段最多 255 个字符）
+Preencha pelo menos um campo antes de salvar o registro.	保存前请至少填写一个字段。
 Preferências	首选项
 Preço de Venda	销售价格
 Preço de Venda *	销售价格 *
@@ -352,11 +412,16 @@ Salvar PNG	保存 PNG
 Salvar Registro	保存记录
 Salvar imagem PNG	保存 PNG 图片
 Salvar na tabela	保存到数据表
+Salvar o registro (Ctrl+S)	保存记录 (Ctrl+S)
 Save	保存
 Saúde	医疗健康
+Se o arquivo já existir, o conteúdo anterior será substituído.	如果文件已存在，原内容将被替换。
 Selecionar	选择
 Selecionar Dados	选择数据
 Selecionar Tipo de Impressora	选择打印机类型
+Selecione na lista o registro que deseja duplicar.	请在列表中选择要复制的记录。
+Selecione na lista o registro que deseja excluir.	请在列表中选择要删除的记录。
+Selecione ou crie um modelo antes de trabalhar com os registros.	请先选择或创建模板，再处理记录。
 Selecione um modelo da lista ou digite o identificador desejado.	请从列表中选择模型或输入所需的模型标识符。
 Sender	发件人
 Senha / ticket portátil 55 mm	55mm 便携叫号单
@@ -372,6 +437,7 @@ Sobre nós	关于我们
 Sobre nós...	关于我们...
 Soro e farmácia	输液与药房
 Soro e infusão	输液与药液
+Substitui os registros deste modelo pelos do arquivo CSV	用 CSV 文件中的记录替换此模板的记录
 Supermercado / Varejo	超市 / 零售
 Supermercado/Saúde: Validade ANVISA RDC 216	超市/卫生：保质期标签
 Supermercado: Balança Padaria/Açougue (EAN-13)	超市：烘焙/肉类秤签 (EAN-13)
@@ -385,6 +451,7 @@ Tickets	价签 / 小票
 Todas as finalidades	全部分类
 Todos	全部
 Todos os direitos reservados a Marcelo Maurin Martins	版权所有 © Marcelo Maurin Martins
+Todos os modelos padrão já estão no seu banco.	所有默认模板均已在您的数据库中。
 Token / Chave API:	令牌 / API 密钥：
 Transporte biológico	生物样本运输
 Tubos / comprovante coleta	采血管 / 采集凭证

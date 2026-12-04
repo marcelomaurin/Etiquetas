@@ -66,11 +66,11 @@ type
     function ImportReportDS(): boolean;
     function ImportEderecoDS(): boolean;
     function ImportEtqLabDS(): boolean;
-    function FindTemplateDatabase(const AIdioma: string = ''): string;
     function ResolveSQLiteLibrary(): string;
     procedure EnsureSchema();
 
   public
+    function FindTemplateDatabase(const AIdioma: string = ''): string;
     function EnsureLocalDatabase(const ADestino: string = ''; const AIdioma: string = ''): boolean;
     function TrocarBancoParaIdioma(const AIdioma: string; Forcar: Boolean = False): boolean;
     procedure opendb();

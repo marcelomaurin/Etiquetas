@@ -1,5 +1,40 @@
 # Histórico de versões — Etiquetas
 
+## Não lançado
+
+- **Gerador de Recibos A4 — aba "3. Dados do Modelo (CRUD)" (`src/notarecibo.pas`):**
+  - Layout no padrão de CRUD: barra de ferramentas (Novo, Salvar, Cancelar, Excluir,
+    Duplicar | Imprimir Marcados, Imprimir Todos | Exportar CSV, Importar CSV,
+    Limpar Modelo), lista com pesquisa à esquerda, formulário com cabeçalho
+    ("Novo registro" / "Editando registro #N") e botões Salvar/Cancelar à direita,
+    barra de status com total de registros, marcados e atalhos
+    (Ctrl+N, Ctrl+S, Ctrl+D, Esc, Del, Espaço). Screenshot: `img/screens/recibos-crud.png`.
+  - Controle de alterações: Salvar/Cancelar só ficam ativos quando há alteração e o
+    programa pergunta antes de descartar edições não salvas. Depois de salvar, o
+    registro salvo continua selecionado. Excluir/alterar só atuam no modelo atual.
+  - **Impressão seletiva:** coluna de caixas de marcação na lista (clique no
+    cabeçalho marca/desmarca todos) e botões Marcar todos / Desmarcar todos.
+    "Imprimir Marcados (N)" imprime só os escolhidos, mesmo os ocultos pela pesquisa.
+  - **Exportar CSV:** grava os registros do modelo (UTF-8 com BOM, separador `;`,
+    cabeçalho com os rótulos), com confirmação; ao final pergunta se deve limpar
+    os registros do modelo (padrão: Não).
+  - **Importar CSV:** detecta `;`, `,` ou TAB, aceita campos entre aspas (inclusive
+    com quebra de linha), arquivos UTF-8 ou ANSI, cabeçalho por rótulo ou
+    `colunaNN` (sem cabeçalho, por posição). Após confirmação, **apaga somente os
+    registros do modelo atual** e importa em uma transação (em caso de erro nada é
+    alterado). Os registros dos outros modelos são mantidos.
+- **Novos modelos A4 nos 10 bancos de idioma (`db/etiqueta*.db`):** Certificado de
+  Conclusão de Curso, Convite de Casamento, Convite de Evento, Crachá de Evento,
+  Vale-Presente, Carta de Recomendação, Diploma de Menção Honrosa e Ficha de
+  Cadastro de Cliente, traduzidos (nome, texto, rótulos e exemplo) em pt, en, es,
+  ru, ar, fr, de, hi, zh e ja. Fonte: `tools/modelos_extras.py`; aplicados com
+  `tools/adicionar_modelos_extras.py` e incluídos em `tools/gerar_bancos_idiomas.py`.
+- **Botão "Adicionar Modelos Padrão" (aba 0. Modelos):** copia para o banco do
+  usuário (já instalado em `C:\db`) os modelos do idioma atual que ainda não
+  existem, sem alterar os modelos e registros existentes.
+- **Traduções (`tools/lang_recibos.py`, `lang/*.lang`):** todos os textos novos da tela
+  traduzidos nos 10 idiomas.
+
 ## 0131 — 03/12/2026
 
 Instalador: `bin/setup_etiquetas_0131.exe`.
