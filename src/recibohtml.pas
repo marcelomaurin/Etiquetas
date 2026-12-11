@@ -14,6 +14,7 @@ type
     Nome: string;
     Texto: string;
     Rotulos: array[1..20] of string;
+    Orientacao: string;
     DtCad: string;
   end;
 

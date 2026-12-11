@@ -32,6 +32,8 @@ type
     { Topo - Gerenciador de Modelos }
     FPainelTopo: TPanel;
     FComboModelos: TComboBox;
+    FLblOrientacao: TLabel;
+    FComboOrientacao: TComboBox;
     FBtnNovoModelo: TButton;
     FBtnSalvarModelo: TButton;
     FBtnRenomearModelo: TButton;
@@ -154,10 +156,13 @@ type
     procedure EnvolverSelecaoHtml(const TagAbre, TagFecha: string);
     procedure InserirNoCursorHtml(const Texto: string);
     procedure InserirTagImagemDialog;
+    function OrientacaoPaisagem: Boolean;
+    procedure DimensoesPaginaAtual(out LargPx, AltPx: Integer);
     procedure AtualizarPrevia;
 
     { Eventos }
     procedure ComboModelosChange(Sender: TObject);
+    procedure ComboOrientacaoChange(Sender: TObject);
     procedure BtnNovoModeloClick(Sender: TObject);
     procedure BtnSalvarModeloClick(Sender: TObject);
     procedure BtnRenomearModeloClick(Sender: TObject);
@@ -614,7 +619,7 @@ begin
   FPainelTopo := TPanel.Create(Self);
   FPainelTopo.Parent := Self;
   FPainelTopo.Align := alTop;
-  FPainelTopo.Height := 52;
+  FPainelTopo.Height := 82;
   FPainelTopo.BevelOuter := bvNone;
   FPainelTopo.Color := $00F4F4F4;
 
@@ -697,6 +702,24 @@ begin
   FBtnImprimirA4.Height := 28;
   FBtnImprimirA4.Caption := 'Imprimir A4';
   FBtnImprimirA4.OnClick := @BtnImprimirA4Click;
+
+  FLblOrientacao := TLabel.Create(FPainelTopo);
+  FLblOrientacao.Parent := FPainelTopo;
+  FLblOrientacao.Left := 12;
+  FLblOrientacao.Top := 49;
+  FLblOrientacao.Caption := Tr('Orientação do papel:');
+  FLblOrientacao.Font.Style := [fsBold];
+
+  FComboOrientacao := TComboBox.Create(FPainelTopo);
+  FComboOrientacao.Parent := FPainelTopo;
+  FComboOrientacao.Left := 148;
+  FComboOrientacao.Top := 45;
+  FComboOrientacao.Width := 170;
+  FComboOrientacao.Style := csDropDownList;
+  FComboOrientacao.Items.Add(Tr('Vertical (Retrato)'));
+  FComboOrientacao.Items.Add(Tr('Horizontal (Paisagem)'));
+  FComboOrientacao.ItemIndex := 0;
+  FComboOrientacao.OnChange := @ComboOrientacaoChange;
 end;
 
 procedure TfrmNotaRecibo.ConstruirAbaEditor;
@@ -1130,6 +1153,15 @@ begin
     FModeloAtual.Id := Q.FieldByName('id').AsLargeInt;
     FModeloAtual.Nome := Q.FieldByName('nome').AsString;
     FModeloAtual.Texto := Q.FieldByName('texto').AsString;
+    if Q.FindField('orientacao') <> nil then
+      FModeloAtual.Orientacao := UpperCase(Trim(Q.FieldByName('orientacao').AsString))
+    else
+      FModeloAtual.Orientacao := 'V';
+    if (FModeloAtual.Orientacao <> 'H') and (FModeloAtual.Orientacao <> 'HORIZONTAL') and
+       (FModeloAtual.Orientacao <> 'PAISAGEM') then
+      FModeloAtual.Orientacao := 'V'
+    else
+      FModeloAtual.Orientacao := 'H';
     FModeloAtual.DtCad := Q.FieldByName('dtcad').AsString;
     for I := 1 to 20 do
       FModeloAtual.Rotulos[I] := Trim(Q.FieldByName(Format('rotulo%.2d', [I])).AsString);
@@ -1141,6 +1173,10 @@ begin
   FCarregando := True;
   try
     FEditorHtml.Lines.Text := FModeloAtual.Texto;
+    if SameText(FModeloAtual.Orientacao, 'H') then
+      FComboOrientacao.ItemIndex := 1
+    else
+      FComboOrientacao.ItemIndex := 0;
     AtualizarCamposMascara;
     AtualizarBotoesTags;
     AtualizarColunasECamposDados;
@@ -1164,10 +1200,14 @@ begin
   if not Assigned(Conn) then Exit;
 
   FModeloAtual.Texto := FEditorHtml.Lines.Text;
+  if FComboOrientacao.ItemIndex = 1 then
+    FModeloAtual.Orientacao := 'H'
+  else
+    FModeloAtual.Orientacao := 'V';
   for I := 1 to 20 do
     FModeloAtual.Rotulos[I] := Trim(FEditsRotulos[I].Text);
 
-  SQL := 'UPDATE nota SET nome = :nome, texto = :texto';
+  SQL := 'UPDATE nota SET nome = :nome, texto = :texto, orientacao = :orientacao';
   for I := 1 to 20 do
     SQL := SQL + Format(', rotulo%.2d = :r%d', [I, I]);
   SQL := SQL + ' WHERE id = :id';
@@ -1178,6 +1218,7 @@ begin
     Q.SQL.Text := SQL;
     Q.ParamByName('nome').AsString := FModeloAtual.Nome;
     Q.ParamByName('texto').AsString := FModeloAtual.Texto;
+    Q.ParamByName('orientacao').AsString := FModeloAtual.Orientacao;
     for I := 1 to 20 do
       Q.ParamByName('r' + IntToStr(I)).AsString := FModeloAtual.Rotulos[I];
     Q.ParamByName('id').AsLargeInt := FModeloAtual.Id;
@@ -1683,20 +1724,58 @@ begin
   end;
 end;
 
+function TfrmNotaRecibo.OrientacaoPaisagem: Boolean;
+begin
+  Result := SameText(FModeloAtual.Orientacao, 'H') or
+    (Assigned(FComboOrientacao) and (FComboOrientacao.ItemIndex = 1));
+end;
+
+procedure TfrmNotaRecibo.DimensoesPaginaAtual(out LargPx, AltPx: Integer);
+begin
+  if OrientacaoPaisagem then
+  begin
+    LargPx := A4_ALTURA_PX;
+    AltPx := A4_LARGURA_PX;
+  end
+  else
+  begin
+    LargPx := A4_LARGURA_PX;
+    AltPx := A4_ALTURA_PX;
+  end;
+end;
+
 procedure TfrmNotaRecibo.AtualizarPrevia;
 var
   Dado: TDadoNota;
-  HtmlFinal: string;
+  HtmlFinal, OrientStr: string;
   Paginas: TFPList;
+  LargPx, AltPx: Integer;
 begin
   Dado := ObterDadoAtualOuVazio;
-  if Dado.Id > 0 then
-    FLblInfoPrevia.Caption := Format(' Prévia visual A4 (com dados do registro #%d)', [Dado.Id])
+  if OrientacaoPaisagem then
+    OrientStr := Tr('Horizontal')
   else
-    FLblInfoPrevia.Caption := ' Prévia visual A4 (tags de exemplo)';
+    OrientStr := Tr('Vertical');
 
+  if Dado.Id > 0 then
+    FLblInfoPrevia.Caption := Format(' Prévia visual A4 %s (com dados do registro #%d)', [OrientStr, Dado.Id])
+  else
+    FLblInfoPrevia.Caption := Format(' Prévia visual A4 %s (tags de exemplo)', [OrientStr]);
+
+  if OrientacaoPaisagem then
+  begin
+    FImgPrevia.Width := 735;
+    FImgPrevia.Height := 520;
+  end
+  else
+  begin
+    FImgPrevia.Width := 520;
+    FImgPrevia.Height := 735;
+  end;
+
+  DimensoesPaginaAtual(LargPx, AltPx);
   HtmlFinal := SubstituirTagsNota(FEditorHtml.Lines.Text, FModeloAtual, Dado, True);
-  Paginas := RenderizarHtmlPaginas(HtmlFinal, A4_LARGURA_PX, A4_ALTURA_PX, A4_MARGEM_PX, A4_FONTE_PX);
+  Paginas := RenderizarHtmlPaginas(HtmlFinal, LargPx, AltPx, A4_MARGEM_PX, A4_FONTE_PX);
   try
     if Paginas.Count > 0 then
       FImgPrevia.Picture.Bitmap.Assign(TBitmap(Paginas[0]));
@@ -1712,6 +1791,16 @@ begin
   if FCarregando or (FComboModelos.ItemIndex < 0) then Exit;
   NotaId := PtrInt(FComboModelos.Items.Objects[FComboModelos.ItemIndex]);
   CarregarModelo(NotaId);
+end;
+
+procedure TfrmNotaRecibo.ComboOrientacaoChange(Sender: TObject);
+begin
+  if FCarregando then Exit;
+  if FComboOrientacao.ItemIndex = 1 then
+    FModeloAtual.Orientacao := 'H'
+  else
+    FModeloAtual.Orientacao := 'V';
+  AtualizarPrevia;
 end;
 
 procedure TfrmNotaRecibo.BtnNovoModeloClick(Sender: TObject);
@@ -1748,12 +1837,14 @@ var
   Dado: TDadoNota;
   HtmlFinal: string;
   Paginas: TFPList;
+  LargPx, AltPx: Integer;
 begin
   Dado := ObterDadoAtualOuVazio;
+  DimensoesPaginaAtual(LargPx, AltPx);
   HtmlFinal := SubstituirTagsNota(FEditorHtml.Lines.Text, FModeloAtual, Dado, True);
-  Paginas := RenderizarHtmlPaginas(HtmlFinal, A4_LARGURA_PX, A4_ALTURA_PX, A4_MARGEM_PX, A4_FONTE_PX);
+  Paginas := RenderizarHtmlPaginas(HtmlFinal, LargPx, AltPx, A4_MARGEM_PX, A4_FONTE_PX);
   try
-    ImprimirPaginasFortes(Self, Paginas, FModeloAtual.Nome, True);
+    ImprimirPaginasFortes(Self, Paginas, FModeloAtual.Nome, True, OrientacaoPaisagem);
   finally
     LiberarPaginasBitmap(Paginas);
   end;
@@ -1764,12 +1855,14 @@ var
   Dado: TDadoNota;
   HtmlFinal: string;
   Paginas: TFPList;
+  LargPx, AltPx: Integer;
 begin
   Dado := ObterDadoAtualOuVazio;
+  DimensoesPaginaAtual(LargPx, AltPx);
   HtmlFinal := SubstituirTagsNota(FEditorHtml.Lines.Text, FModeloAtual, Dado, True);
-  Paginas := RenderizarHtmlPaginas(HtmlFinal, A4_LARGURA_PX, A4_ALTURA_PX, A4_MARGEM_PX, A4_FONTE_PX);
+  Paginas := RenderizarHtmlPaginas(HtmlFinal, LargPx, AltPx, A4_MARGEM_PX, A4_FONTE_PX);
   try
-    ImprimirPaginasFortes(Self, Paginas, FModeloAtual.Nome, False);
+    ImprimirPaginasFortes(Self, Paginas, FModeloAtual.Nome, False, OrientacaoPaisagem);
   finally
     LiberarPaginasBitmap(Paginas);
   end;
@@ -1960,7 +2053,7 @@ end;
 procedure TfrmNotaRecibo.ImprimirListaDados(const Lista: TDadosNotaArray; const Titulo: string);
 var
   TodasPaginas, PaginasReg: TFPList;
-  I, J: Integer;
+  I, J, LargPx, AltPx: Integer;
   HtmlFinal: string;
 begin
   if Length(Lista) = 0 then
@@ -1969,12 +2062,13 @@ begin
     Exit;
   end;
 
+  DimensoesPaginaAtual(LargPx, AltPx);
   TodasPaginas := TFPList.Create;
   try
     for I := 0 to High(Lista) do
     begin
       HtmlFinal := SubstituirTagsNota(FEditorHtml.Lines.Text, FModeloAtual, Lista[I], False);
-      PaginasReg := RenderizarHtmlPaginas(HtmlFinal, A4_LARGURA_PX, A4_ALTURA_PX, A4_MARGEM_PX, A4_FONTE_PX);
+      PaginasReg := RenderizarHtmlPaginas(HtmlFinal, LargPx, AltPx, A4_MARGEM_PX, A4_FONTE_PX);
       try
         for J := 0 to PaginasReg.Count - 1 do
           TodasPaginas.Add(PaginasReg[J]);
@@ -1982,7 +2076,7 @@ begin
         PaginasReg.Free; { Os bitmaps foram transferidos para TodasPaginas }
       end;
     end;
-    ImprimirPaginasFortes(Self, TodasPaginas, Titulo, True);
+    ImprimirPaginasFortes(Self, TodasPaginas, Titulo, True, OrientacaoPaisagem);
   finally
     LiberarPaginasBitmap(TodasPaginas);
   end;

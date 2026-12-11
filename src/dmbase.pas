@@ -320,6 +320,7 @@ const
     '  rotulo06 VARCHAR(20), rotulo07 VARCHAR(20), rotulo08 VARCHAR(20), rotulo09 VARCHAR(20), rotulo10 VARCHAR(20),' +
     '  rotulo11 VARCHAR(20), rotulo12 VARCHAR(20), rotulo13 VARCHAR(20), rotulo14 VARCHAR(20), rotulo15 VARCHAR(20),' +
     '  rotulo16 VARCHAR(20), rotulo17 VARCHAR(20), rotulo18 VARCHAR(20), rotulo19 VARCHAR(20), rotulo20 VARCHAR(20),' +
+    '  orientacao VARCHAR(10) DEFAULT ''V'',' +
     '  dtcad TEXT' +
     ')',
     'CREATE TABLE IF NOT EXISTS nota_dados (' +
@@ -344,6 +345,7 @@ const
 var
   Q: TZQuery;
   I: Integer;
+  TemOrientacao: Boolean;
 begin
   if not zcon.Connected then
     Exit;
@@ -356,6 +358,25 @@ begin
     for I := Low(DDLSelecao) to High(DDLSelecao) do
     begin
       Q.SQL.Text := DDLSelecao[I];
+      Q.ExecSQL;
+    end;
+
+    TemOrientacao := False;
+    Q.SQL.Text := 'PRAGMA table_info(nota)';
+    Q.Open;
+    while not Q.EOF do
+    begin
+      if SameText(Q.FieldByName('name').AsString, 'orientacao') then
+      begin
+        TemOrientacao := True;
+        Break;
+      end;
+      Q.Next;
+    end;
+    Q.Close;
+    if not TemOrientacao then
+    begin
+      Q.SQL.Text := 'ALTER TABLE nota ADD COLUMN orientacao VARCHAR(10) DEFAULT ''V''';
       Q.ExecSQL;
     end;
   finally
