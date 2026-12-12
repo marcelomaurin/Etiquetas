@@ -283,7 +283,7 @@ end;
 
 procedure TdmBase.EnsureSchema();
 const
-  DDLSelecao: array[0..5] of string = (
+  DDLSelecao: array[0..7] of string = (
     'CREATE TABLE IF NOT EXISTS selproduct (' +
     '  idproduto INTEGER PRIMARY KEY AUTOINCREMENT,' +
     '  productDesc char(20) not null,' +
@@ -340,12 +340,68 @@ const
     '  evento VARCHAR(255) NOT NULL,' +
     '  cor VARCHAR(20),' +
     '  dtcad TEXT' +
+    ')',
+    'CREATE TABLE IF NOT EXISTS certificados (' +
+    '  id INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  nome VARCHAR(120) NOT NULL,' +
+    '  orientacao VARCHAR(10) DEFAULT ''H'',' +
+    '  tema INTEGER DEFAULT 0,' +
+    '  cor_fundo VARCHAR(20) DEFAULT ''#FBF8F1'',' +
+    '  cor_primaria VARCHAR(20) DEFAULT ''#1A2B4C'',' +
+    '  cor_secundaria VARCHAR(20) DEFAULT ''#C9A24B'',' +
+    '  cor_texto VARCHAR(20) DEFAULT ''#2B2B2B'',' +
+    '  borda_estilo INTEGER DEFAULT 1,' +
+    '  borda_espessura INTEGER DEFAULT 4,' +
+    '  imagem_fundo TEXT,' +
+    '  url_validacao VARCHAR(255) DEFAULT ''https://meusite.com.br?certificado=[link]'',' +
+    '  verso_habilitado INTEGER DEFAULT 1,' +
+    '  verso_cor_fundo VARCHAR(20) DEFAULT ''#FFFFFF'',' +
+    '  verso_borda_estilo INTEGER DEFAULT 1,' +
+    '  verso_imagem_fundo TEXT,' +
+    '  verso_elementos_json TEXT,' +
+    '  elementos_json TEXT,' +
+    '  dtcad TEXT' +
+    ')',
+    'CREATE TABLE IF NOT EXISTS certificados_lote (' +
+    '  id INTEGER PRIMARY KEY AUTOINCREMENT,' +
+    '  certificado_id INTEGER NOT NULL,' +
+    '  marcado INTEGER DEFAULT 1,' +
+    '  nome VARCHAR(180) NOT NULL,' +
+    '  documento VARCHAR(60),' +
+    '  curso VARCHAR(180),' +
+    '  carga_horaria VARCHAR(60),' +
+    '  data_conclusao VARCHAR(60),' +
+    '  hash_sha256 VARCHAR(64),' +
+    '  url_validacao VARCHAR(500),' +
+    '  dtcad TEXT' +
     ')'
   );
 var
   Q: TZQuery;
   I: Integer;
-  TemOrientacao: Boolean;
+  procedure GarantirColuna(const Tabela, Coluna, Definicao: string);
+  var
+    Achou: Boolean;
+  begin
+    Achou := False;
+    Q.SQL.Text := 'PRAGMA table_info(' + Tabela + ')';
+    Q.Open;
+    while not Q.EOF do
+    begin
+      if SameText(Q.FieldByName('name').AsString, Coluna) then
+      begin
+        Achou := True;
+        Break;
+      end;
+      Q.Next;
+    end;
+    Q.Close;
+    if not Achou then
+    begin
+      Q.SQL.Text := 'ALTER TABLE ' + Tabela + ' ADD COLUMN ' + Coluna + ' ' + Definicao;
+      Q.ExecSQL;
+    end;
+  end;
 begin
   if not zcon.Connected then
     Exit;
@@ -361,24 +417,14 @@ begin
       Q.ExecSQL;
     end;
 
-    TemOrientacao := False;
-    Q.SQL.Text := 'PRAGMA table_info(nota)';
-    Q.Open;
-    while not Q.EOF do
-    begin
-      if SameText(Q.FieldByName('name').AsString, 'orientacao') then
-      begin
-        TemOrientacao := True;
-        Break;
-      end;
-      Q.Next;
-    end;
-    Q.Close;
-    if not TemOrientacao then
-    begin
-      Q.SQL.Text := 'ALTER TABLE nota ADD COLUMN orientacao VARCHAR(10) DEFAULT ''V''';
-      Q.ExecSQL;
-    end;
+    GarantirColuna('nota', 'orientacao', 'VARCHAR(10) DEFAULT ''V''');
+    GarantirColuna('certificados', 'imagem_fundo', 'TEXT');
+    GarantirColuna('certificados', 'url_validacao', 'VARCHAR(255) DEFAULT ''https://meusite.com.br?certificado=[link]''');
+    GarantirColuna('certificados', 'verso_habilitado', 'INTEGER DEFAULT 1');
+    GarantirColuna('certificados', 'verso_cor_fundo', 'VARCHAR(20) DEFAULT ''#FFFFFF''');
+    GarantirColuna('certificados', 'verso_borda_estilo', 'INTEGER DEFAULT 1');
+    GarantirColuna('certificados', 'verso_imagem_fundo', 'TEXT');
+    GarantirColuna('certificados', 'verso_elementos_json', 'TEXT');
   finally
     Q.Free;
   end;

@@ -9,7 +9,7 @@ uses
   ExtCtrls, ComCtrls, Buttons, setmain, dmbase, registro, config, gondola, import,
   maladireta, etqlab, pix, pulseira, etiquetasmedicas, etfarm,
   etiquetasnovas, etiquetaspimaco, inicio, qrmidia, mercadolivre, notarecibo, calendario,
-  sobre, uIdioma;
+  certificado, sobre, uIdioma;
 
 const
   versao = '0132';
@@ -311,6 +311,10 @@ begin
     1004:
       begin
         TfrmCalendario.Create(Application).Show;
+      end;
+    1005:
+      begin
+        TfrmCertificado.Create(Application).Show;
       end;
   else
     if FInicio.TipoImpressora = 3 then
