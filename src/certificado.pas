@@ -11,7 +11,8 @@ uses
   dmbase, recibohtml, qrdesenho, uIdioma;
 
 type
-  TTipoElemCert = (tecTexto, tecLinha, tecSelo, tecImagem, tecQR, tecCaixa);
+  TTipoElemCert = (tecTexto, tecLinha, tecSelo, tecImagem, tecQR, tecCaixa,
+    tecMoldura, tecCantoneira, tecFaixa, tecEstrelas, tecMarcaDagua);
 
   TCertElemento = record
     Id: Integer;
@@ -32,7 +33,18 @@ type
     FundoTransparente: Boolean;
     EstiloExtra: Integer;
     ImagemPath: string;
+    ImagemStretch: Boolean;
+    ImagemTransparente: Boolean;
     Visivel: Boolean;
+    Opacidade: Integer;       // 10..100 (%)
+    Bloqueado: Boolean;       // Trava de camada
+    EfeitoSombra: Boolean;    // Drop Shadow
+    SombraCor: TColor;
+    SombraDist: Integer;      // 1..30 px
+    EfeitoContorno: Boolean;  // Stroke
+    Efeito3D: Boolean;        // Relevo / Extrusão 3D
+    EfeitoBrilho: Boolean;    // Outer Glow / Glass
+    EfeitoDegrade: Boolean;   // Gradient Overlay / Fill
   end;
 
   TCertElementoArray = array of TCertElemento;
@@ -94,7 +106,9 @@ type
     procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure DblClick; override;
     procedure KeyDown(var Key: Word; Shift: TShiftState); override;
+    procedure DragOver(Source: TObject; X, Y: Integer; State: TDragState; var Accept: Boolean); override;
   public
+    procedure DragDrop(Source: TObject; X, Y: Integer); override;
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure AtualizarBuffer;
@@ -135,15 +149,32 @@ type
 
     { Etapa 1: Editor visual }
     FPainelEsq: TPanel;
+    FPageEsq: TPageControl;
+    FTabEsqElem: TTabSheet;
+    FTabEsqTemas: TTabSheet;
+    FTabEsqCamadas: TTabSheet;
     FLstCamadas: TListBox;
     FBtnCamadaUp: TButton;
     FBtnCamadaDown: TButton;
+    FBtnCamadaVis: TButton;
+    FBtnCamadaLock: TButton;
     FBtnCamadaDup: TButton;
     FBtnCamadaDel: TButton;
     FScrollCentro: TScrollBox;
     FCanvas: TCertCanvas;
     FPainelDir: TScrollBox;
     FPnlPropsElem: TPanel;
+    FPnlAparenciaFace: TPanel;
+    FPnlGrpIdent: TPanel;
+    FPnlGrpTexto: TPanel;
+    FPnlGrpFonte: TPanel;
+    FPnlGrpImagem: TPanel;
+    FPnlGrpCorTexto: TPanel;
+    FPnlGrpCorFundo: TPanel;
+    FPnlGrpBorda: TPanel;
+    FPnlGrpEstilo: TPanel;
+    FPnlGrpPos: TPanel;
+    FPnlGrpFx: TPanel;
     FLblSelInfo: TLabel;
     FEdtRotulo: TEdit;
     FMemoTexto: TMemo;
@@ -162,10 +193,21 @@ type
     FSpinBordaElem: TSpinEdit;
     FComboEstiloExtra: TComboBox;
     FBtnEscolherImg: TButton;
+    FChkImgStretch: TCheckBox;
+    FChkImgTransp: TCheckBox;
     FSpinX: TSpinEdit;
     FSpinY: TSpinEdit;
     FSpinW: TSpinEdit;
     FSpinH: TSpinEdit;
+    FSpinOpacidade: TSpinEdit;
+    FChkBloqueado: TCheckBox;
+    FChkEfeitoSombra: TCheckBox;
+    FSombraCorBtn: TColorButton;
+    FSpinSombraDist: TSpinEdit;
+    FChkEfeitoContorno: TCheckBox;
+    FChkEfeito3D: TCheckBox;
+    FChkEfeitoBrilho: TCheckBox;
+    FChkEfeitoDegrade: TCheckBox;
     FComboTema: TComboBox;
     FCorFundoCertBtn: TColorButton;
     FCorPrimariaBtn: TColorButton;
@@ -246,6 +288,7 @@ type
     { Edição e seleção }
     procedure SelecionarElemento(Idx: Integer);
     procedure SincronizarInspetor;
+    procedure ReorganizarGruposInspetor;
     procedure SincronizarListaCamadas;
     procedure SincronizarAparenciaFace;
     procedure AtualizarVisual;
@@ -267,10 +310,15 @@ type
     procedure BtnImprimirA4Click(Sender: TObject);
     procedure BtnExportarPNGClick(Sender: TObject);
     procedure BtnAddElementoClick(Sender: TObject);
+    procedure BtnElemPaletteMouseDown(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+    procedure AdicionarElementoPorIndice(Idx, DropX, DropY: Integer; UsarPosicao: Boolean);
     procedure BtnAplicarTemaClick(Sender: TObject);
     procedure LstCamadasClick(Sender: TObject);
     procedure BtnCamadaUpClick(Sender: TObject);
     procedure BtnCamadaDownClick(Sender: TObject);
+    procedure BtnCamadaVisClick(Sender: TObject);
+    procedure BtnCamadaLockClick(Sender: TObject);
     procedure BtnCamadaDupClick(Sender: TObject);
     procedure BtnCamadaDelClick(Sender: TObject);
     procedure PropElemChange(Sender: TObject);
@@ -796,33 +844,135 @@ begin
   end;
 end;
 
-procedure DesenharElemento(ACanvas: TCanvas; const E: TCertElemento;
+procedure DesenharTextoComEfeitos(ACanvas: TCanvas; const RTxt: TRect; const S: string;
+  Flags: Cardinal; const E: TCertElemento; const Doc: TCertificadoDoc);
+var
+  RPass: TRect;
+  K, Steps, D: Integer;
+  CorSombra, Cor3D, CorBrilho: TColor;
+begin
+  if Trim(S) = '' then Exit;
+  ACanvas.Brush.Style := bsClear;
+
+  if E.EfeitoSombra then
+  begin
+    CorSombra := MisturarCor(E.SombraCor, Doc.CorFundo, 0.35);
+    ACanvas.Font.Color := CorSombra;
+    RPass := RTxt;
+    Types.OffsetRect(RPass, Max(1, E.SombraDist), Max(1, E.SombraDist));
+    DrawText(ACanvas.Handle, PChar(S), Length(S), RPass, Flags);
+  end;
+
+  if E.EfeitoBrilho then
+  begin
+    CorBrilho := MisturarCor(E.CorBorda, clWhite, 0.45);
+    ACanvas.Font.Color := CorBrilho;
+    for K := -2 to 2 do
+      if K <> 0 then
+      begin
+        RPass := RTxt; Types.OffsetRect(RPass, K, 0);
+        DrawText(ACanvas.Handle, PChar(S), Length(S), RPass, Flags);
+        RPass := RTxt; Types.OffsetRect(RPass, 0, K);
+        DrawText(ACanvas.Handle, PChar(S), Length(S), RPass, Flags);
+      end;
+  end;
+
+  if E.Efeito3D then
+  begin
+    Steps := EnsureRange(E.SombraDist, 3, 16);
+    Cor3D := MisturarCor(E.CorTexto, clBlack, 0.48);
+    ACanvas.Font.Color := Cor3D;
+    for K := Steps downto 1 do
+    begin
+      RPass := RTxt;
+      Types.OffsetRect(RPass, K, K);
+      DrawText(ACanvas.Handle, PChar(S), Length(S), RPass, Flags);
+    end;
+    ACanvas.Font.Color := MisturarCor(E.CorTexto, clWhite, 0.55);
+    RPass := RTxt;
+    Types.OffsetRect(RPass, -1, -1);
+    DrawText(ACanvas.Handle, PChar(S), Length(S), RPass, Flags);
+  end;
+
+  if E.EfeitoContorno then
+  begin
+    D := Max(1, Min(5, E.EspessuraBorda));
+    if E.EspessuraBorda = 0 then D := 2;
+    ACanvas.Font.Color := E.CorBorda;
+    for K := -1 to 1 do
+      for Steps := -1 to 1 do
+        if (K <> 0) or (Steps <> 0) then
+        begin
+          RPass := RTxt;
+          Types.OffsetRect(RPass, K * D, Steps * D);
+          DrawText(ACanvas.Handle, PChar(S), Length(S), RPass, Flags);
+        end;
+  end;
+
+  ACanvas.Font.Color := E.CorTexto;
+  RPass := RTxt;
+  DrawText(ACanvas.Handle, PChar(S), Length(S), RPass, Flags);
+end;
+
+procedure DesenharElementoCore(ACanvas: TCanvas; const E: TCertElemento;
   const Doc: TCertificadoDoc; const TextoRender: string);
 var
-  R, RTxt: TRect;
+  R, RTxt, RSombra: TRect;
   Flags: Cardinal;
   Pic: TPicture;
   QR: TQRCodeImpressao;
   Estilos: TFontStyles;
   S: string;
 begin
-  if not E.Visivel then Exit;
   R := Rect(E.X, E.Y, E.X + E.W, E.Y + E.H);
 
-  if (not E.FundoTransparente) and (E.CorFundo <> clNone) then
+  if E.EfeitoSombra and ((not E.FundoTransparente) or (E.Tipo in [tecCaixa, tecImagem, tecQR, tecFaixa])) then
   begin
+    RSombra := R;
+    Types.OffsetRect(RSombra, Max(1, E.SombraDist), Max(1, E.SombraDist));
     ACanvas.Brush.Style := bsSolid;
-    ACanvas.Brush.Color := E.CorFundo;
+    ACanvas.Brush.Color := MisturarCor(E.SombraCor, Doc.CorFundo, 0.45);
     ACanvas.Pen.Style := psClear;
-    ACanvas.FillRect(R);
+    ACanvas.FillRect(RSombra);
     ACanvas.Pen.Style := psSolid;
   end;
 
-  if (E.EspessuraBorda > 0) and (E.CorBorda <> clNone) and (E.Tipo <> tecLinha) then
+  if (not E.FundoTransparente) and (E.CorFundo <> clNone) then
+  begin
+    if E.EfeitoDegrade then
+      ACanvas.GradientFill(R, E.CorFundo, E.CorBorda, gdVertical)
+    else
+    begin
+      ACanvas.Brush.Style := bsSolid;
+      ACanvas.Brush.Color := E.CorFundo;
+      ACanvas.Pen.Style := psClear;
+      ACanvas.FillRect(R);
+      ACanvas.Pen.Style := psSolid;
+    end;
+    if E.EfeitoBrilho then
+    begin
+      ACanvas.Brush.Style := bsSolid;
+      ACanvas.Brush.Color := MisturarCor(E.CorFundo, clWhite, 0.35);
+      ACanvas.Pen.Style := psClear;
+      ACanvas.FillRect(R.Left + 2, R.Top + 2, R.Right - 2, R.Top + (R.Bottom - R.Top) * 2 div 5);
+      ACanvas.Pen.Style := psSolid;
+    end;
+    if E.Efeito3D then
+    begin
+      ACanvas.Pen.Width := 3;
+      ACanvas.Pen.Color := MisturarCor(E.CorFundo, clWhite, 0.55);
+      ACanvas.MoveTo(R.Left, R.Bottom); ACanvas.LineTo(R.Left, R.Top); ACanvas.LineTo(R.Right, R.Top);
+      ACanvas.Pen.Color := MisturarCor(E.CorFundo, clBlack, 0.40);
+      ACanvas.MoveTo(R.Right, R.Top); ACanvas.LineTo(R.Right, R.Bottom); ACanvas.LineTo(R.Left, R.Bottom);
+    end;
+  end;
+
+  if ((E.EspessuraBorda > 0) or E.EfeitoContorno) and (E.CorBorda <> clNone) and
+     not (E.Tipo in [tecLinha, tecMoldura, tecCantoneira, tecEstrelas, tecMarcaDagua, tecTexto]) then
   begin
     ACanvas.Brush.Style := bsClear;
     ACanvas.Pen.Color := E.CorBorda;
-    ACanvas.Pen.Width := E.EspessuraBorda;
+    ACanvas.Pen.Width := Max(2, E.EspessuraBorda);
     ACanvas.Rectangle(R);
   end;
 
@@ -833,7 +983,6 @@ begin
         ACanvas.Brush.Style := bsClear;
         ACanvas.Font.Name := E.FonteNome;
         ACanvas.Font.Size := Max(6, E.FonteTam);
-        ACanvas.Font.Color := E.CorTexto;
         Estilos := [];
         if E.Negrito then Include(Estilos, fsBold);
         if E.Italico then Include(Estilos, fsItalic);
@@ -849,7 +998,7 @@ begin
           Flags := Flags or DT_LEFT;
         end;
         S := TextoRender;
-        DrawText(ACanvas.Handle, PChar(S), Length(S), RTxt, Flags);
+        DesenharTextoComEfeitos(ACanvas, RTxt, S, Flags, E, Doc);
       end;
 
     tecLinha:
@@ -879,7 +1028,36 @@ begin
           try
             try
               Pic.LoadFromFile(E.ImagemPath);
-              ACanvas.StretchDraw(R, Pic.Graphic);
+              if E.ImagemTransparente and (Pic.Graphic <> nil) then
+              begin
+                Pic.Graphic.Transparent := True;
+                if Pic.Graphic is TBitmap then
+                begin
+                  TBitmap(Pic.Graphic).TransparentMode := tmFixed;
+                  TBitmap(Pic.Graphic).TransparentColor := clWhite;
+                end;
+              end;
+              if E.ImagemStretch or (Pic.Width <= 0) or (Pic.Height <= 0) then
+                ACanvas.StretchDraw(R, Pic.Graphic)
+              else
+              begin
+                // Ajuste proporcional centralizado dentro de R
+                if (Pic.Width / Pic.Height) > ((R.Right - R.Left) / Max(1, R.Bottom - R.Top)) then
+                begin
+                  RTxt.Left := R.Left;
+                  RTxt.Right := R.Right;
+                  RTxt.Top := R.Top + ((R.Bottom - R.Top) - Round((R.Right - R.Left) * Pic.Height / Pic.Width)) div 2;
+                  RTxt.Bottom := RTxt.Top + Round((R.Right - R.Left) * Pic.Height / Pic.Width);
+                end
+                else
+                begin
+                  RTxt.Top := R.Top;
+                  RTxt.Bottom := R.Bottom;
+                  RTxt.Left := R.Left + ((R.Right - R.Left) - Round((R.Bottom - R.Top) * Pic.Width / Pic.Height)) div 2;
+                  RTxt.Right := RTxt.Left + Round((R.Bottom - R.Top) * Pic.Width / Pic.Height);
+                end;
+                ACanvas.StretchDraw(RTxt, Pic.Graphic);
+              end;
             except
             end;
           finally
@@ -921,6 +1099,258 @@ begin
           QR.Free;
         end;
       end;
+
+    tecMoldura:
+      begin
+        ACanvas.Brush.Style := bsClear;
+        if E.CorBorda <> clNone then
+          ACanvas.Pen.Color := E.CorBorda
+        else
+          ACanvas.Pen.Color := Doc.CorPrimaria;
+        ACanvas.Pen.Width := Max(2, E.EspessuraBorda);
+        if E.EstiloExtra = 3 then
+          ACanvas.Pen.Style := psDash
+        else
+          ACanvas.Pen.Style := psSolid;
+        ACanvas.Rectangle(R);
+        ACanvas.Pen.Style := psSolid;
+        if E.EstiloExtra = 1 then
+        begin
+          ACanvas.Pen.Width := Max(1, E.EspessuraBorda div 2);
+          ACanvas.Rectangle(Rect(R.Left + 14, R.Top + 14, R.Right - 14, R.Bottom - 14));
+        end
+        else if E.EstiloExtra = 2 then
+        begin
+          ACanvas.Brush.Style := bsSolid;
+          ACanvas.Brush.Color := E.CorTexto;
+          ACanvas.Pen.Style := psClear;
+          ACanvas.FillRect(R.Left, R.Top, R.Left + 26, R.Top + 26);
+          ACanvas.FillRect(R.Right - 26, R.Top, R.Right, R.Top + 26);
+          ACanvas.FillRect(R.Left, R.Bottom - 26, R.Left + 26, R.Bottom);
+          ACanvas.FillRect(R.Right - 26, R.Bottom - 26, R.Right, R.Bottom);
+          ACanvas.Pen.Style := psSolid;
+        end;
+      end;
+
+    tecCantoneira:
+      begin
+        ACanvas.Pen.Style := psClear;
+        ACanvas.Brush.Style := bsSolid;
+        ACanvas.Brush.Color := E.CorTexto;
+        case E.EstiloExtra of
+          1: // Triângulo Sup. Esquerdo
+            begin
+              ACanvas.Polygon([Point(R.Left, R.Top), Point(R.Right, R.Top), Point(R.Left, R.Bottom)]);
+              ACanvas.Brush.Color := E.CorBorda;
+              ACanvas.Polygon([Point(R.Left, R.Top), Point(R.Left + (R.Right - R.Left) div 2, R.Top),
+                Point(R.Left, R.Top + (R.Bottom - R.Top) div 2)]);
+            end;
+          2: // Triângulo Sup. Direito
+            begin
+              ACanvas.Polygon([Point(R.Left, R.Top), Point(R.Right, R.Top), Point(R.Right, R.Bottom)]);
+              ACanvas.Brush.Color := E.CorBorda;
+              ACanvas.Polygon([Point(R.Right - (R.Right - R.Left) div 2, R.Top), Point(R.Right, R.Top),
+                Point(R.Right, R.Top + (R.Bottom - R.Top) div 2)]);
+            end;
+          3: // Triângulo Inf. Esquerdo
+            begin
+              ACanvas.Polygon([Point(R.Left, R.Top), Point(R.Left, R.Bottom), Point(R.Right, R.Bottom)]);
+              ACanvas.Brush.Color := E.CorBorda;
+              ACanvas.Polygon([Point(R.Left, R.Bottom - (R.Bottom - R.Top) div 2), Point(R.Left, R.Bottom),
+                Point(R.Left + (R.Right - R.Left) div 2, R.Bottom)]);
+            end;
+          4: // Triângulo Inf. Direito
+            begin
+              ACanvas.Polygon([Point(R.Right, R.Top), Point(R.Right, R.Bottom), Point(R.Left, R.Bottom)]);
+              ACanvas.Brush.Color := E.CorBorda;
+              ACanvas.Polygon([Point(R.Right, R.Bottom - (R.Bottom - R.Top) div 2), Point(R.Right, R.Bottom),
+                Point(R.Right - (R.Right - R.Left) div 2, R.Bottom)]);
+            end;
+        else
+          begin // 0: Canto L Clássico
+            ACanvas.FillRect(R.Left, R.Top, R.Right, R.Top + Max(6, (R.Bottom - R.Top) div 7));
+            ACanvas.FillRect(R.Left, R.Top, R.Left + Max(6, (R.Right - R.Left) div 7), R.Bottom);
+            ACanvas.Brush.Color := E.CorBorda;
+            ACanvas.FillRect(R.Left + 14, R.Top + 14, R.Right - 10, R.Top + 20);
+            ACanvas.FillRect(R.Left + 14, R.Top + 14, R.Left + 20, R.Bottom - 10);
+          end;
+        end;
+        ACanvas.Pen.Style := psSolid;
+      end;
+
+    tecFaixa:
+      begin
+        ACanvas.Pen.Style := psClear;
+        ACanvas.Brush.Style := bsSolid;
+        if E.CorFundo <> clNone then
+          ACanvas.Brush.Color := E.CorFundo
+        else
+          ACanvas.Brush.Color := Doc.CorPrimaria;
+        if E.EstiloExtra = 1 then
+        begin
+          // Marcador vertical com corte em V embaixo
+          ACanvas.Polygon([
+            Point(R.Left, R.Top),
+            Point(R.Right, R.Top),
+            Point(R.Right, R.Bottom),
+            Point((R.Left + R.Right) div 2, R.Bottom - Max(16, (R.Bottom - R.Top) div 5)),
+            Point(R.Left, R.Bottom)
+          ]);
+        end
+        else if E.EstiloExtra >= 2 then
+        begin
+          // Faixa arredondada
+          ACanvas.RoundRect(R.Left, R.Top, R.Right, R.Bottom, 24, 24);
+        end
+        else
+        begin
+          // Faixa horizontal com pontas em V
+          ACanvas.Polygon([
+            Point(R.Left, R.Top),
+            Point(R.Right, R.Top),
+            Point(R.Right - Max(16, (R.Bottom - R.Top) div 3), (R.Top + R.Bottom) div 2),
+            Point(R.Right, R.Bottom),
+            Point(R.Left, R.Bottom),
+            Point(R.Left + Max(16, (R.Bottom - R.Top) div 3), (R.Top + R.Bottom) div 2)
+          ]);
+        end;
+        ACanvas.Pen.Style := psSolid;
+        if Trim(TextoRender) <> '' then
+        begin
+          ACanvas.Brush.Style := bsClear;
+          ACanvas.Font.Name := E.FonteNome;
+          ACanvas.Font.Size := Max(6, E.FonteTam);
+          ACanvas.Font.Color := E.CorTexto;
+          Estilos := [];
+          if E.Negrito then Include(Estilos, fsBold);
+          if E.Italico then Include(Estilos, fsItalic);
+          if E.Sublinhado then Include(Estilos, fsUnderline);
+          ACanvas.Font.Style := Estilos;
+          RTxt := Rect(R.Left + 16, R.Top + 4, R.Right - 16, R.Bottom - 4);
+          S := TextoRender;
+          DrawText(ACanvas.Handle, PChar(S), Length(S), RTxt,
+            DT_CENTER or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
+        end;
+      end;
+
+    tecEstrelas:
+      begin
+        if E.EstiloExtra = 1 then
+        begin
+          // 3 estrelas em linha
+          DesenharEstrela(ACanvas, (R.Left + R.Right) div 2 - (R.Right - R.Left) div 4, (R.Top + R.Bottom) div 2,
+            Min(R.Right - R.Left, R.Bottom - R.Top) div 3, Min(R.Right - R.Left, R.Bottom - R.Top) div 7, E.CorTexto);
+          DesenharEstrela(ACanvas, (R.Left + R.Right) div 2, (R.Top + R.Bottom) div 2,
+            Min(R.Right - R.Left, R.Bottom - R.Top) * 2 div 5, Min(R.Right - R.Left, R.Bottom - R.Top) div 6, E.CorTexto);
+          DesenharEstrela(ACanvas, (R.Left + R.Right) div 2 + (R.Right - R.Left) div 4, (R.Top + R.Bottom) div 2,
+            Min(R.Right - R.Left, R.Bottom - R.Top) div 3, Min(R.Right - R.Left, R.Bottom - R.Top) div 7, E.CorTexto);
+        end
+        else if E.EstiloExtra >= 2 then
+        begin
+          // 1 estrela central
+          DesenharEstrela(ACanvas, (R.Left + R.Right) div 2, (R.Top + R.Bottom) div 2,
+            Min(R.Right - R.Left, R.Bottom - R.Top) * 2 div 5, Min(R.Right - R.Left, R.Bottom - R.Top) div 6, E.CorTexto);
+        end
+        else
+        begin
+          // 5 estrelas em arco
+          DesenharEstrela(ACanvas, (R.Left + R.Right) div 2, (R.Top + R.Bottom) div 2 - (R.Bottom - R.Top) div 10,
+            Min(R.Right - R.Left, R.Bottom - R.Top) div 3, Min(R.Right - R.Left, R.Bottom - R.Top) div 8, E.CorTexto);
+          DesenharEstrela(ACanvas, (R.Left + R.Right) div 2 - (R.Right - R.Left) div 5, (R.Top + R.Bottom) div 2,
+            Min(R.Right - R.Left, R.Bottom - R.Top) div 4, Min(R.Right - R.Left, R.Bottom - R.Top) div 10, E.CorTexto);
+          DesenharEstrela(ACanvas, (R.Left + R.Right) div 2 + (R.Right - R.Left) div 5, (R.Top + R.Bottom) div 2,
+            Min(R.Right - R.Left, R.Bottom - R.Top) div 4, Min(R.Right - R.Left, R.Bottom - R.Top) div 10, E.CorTexto);
+          DesenharEstrela(ACanvas, (R.Left + R.Right) div 2 - (R.Right - R.Left) * 38 div 100, (R.Top + R.Bottom) div 2 + (R.Bottom - R.Top) div 10,
+            Min(R.Right - R.Left, R.Bottom - R.Top) div 5, Min(R.Right - R.Left, R.Bottom - R.Top) div 12, E.CorTexto);
+          DesenharEstrela(ACanvas, (R.Left + R.Right) div 2 + (R.Right - R.Left) * 38 div 100, (R.Top + R.Bottom) div 2 + (R.Bottom - R.Top) div 10,
+            Min(R.Right - R.Left, R.Bottom - R.Top) div 5, Min(R.Right - R.Left, R.Bottom - R.Top) div 12, E.CorTexto);
+        end;
+      end;
+
+    tecMarcaDagua:
+      begin
+        if Trim(TextoRender) <> '' then
+        begin
+          ACanvas.Brush.Style := bsClear;
+          ACanvas.Font.Name := E.FonteNome;
+          ACanvas.Font.Size := Max(12, E.FonteTam);
+          ACanvas.Font.Color := E.CorTexto;
+          Estilos := [];
+          if E.Negrito then Include(Estilos, fsBold);
+          if E.Italico then Include(Estilos, fsItalic);
+          ACanvas.Font.Style := Estilos;
+          RTxt := R;
+          S := TextoRender;
+          DesenharTextoComEfeitos(ACanvas, RTxt, S,
+            DT_CENTER or DT_VCENTER or DT_WORDBREAK or DT_NOPREFIX, E, Doc);
+        end;
+      end;
+  end;
+end;
+
+procedure DesenharElemento(ACanvas: TCanvas; const E: TCertElemento;
+  const Doc: TCertificadoDoc; const TextoRender: string);
+var
+  BmpBase, BmpFx: TBitmap;
+  ELoc: TCertElemento;
+  RBuf: TRect;
+  Marg, W, H, Row, Col, Alpha, InvAlpha: Integer;
+  PBase, PFx: PByte;
+begin
+  if not E.Visivel then Exit;
+  if E.Opacidade >= 100 then
+  begin
+    DesenharElementoCore(ACanvas, E, Doc, TextoRender);
+    Exit;
+  end;
+
+  Marg := 24;
+  RBuf := Rect(Max(0, E.X - Marg), Max(0, E.Y - Marg), E.X + E.W + Marg, E.Y + E.H + Marg);
+  W := RBuf.Right - RBuf.Left;
+  H := RBuf.Bottom - RBuf.Top;
+  if (W <= 0) or (H <= 0) then Exit;
+
+  BmpBase := TBitmap.Create;
+  BmpFx := TBitmap.Create;
+  try
+    BmpBase.PixelFormat := pf32bit;
+    BmpBase.SetSize(W, H);
+    BmpBase.Canvas.CopyRect(Rect(0, 0, W, H), ACanvas, RBuf);
+
+    BmpFx.PixelFormat := pf32bit;
+    BmpFx.SetSize(W, H);
+    BmpFx.Canvas.Draw(0, 0, BmpBase);
+
+    ELoc := E;
+    ELoc.X := E.X - RBuf.Left;
+    ELoc.Y := E.Y - RBuf.Top;
+    DesenharElementoCore(BmpFx.Canvas, ELoc, Doc, TextoRender);
+
+    Alpha := EnsureRange(E.Opacidade, 10, 100) * 255 div 100;
+    InvAlpha := 255 - Alpha;
+    BmpBase.BeginUpdate;
+    BmpFx.BeginUpdate;
+    try
+      for Row := 0 to H - 1 do
+      begin
+        PBase := BmpBase.ScanLine[Row];
+        PFx := BmpFx.ScanLine[Row];
+        for Col := 0 to W * 4 - 1 do
+        begin
+          PBase^ := Byte((Integer(PBase^) * InvAlpha + Integer(PFx^) * Alpha) div 255);
+          Inc(PBase);
+          Inc(PFx);
+        end;
+      end;
+    finally
+      BmpFx.EndUpdate;
+      BmpBase.EndUpdate;
+    end;
+
+    ACanvas.Draw(RBuf.Left, RBuf.Top, BmpBase);
+  finally
+    BmpFx.Free;
+    BmpBase.Free;
   end;
 end;
 
@@ -1065,15 +1495,18 @@ begin
   if (Frm.FSelecionadoIdx >= 0) and (Frm.FSelecionadoIdx < Frm.QtdElementosAtivos) then
   begin
     E := Frm.ObterElementoAtivo(Frm.FSelecionadoIdx);
-    RSel := CanvasParaTela(Rect(E.X, E.Y, E.X + E.W, E.Y + E.H));
-    Alca := AlcaEmPonto(RSel, Point(X, Y));
-    if Alca >= 0 then
+    if not E.Bloqueado then
     begin
-      FArrastando := True;
-      FAlcaAtiva := Alca;
-      FInicioMouse := PCanvas;
-      FInicioRect := Rect(E.X, E.Y, E.X + E.W, E.Y + E.H);
-      Exit;
+      RSel := CanvasParaTela(Rect(E.X, E.Y, E.X + E.W, E.Y + E.H));
+      Alca := AlcaEmPonto(RSel, Point(X, Y));
+      if Alca >= 0 then
+      begin
+        FArrastando := True;
+        FAlcaAtiva := Alca;
+        FInicioMouse := PCanvas;
+        FInicioRect := Rect(E.X, E.Y, E.X + E.W, E.Y + E.H);
+        Exit;
+      end;
     end;
   end;
 
@@ -1083,10 +1516,13 @@ begin
     if E.Visivel and PtInRect(Rect(E.X - 8, E.Y - 8, E.X + E.W + 8, E.Y + E.H + 8), PCanvas) then
     begin
       Frm.SelecionarElemento(I);
-      FArrastando := True;
-      FAlcaAtiva := -1;
-      FInicioMouse := PCanvas;
-      FInicioRect := Rect(E.X, E.Y, E.X + E.W, E.Y + E.H);
+      if not E.Bloqueado then
+      begin
+        FArrastando := True;
+        FAlcaAtiva := -1;
+        FInicioMouse := PCanvas;
+        FInicioRect := Rect(E.X, E.Y, E.X + E.W, E.Y + E.H);
+      end;
       Exit;
     end;
   end;
@@ -1204,6 +1640,25 @@ begin
   Frm.DefinirElementoAtivo(Frm.FSelecionadoIdx, E);
   AtualizarBuffer;
   Frm.SincronizarInspetor;
+end;
+
+procedure TCertCanvas.DragOver(Source: TObject; X, Y: Integer; State: TDragState; var Accept: Boolean);
+begin
+  inherited DragOver(Source, X, Y, State, Accept);
+  Accept := (Source is TComponent) and (Pos('ElemAdd_', TComponent(Source).Name) = 1);
+end;
+
+procedure TCertCanvas.DragDrop(Source: TObject; X, Y: Integer);
+var
+  Frm: TfrmCertificado;
+  PCanvas: TPoint;
+begin
+  inherited DragDrop(Source, X, Y);
+  if not (FOwnerForm is TfrmCertificado) then Exit;
+  if not ((Source is TComponent) and (Pos('ElemAdd_', TComponent(Source).Name) = 1)) then Exit;
+  Frm := TfrmCertificado(FOwnerForm);
+  PCanvas := PontoParaCanvas(Point(X, Y));
+  Frm.AdicionarElementoPorIndice(TComponent(Source).Tag, PCanvas.X, PCanvas.Y, True);
 end;
 
 { TfrmCertificado }
@@ -1498,16 +1953,173 @@ begin
   ConstruirCentro(FTabEtapa1);
 end;
 
+function CriarIconePaleta(Idx: Integer): TBitmap;
+var
+  C: TCanvas;
+  R: TRect;
+begin
+  Result := TBitmap.Create;
+  Result.SetSize(32, 32);
+  C := Result.Canvas;
+  C.Brush.Style := bsSolid;
+  C.Brush.Color := clFuchsia;
+  C.FillRect(0, 0, 32, 32);
+  Result.Transparent := True;
+  Result.TransparentColor := clFuchsia;
+
+  R := Rect(3, 3, 29, 29);
+  case Idx of
+    0: // Título / Texto
+      begin
+        C.Font.Name := 'Georgia'; C.Font.Size := 16; C.Font.Style := [fsBold];
+        C.Font.Color := $007A3B12; C.Brush.Style := bsClear;
+        DrawText(C.Handle, 'T', 1, R, DT_CENTER or DT_VCENTER or DT_SINGLELINE);
+        C.Pen.Color := $004BA2C9; C.Pen.Width := 2;
+        C.MoveTo(6, 27); C.LineTo(26, 27);
+      end;
+    1: // Nome Destaque
+      begin
+        C.Font.Name := 'Segoe Script'; C.Font.Size := 13; C.Font.Style := [fsBold, fsItalic];
+        C.Font.Color := $004C2B1A; C.Brush.Style := bsClear;
+        DrawText(C.Handle, 'Aa', 2, R, DT_CENTER or DT_VCENTER or DT_SINGLELINE);
+      end;
+    2: // Curso / Carga Horária
+      begin
+        C.Pen.Color := $004C2B1A; C.Pen.Width := 2;
+        C.MoveTo(5, 8); C.LineTo(27, 8);
+        C.MoveTo(5, 15); C.LineTo(27, 15);
+        C.Pen.Color := $004BA2C9;
+        C.MoveTo(5, 22); C.LineTo(20, 22);
+      end;
+    3: // Data / Local
+      begin
+        C.Brush.Style := bsSolid; C.Brush.Color := clWhite;
+        C.Pen.Color := $004C2B1A; C.Pen.Width := 2;
+        C.Rectangle(4, 6, 28, 28);
+        C.Brush.Color := $002244AA;
+        C.FillRect(4, 6, 28, 12);
+        C.Font.Name := 'Segoe UI'; C.Font.Size := 8; C.Font.Style := [fsBold];
+        C.Font.Color := $004C2B1A; C.Brush.Style := bsClear;
+        R := Rect(4, 12, 28, 28);
+        DrawText(C.Handle, '12', 2, R, DT_CENTER or DT_VCENTER or DT_SINGLELINE);
+      end;
+    4: // Linha / Assinatura
+      begin
+        C.Pen.Color := $002B2B2B; C.Pen.Width := 2;
+        C.MoveTo(4, 22); C.LineTo(28, 22);
+        C.Pen.Color := $008B4513;
+        C.MoveTo(8, 16); C.LineTo(14, 10); C.LineTo(18, 15); C.LineTo(24, 9);
+      end;
+    5: // Selo / Medalha
+      begin
+        C.Brush.Style := bsSolid; C.Brush.Color := $004C2B1A; C.Pen.Color := $004BA2C9; C.Pen.Width := 1;
+        C.Polygon([Point(11, 18), Point(8, 29), Point(14, 26)]);
+        C.Polygon([Point(21, 18), Point(24, 29), Point(18, 26)]);
+        C.Brush.Color := $004BA2C9; C.Pen.Color := $002B6A88; C.Pen.Width := 2;
+        C.Ellipse(7, 4, 25, 22);
+      end;
+    6: // Imagem / Logo
+      begin
+        C.Brush.Style := bsSolid; C.Brush.Color := $00F4EFE6;
+        C.Pen.Color := $005A5A5A; C.Pen.Width := 2;
+        C.Rectangle(4, 5, 28, 27);
+        C.Brush.Color := $004BA2C9; C.Pen.Style := psClear;
+        C.Ellipse(19, 8, 24, 13);
+        C.Brush.Color := $004C7A34;
+        C.Polygon([Point(6, 25), Point(13, 15), Point(20, 25)]);
+        C.Brush.Color := $003A6024;
+        C.Polygon([Point(14, 25), Point(21, 17), Point(26, 25)]);
+      end;
+    7: // Caixa / Destaque
+      begin
+        C.Brush.Style := bsSolid; C.Brush.Color := $004C2B1A;
+        C.Pen.Color := $004BA2C9; C.Pen.Width := 2;
+        C.Rectangle(4, 8, 28, 24);
+        C.Pen.Color := clWhite;
+        C.MoveTo(9, 16); C.LineTo(23, 16);
+      end;
+    8: // QR Code
+      begin
+        C.Brush.Style := bsSolid; C.Brush.Color := clWhite;
+        C.Pen.Color := clBlack; C.Pen.Width := 1;
+        C.Rectangle(4, 4, 28, 28);
+        C.Brush.Color := clBlack;
+        C.FillRect(6, 6, 13, 13); C.FillRect(19, 6, 26, 13); C.FillRect(6, 19, 13, 26);
+        C.FillRect(16, 16, 20, 20); C.FillRect(22, 22, 26, 26);
+      end;
+    9: // Moldura / Borda (Camada)
+      begin
+        C.Brush.Style := bsClear;
+        C.Pen.Color := $004C2B1A; C.Pen.Width := 2;
+        C.Rectangle(4, 4, 28, 28);
+        C.Pen.Color := $004BA2C9; C.Pen.Width := 1;
+        C.Rectangle(8, 8, 24, 24);
+      end;
+    10: // Ornamento de Canto (Camada)
+      begin
+        C.Pen.Style := psClear; C.Brush.Style := bsSolid;
+        C.Brush.Color := $004C2B1A;
+        C.Polygon([Point(4, 4), Point(26, 4), Point(4, 26)]);
+        C.Brush.Color := $004BA2C9;
+        C.Polygon([Point(4, 4), Point(16, 4), Point(4, 16)]);
+      end;
+    11: // Faixa / Ribbon (Camada)
+      begin
+        C.Pen.Style := psClear; C.Brush.Style := bsSolid;
+        C.Brush.Color := $008B2323;
+        C.Polygon([Point(4, 9), Point(28, 9), Point(23, 16), Point(28, 23), Point(4, 23), Point(9, 16)]);
+      end;
+    12: // Estrelas / Emblema (Camada)
+      begin
+        DesenharEstrela(C, 16, 13, 7, 3, $004BA2C9);
+        DesenharEstrela(C, 7, 20, 4, 2, $004C2B1A);
+        DesenharEstrela(C, 25, 20, 4, 2, $004C2B1A);
+      end;
+    13: // Marca d'Água (Camada)
+      begin
+        C.Font.Name := 'Arial'; C.Font.Size := 13; C.Font.Style := [fsBold];
+        C.Font.Color := $00A8A8A8; C.Brush.Style := bsClear;
+        DrawText(C.Handle, 'WM', 2, R, DT_CENTER or DT_VCENTER or DT_SINGLELINE);
+      end;
+    14: // Texto 3D (Efeito fx)
+      begin
+        C.Font.Name := 'Arial'; C.Font.Size := 12; C.Font.Style := [fsBold];
+        C.Brush.Style := bsClear;
+        C.Font.Color := $004C2B1A;
+        Types.OffsetRect(R, 2, 2);
+        DrawText(C.Handle, '3D', 2, R, DT_CENTER or DT_VCENTER or DT_SINGLELINE);
+        C.Font.Color := $004BA2C9;
+        Types.OffsetRect(R, -2, -2);
+        DrawText(C.Handle, '3D', 2, R, DT_CENTER or DT_VCENTER or DT_SINGLELINE);
+      end;
+  else // 15: Caixa Degradê (Efeito fx)
+    begin
+      C.GradientFill(Rect(4, 7, 28, 25), $004C2B1A, $004BA2C9, gdVertical);
+      C.Brush.Style := bsClear; C.Pen.Color := $002B2B2B; C.Pen.Width := 1;
+      C.Rectangle(4, 7, 28, 25);
+    end;
+  end;
+end;
+
 procedure TfrmCertificado.ConstruirPainelEsquerda(AParent: TWinControl);
 const
-  BotoesAdd: array[0..6] of string = (
-    '+ Título / Texto',
-    '+ Nome Destaque',
-    '+ Linha / Assinatura',
-    '+ Selo / Medalha',
-    '+ Imagem / Logo',
-    '+ Caixa / Faixa',
-    '+ QR Code (Validação)'
+  BotoesAdd: array[0..15] of string = (
+    'Título / Texto',
+    'Nome Destaque',
+    'Curso / Carga Horária',
+    'Data / Local',
+    'Linha / Assinatura',
+    'Selo / Medalha',
+    'Imagem / Logo',
+    'Caixa / Destaque',
+    'QR Code (Validação)',
+    'Moldura / Borda (Camada)',
+    'Ornamento de Canto (Camada)',
+    'Faixa / Ribbon (Camada)',
+    'Estrelas / Emblema (Camada)',
+    'Marca d''Água (Camada)',
+    'Texto 3D (Efeito fx)',
+    'Caixa Degradê (Efeito fx)'
   );
   NomesTemas: array[0..7] of string = (
     'Clássico Marinho & Ouro',
@@ -1522,95 +2134,188 @@ const
 var
   Lbl: TLabel;
   Btn: TButton;
-  I, Y: Integer;
+  Spd: TSpeedButton;
+  Bmp: TBitmap;
+  ScrollElem, ScrollTemas: TScrollBox;
+  PnlCamBotoes: TPanel;
+  I, Y, Col: Integer;
 begin
   FPainelEsq := TPanel.Create(AParent);
   FPainelEsq.Parent := AParent;
   FPainelEsq.Align := alLeft;
-  FPainelEsq.Width := 230;
+  FPainelEsq.Width := 252;
   FPainelEsq.BevelOuter := bvNone;
   FPainelEsq.Color := $00F9F9F9;
 
-  Y := 10;
-  Lbl := TLabel.Create(FPainelEsq);
-  Lbl.Parent := FPainelEsq;
-  Lbl.Left := 10; Lbl.Top := Y;
-  Lbl.Caption := Tr('Adicionar Elementos');
+  FPageEsq := TPageControl.Create(FPainelEsq);
+  FPageEsq.Parent := FPainelEsq;
+  FPageEsq.Align := alClient;
+
+  FTabEsqElem := TTabSheet.Create(FPageEsq);
+  FTabEsqElem.PageControl := FPageEsq;
+  FTabEsqElem.Caption := Tr('Elementos');
+
+  FTabEsqTemas := TTabSheet.Create(FPageEsq);
+  FTabEsqTemas.PageControl := FPageEsq;
+  FTabEsqTemas.Caption := Tr('Temas');
+
+  FTabEsqCamadas := TTabSheet.Create(FPageEsq);
+  FTabEsqCamadas.PageControl := FPageEsq;
+  FTabEsqCamadas.Caption := Tr('Camadas');
+
+  { --- Aba 1: Elementos (ícones com Hint; clique ou arraste para o certificado) --- }
+  ScrollElem := TScrollBox.Create(FTabEsqElem);
+  ScrollElem.Parent := FTabEsqElem;
+  ScrollElem.Align := alClient;
+  ScrollElem.BorderStyle := bsNone;
+  ScrollElem.Color := $00F9F9F9;
+
+  Y := 8;
+  Lbl := TLabel.Create(ScrollElem);
+  Lbl.Parent := ScrollElem;
+  Lbl.AutoSize := False;
+  Lbl.Left := 8; Lbl.Top := Y; Lbl.Width := 224; Lbl.Height := 30;
+  Lbl.WordWrap := True;
+  Lbl.ShowAccelChar := False;
+  Lbl.Caption := Tr('Clique ou arraste um ícone para o certificado:');
+  Lbl.Font.Color := $00555555;
+  Lbl.Font.Size := 8;
+  Inc(Y, 34);
+
+  Lbl := TLabel.Create(ScrollElem);
+  Lbl.Parent := ScrollElem;
+  Lbl.Left := 8; Lbl.Top := Y;
+  Lbl.ShowAccelChar := False;
+  Lbl.Caption := Tr('Conteúdo & Dados');
   Lbl.Font.Style := [fsBold];
   Inc(Y, 22);
 
+  Col := 0;
   for I := 0 to High(BotoesAdd) do
   begin
-    Btn := TButton.Create(FPainelEsq);
-    Btn.Parent := FPainelEsq;
-    Btn.Left := 10; Btn.Top := Y; Btn.Width := 208; Btn.Height := 25;
-    Btn.Caption := Tr(BotoesAdd[I]);
-    Btn.Tag := I;
-    Btn.OnClick := @BtnAddElementoClick;
-    Inc(Y, 28);
+    if I = 9 then
+    begin
+      if Col > 0 then Inc(Y, 54);
+      Inc(Y, 8);
+      Lbl := TLabel.Create(ScrollElem);
+      Lbl.Parent := ScrollElem;
+      Lbl.Left := 8; Lbl.Top := Y;
+      Lbl.ShowAccelChar := False;
+      Lbl.Caption := Tr('Camadas & Decoração');
+      Lbl.Font.Style := [fsBold];
+      Inc(Y, 22);
+      Col := 0;
+    end;
+    Spd := TSpeedButton.Create(ScrollElem);
+    Spd.Parent := ScrollElem;
+    Spd.Name := Format('ElemAdd_%d', [I]);
+    Spd.Left := 10 + Col * 74;
+    Spd.Top := Y;
+    Spd.Width := 68;
+    Spd.Height := 48;
+    Spd.Caption := '';
+    Spd.Hint := Tr(BotoesAdd[I]);
+    Spd.ShowHint := True;
+    Spd.Tag := I;
+    Spd.Cursor := crHandPoint;
+    Bmp := CriarIconePaleta(I);
+    try
+      Spd.Glyph.Assign(Bmp);
+    finally
+      Bmp.Free;
+    end;
+    Spd.OnClick := @BtnAddElementoClick;
+    Spd.OnMouseDown := @BtnElemPaletteMouseDown;
+    Inc(Col);
+    if Col >= 3 then
+    begin
+      Col := 0;
+      Inc(Y, 54);
+    end;
   end;
 
-  Inc(Y, 8);
-  Lbl := TLabel.Create(FPainelEsq);
-  Lbl.Parent := FPainelEsq;
-  Lbl.Left := 10; Lbl.Top := Y;
+  { --- Aba 2: Temas Prontos --- }
+  ScrollTemas := TScrollBox.Create(FTabEsqTemas);
+  ScrollTemas.Parent := FTabEsqTemas;
+  ScrollTemas.Align := alClient;
+  ScrollTemas.BorderStyle := bsNone;
+  ScrollTemas.Color := $00F9F9F9;
+
+  Y := 10;
+  Lbl := TLabel.Create(ScrollTemas);
+  Lbl.Parent := ScrollTemas;
+  Lbl.Left := 8; Lbl.Top := Y;
   Lbl.Caption := Tr('Temas Prontos (Frente)');
   Lbl.Font.Style := [fsBold];
   Inc(Y, 22);
 
   for I := 0 to High(NomesTemas) do
   begin
-    Btn := TButton.Create(FPainelEsq);
-    Btn.Parent := FPainelEsq;
-    Btn.Left := 10; Btn.Top := Y; Btn.Width := 208; Btn.Height := 24;
+    Btn := TButton.Create(ScrollTemas);
+    Btn.Parent := ScrollTemas;
+    Btn.Left := 8; Btn.Top := Y; Btn.Width := 214; Btn.Height := 26;
     Btn.Caption := Tr(NomesTemas[I]);
     Btn.Tag := I;
     Btn.OnClick := @BtnAplicarTemaClick;
-    Inc(Y, 26);
+    Inc(Y, 30);
   end;
 
-  Inc(Y, 8);
-  Lbl := TLabel.Create(FPainelEsq);
-  Lbl.Parent := FPainelEsq;
-  Lbl.Left := 10; Lbl.Top := Y;
+  { --- Aba 3: Camadas --- }
+  Lbl := TLabel.Create(FTabEsqCamadas);
+  Lbl.Parent := FTabEsqCamadas;
+  Lbl.Align := alTop;
+  Lbl.BorderSpacing.Around := 8;
   Lbl.Caption := Tr('Camadas (Itens na Face)');
   Lbl.Font.Style := [fsBold];
-  Inc(Y, 20);
 
-  FLstCamadas := TListBox.Create(FPainelEsq);
-  FLstCamadas.Parent := FPainelEsq;
-  FLstCamadas.Left := 10; FLstCamadas.Top := Y;
-  FLstCamadas.Width := 208; FLstCamadas.Height := 120;
-  FLstCamadas.Anchors := [akTop, akLeft, akBottom];
-  FLstCamadas.OnClick := @LstCamadasClick;
+  PnlCamBotoes := TPanel.Create(FTabEsqCamadas);
+  PnlCamBotoes.Parent := FTabEsqCamadas;
+  PnlCamBotoes.Align := alBottom;
+  PnlCamBotoes.Height := 34;
+  PnlCamBotoes.BevelOuter := bvNone;
 
-  FBtnCamadaUp := TButton.Create(FPainelEsq);
-  FBtnCamadaUp.Parent := FPainelEsq;
-  FBtnCamadaUp.Left := 10; FBtnCamadaUp.Top := Y + 126; FBtnCamadaUp.Width := 48; FBtnCamadaUp.Height := 24;
+  FBtnCamadaUp := TButton.Create(PnlCamBotoes);
+  FBtnCamadaUp.Parent := PnlCamBotoes;
+  FBtnCamadaUp.Left := 4; FBtnCamadaUp.Top := 4; FBtnCamadaUp.Width := 32; FBtnCamadaUp.Height := 25;
   FBtnCamadaUp.Caption := '↑';
-  FBtnCamadaUp.Anchors := [akLeft, akBottom];
   FBtnCamadaUp.OnClick := @BtnCamadaUpClick;
 
-  FBtnCamadaDown := TButton.Create(FPainelEsq);
-  FBtnCamadaDown.Parent := FPainelEsq;
-  FBtnCamadaDown.Left := 62; FBtnCamadaDown.Top := Y + 126; FBtnCamadaDown.Width := 48; FBtnCamadaDown.Height := 24;
+  FBtnCamadaDown := TButton.Create(PnlCamBotoes);
+  FBtnCamadaDown.Parent := PnlCamBotoes;
+  FBtnCamadaDown.Left := 38; FBtnCamadaDown.Top := 4; FBtnCamadaDown.Width := 32; FBtnCamadaDown.Height := 25;
   FBtnCamadaDown.Caption := '↓';
-  FBtnCamadaDown.Anchors := [akLeft, akBottom];
   FBtnCamadaDown.OnClick := @BtnCamadaDownClick;
 
-  FBtnCamadaDup := TButton.Create(FPainelEsq);
-  FBtnCamadaDup.Parent := FPainelEsq;
-  FBtnCamadaDup.Left := 114; FBtnCamadaDup.Top := Y + 126; FBtnCamadaDup.Width := 50; FBtnCamadaDup.Height := 24;
+  FBtnCamadaVis := TButton.Create(PnlCamBotoes);
+  FBtnCamadaVis.Parent := PnlCamBotoes;
+  FBtnCamadaVis.Left := 72; FBtnCamadaVis.Top := 4; FBtnCamadaVis.Width := 40; FBtnCamadaVis.Height := 25;
+  FBtnCamadaVis.Caption := Tr('Vis.');
+  FBtnCamadaVis.OnClick := @BtnCamadaVisClick;
+
+  FBtnCamadaLock := TButton.Create(PnlCamBotoes);
+  FBtnCamadaLock.Parent := PnlCamBotoes;
+  FBtnCamadaLock.Left := 114; FBtnCamadaLock.Top := 4; FBtnCamadaLock.Width := 46; FBtnCamadaLock.Height := 25;
+  FBtnCamadaLock.Caption := Tr('Trav.');
+  FBtnCamadaLock.OnClick := @BtnCamadaLockClick;
+
+  FBtnCamadaDup := TButton.Create(PnlCamBotoes);
+  FBtnCamadaDup.Parent := PnlCamBotoes;
+  FBtnCamadaDup.Left := 162; FBtnCamadaDup.Top := 4; FBtnCamadaDup.Width := 40; FBtnCamadaDup.Height := 25;
   FBtnCamadaDup.Caption := Tr('Dup.');
-  FBtnCamadaDup.Anchors := [akLeft, akBottom];
   FBtnCamadaDup.OnClick := @BtnCamadaDupClick;
 
-  FBtnCamadaDel := TButton.Create(FPainelEsq);
-  FBtnCamadaDel.Parent := FPainelEsq;
-  FBtnCamadaDel.Left := 168; FBtnCamadaDel.Top := Y + 126; FBtnCamadaDel.Width := 50; FBtnCamadaDel.Height := 24;
+  FBtnCamadaDel := TButton.Create(PnlCamBotoes);
+  FBtnCamadaDel.Parent := PnlCamBotoes;
+  FBtnCamadaDel.Left := 204; FBtnCamadaDel.Top := 4; FBtnCamadaDel.Width := 38; FBtnCamadaDel.Height := 25;
   FBtnCamadaDel.Caption := Tr('Del');
-  FBtnCamadaDel.Anchors := [akLeft, akBottom];
   FBtnCamadaDel.OnClick := @BtnCamadaDelClick;
+
+  FLstCamadas := TListBox.Create(FTabEsqCamadas);
+  FLstCamadas.Parent := FTabEsqCamadas;
+  FLstCamadas.Align := alClient;
+  FLstCamadas.BorderSpacing.Left := 6;
+  FLstCamadas.BorderSpacing.Right := 6;
+  FLstCamadas.OnClick := @LstCamadasClick;
 end;
 
 procedure TfrmCertificado.ConstruirCentro(AParent: TWinControl);
@@ -1633,17 +2338,16 @@ var
   Lbl: TLabel;
   Btn: TButton;
   I, Y, XTag: Integer;
-  procedure Secao(const Titulo: string);
-  var
-    L: TLabel;
+  function NovoGrupo(Alt: Integer): TPanel;
   begin
-    L := TLabel.Create(FPainelDir);
-    L.Parent := FPainelDir;
-    L.Left := 12; L.Top := Y;
-    L.Caption := Titulo;
-    L.Font.Style := [fsBold];
-    L.Font.Color := $008B4513;
-    Inc(Y, 22);
+    Result := TPanel.Create(FPnlPropsElem);
+    Result.Parent := FPnlPropsElem;
+    Result.Left := 0;
+    Result.Top := 0;
+    Result.Width := 288;
+    Result.Height := Alt;
+    Result.BevelOuter := bvNone;
+    Result.Color := $00F9F9F9;
   end;
 begin
   FPainelDir := TScrollBox.Create(AParent);
@@ -1652,46 +2356,53 @@ begin
   FPainelDir.Width := 315;
   FPainelDir.Color := $00F9F9F9;
 
-  Y := 10;
-  Secao(Tr('Elemento Selecionado'));
+  Lbl := TLabel.Create(FPainelDir);
+  Lbl.Parent := FPainelDir;
+  Lbl.Left := 12; Lbl.Top := 10;
+  Lbl.Caption := Tr('Elemento Selecionado');
+  Lbl.Font.Style := [fsBold];
+  Lbl.Font.Color := $008B4513;
 
   FLblSelInfo := TLabel.Create(FPainelDir);
   FLblSelInfo.Parent := FPainelDir;
-  FLblSelInfo.Left := 12; FLblSelInfo.Top := Y;
+  FLblSelInfo.Left := 12; FLblSelInfo.Top := 32;
   FLblSelInfo.Caption := Tr('Clique em um item no certificado para editar.');
   FLblSelInfo.Font.Color := $00666666;
-  Inc(Y, 22);
 
   FPnlPropsElem := TPanel.Create(FPainelDir);
   FPnlPropsElem.Parent := FPainelDir;
-  FPnlPropsElem.Left := 8; FPnlPropsElem.Top := Y;
-  FPnlPropsElem.Width := 288; FPnlPropsElem.Height := 480;
+  FPnlPropsElem.Left := 8; FPnlPropsElem.Top := 54;
+  FPnlPropsElem.Width := 288; FPnlPropsElem.Height := 616;
   FPnlPropsElem.BevelOuter := bvNone;
   FPnlPropsElem.Color := $00F9F9F9;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 4; Lbl.Top := 2;
+  { Grupo 1: Identificação }
+  FPnlGrpIdent := NovoGrupo(28);
+  Lbl := TLabel.Create(FPnlGrpIdent);
+  Lbl.Parent := FPnlGrpIdent; Lbl.Left := 4; Lbl.Top := 4;
   Lbl.Caption := Tr('Identificação:');
-  FEdtRotulo := TEdit.Create(FPnlPropsElem);
-  FEdtRotulo.Parent := FPnlPropsElem;
+  FEdtRotulo := TEdit.Create(FPnlGrpIdent);
+  FEdtRotulo.Parent := FPnlGrpIdent;
   FEdtRotulo.Left := 88; FEdtRotulo.Top := 0; FEdtRotulo.Width := 192;
   FEdtRotulo.OnChange := @PropElemChange;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 4; Lbl.Top := 28;
+  { Grupo 2: Texto & Tags }
+  FPnlGrpTexto := NovoGrupo(112);
+  Lbl := TLabel.Create(FPnlGrpTexto);
+  Lbl.Parent := FPnlGrpTexto; Lbl.Left := 4; Lbl.Top := 2;
   Lbl.Caption := Tr('Conteúdo / Texto (suporta tags de lote):');
-  FMemoTexto := TMemo.Create(FPnlPropsElem);
-  FMemoTexto.Parent := FPnlPropsElem;
-  FMemoTexto.Left := 4; FMemoTexto.Top := 46; FMemoTexto.Width := 276; FMemoTexto.Height := 64;
+  FMemoTexto := TMemo.Create(FPnlGrpTexto);
+  FMemoTexto.Parent := FPnlGrpTexto;
+  FMemoTexto.Left := 4; FMemoTexto.Top := 20; FMemoTexto.Width := 276; FMemoTexto.Height := 62;
   FMemoTexto.ScrollBars := ssVertical;
   FMemoTexto.OnChange := @PropElemChange;
 
   XTag := 4;
   for I := 0 to High(TagsLote) do
   begin
-    Btn := TButton.Create(FPnlPropsElem);
-    Btn.Parent := FPnlPropsElem;
-    Btn.Left := XTag; Btn.Top := 114;
+    Btn := TButton.Create(FPnlGrpTexto);
+    Btn.Parent := FPnlGrpTexto;
+    Btn.Left := XTag; Btn.Top := 86;
     Btn.Width := IfThen(Length(TagsLote[I]) > 8, 66, 42);
     Btn.Height := 20;
     Btn.Caption := TagsLote[I];
@@ -1701,12 +2412,14 @@ begin
     if XTag > 235 then Break;
   end;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 4; Lbl.Top := 140;
+  { Grupo 3: Fonte & Alinhamento }
+  FPnlGrpFonte := NovoGrupo(82);
+  Lbl := TLabel.Create(FPnlGrpFonte);
+  Lbl.Parent := FPnlGrpFonte; Lbl.Left := 4; Lbl.Top := 2;
   Lbl.Caption := Tr('Fonte:');
-  FComboFonte := TComboBox.Create(FPnlPropsElem);
-  FComboFonte.Parent := FPnlPropsElem;
-  FComboFonte.Left := 4; FComboFonte.Top := 158; FComboFonte.Width := 184;
+  FComboFonte := TComboBox.Create(FPnlGrpFonte);
+  FComboFonte.Parent := FPnlGrpFonte;
+  FComboFonte.Left := 4; FComboFonte.Top := 20; FComboFonte.Width := 184;
   FComboFonte.Items.AddStrings([
     'Georgia', 'Times New Roman', 'Segoe UI', 'Segoe Script',
     'Brush Script MT', 'Lucida Calligraphy', 'Palatino Linotype',
@@ -1714,151 +2427,250 @@ begin
   ]);
   FComboFonte.OnChange := @PropElemChange;
 
-  FSpinFonteTam := TSpinEdit.Create(FPnlPropsElem);
-  FSpinFonteTam.Parent := FPnlPropsElem;
-  FSpinFonteTam.Left := 194; FSpinFonteTam.Top := 158; FSpinFonteTam.Width := 86;
+  FSpinFonteTam := TSpinEdit.Create(FPnlGrpFonte);
+  FSpinFonteTam.Parent := FPnlGrpFonte;
+  FSpinFonteTam.Left := 194; FSpinFonteTam.Top := 20; FSpinFonteTam.Width := 86;
   FSpinFonteTam.MinValue := 8; FSpinFonteTam.MaxValue := 180; FSpinFonteTam.Value := 28;
   FSpinFonteTam.OnChange := @PropElemChange;
 
-  FBtnNegrito := TSpeedButton.Create(FPnlPropsElem);
-  FBtnNegrito.Parent := FPnlPropsElem;
-  FBtnNegrito.Left := 4; FBtnNegrito.Top := 190; FBtnNegrito.Width := 34; FBtnNegrito.Height := 26;
+  FBtnNegrito := TSpeedButton.Create(FPnlGrpFonte);
+  FBtnNegrito.Parent := FPnlGrpFonte;
+  FBtnNegrito.Left := 4; FBtnNegrito.Top := 50; FBtnNegrito.Width := 34; FBtnNegrito.Height := 26;
   FBtnNegrito.Caption := 'B'; FBtnNegrito.Font.Style := [fsBold];
   FBtnNegrito.AllowAllUp := True; FBtnNegrito.GroupIndex := 1;
   FBtnNegrito.OnClick := @PropElemChange;
 
-  FBtnItalico := TSpeedButton.Create(FPnlPropsElem);
-  FBtnItalico.Parent := FPnlPropsElem;
-  FBtnItalico.Left := 42; FBtnItalico.Top := 190; FBtnItalico.Width := 34; FBtnItalico.Height := 26;
+  FBtnItalico := TSpeedButton.Create(FPnlGrpFonte);
+  FBtnItalico.Parent := FPnlGrpFonte;
+  FBtnItalico.Left := 42; FBtnItalico.Top := 50; FBtnItalico.Width := 34; FBtnItalico.Height := 26;
   FBtnItalico.Caption := 'I'; FBtnItalico.Font.Style := [fsItalic];
   FBtnItalico.AllowAllUp := True; FBtnItalico.GroupIndex := 2;
   FBtnItalico.OnClick := @PropElemChange;
 
-  FBtnSubl := TSpeedButton.Create(FPnlPropsElem);
-  FBtnSubl.Parent := FPnlPropsElem;
-  FBtnSubl.Left := 80; FBtnSubl.Top := 190; FBtnSubl.Width := 34; FBtnSubl.Height := 26;
+  FBtnSubl := TSpeedButton.Create(FPnlGrpFonte);
+  FBtnSubl.Parent := FPnlGrpFonte;
+  FBtnSubl.Left := 80; FBtnSubl.Top := 50; FBtnSubl.Width := 34; FBtnSubl.Height := 26;
   FBtnSubl.Caption := 'U'; FBtnSubl.Font.Style := [fsUnderline];
   FBtnSubl.AllowAllUp := True; FBtnSubl.GroupIndex := 3;
   FBtnSubl.OnClick := @PropElemChange;
 
-  FBtnAlinEsq := TSpeedButton.Create(FPnlPropsElem);
-  FBtnAlinEsq.Parent := FPnlPropsElem;
-  FBtnAlinEsq.Left := 130; FBtnAlinEsq.Top := 190; FBtnAlinEsq.Width := 46; FBtnAlinEsq.Height := 26;
+  FBtnAlinEsq := TSpeedButton.Create(FPnlGrpFonte);
+  FBtnAlinEsq.Parent := FPnlGrpFonte;
+  FBtnAlinEsq.Left := 130; FBtnAlinEsq.Top := 50; FBtnAlinEsq.Width := 46; FBtnAlinEsq.Height := 26;
   FBtnAlinEsq.Caption := Tr('Esq'); FBtnAlinEsq.GroupIndex := 4;
   FBtnAlinEsq.OnClick := @PropElemChange;
 
-  FBtnAlinCen := TSpeedButton.Create(FPnlPropsElem);
-  FBtnAlinCen.Parent := FPnlPropsElem;
-  FBtnAlinCen.Left := 180; FBtnAlinCen.Top := 190; FBtnAlinCen.Width := 48; FBtnAlinCen.Height := 26;
+  FBtnAlinCen := TSpeedButton.Create(FPnlGrpFonte);
+  FBtnAlinCen.Parent := FPnlGrpFonte;
+  FBtnAlinCen.Left := 180; FBtnAlinCen.Top := 50; FBtnAlinCen.Width := 48; FBtnAlinCen.Height := 26;
   FBtnAlinCen.Caption := Tr('Cen'); FBtnAlinCen.GroupIndex := 4; FBtnAlinCen.Down := True;
   FBtnAlinCen.OnClick := @PropElemChange;
 
-  FBtnAlinDir := TSpeedButton.Create(FPnlPropsElem);
-  FBtnAlinDir.Parent := FPnlPropsElem;
-  FBtnAlinDir.Left := 232; FBtnAlinDir.Top := 190; FBtnAlinDir.Width := 46; FBtnAlinDir.Height := 26;
+  FBtnAlinDir := TSpeedButton.Create(FPnlGrpFonte);
+  FBtnAlinDir.Parent := FPnlGrpFonte;
+  FBtnAlinDir.Left := 232; FBtnAlinDir.Top := 50; FBtnAlinDir.Width := 46; FBtnAlinDir.Height := 26;
   FBtnAlinDir.Caption := Tr('Dir'); FBtnAlinDir.GroupIndex := 4;
   FBtnAlinDir.OnClick := @PropElemChange;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 4; Lbl.Top := 228;
-  Lbl.Caption := Tr('Cor Texto:');
-  FCorTextoBtn := TColorButton.Create(FPnlPropsElem);
-  FCorTextoBtn.Parent := FPnlPropsElem;
-  FCorTextoBtn.Left := 72; FCorTextoBtn.Top := 224; FCorTextoBtn.Width := 60; FCorTextoBtn.Height := 24;
+  { Grupo 4: Imagem }
+  FPnlGrpImagem := NovoGrupo(86);
+  FBtnEscolherImg := TButton.Create(FPnlGrpImagem);
+  FBtnEscolherImg.Parent := FPnlGrpImagem;
+  FBtnEscolherImg.Left := 4; FBtnEscolherImg.Top := 2; FBtnEscolherImg.Width := 276; FBtnEscolherImg.Height := 28;
+  FBtnEscolherImg.Caption := Tr('Carregar Imagem / Logo...');
+  FBtnEscolherImg.OnClick := @BtnEscolherImgClick;
+
+  FChkImgStretch := TCheckBox.Create(FPnlGrpImagem);
+  FChkImgStretch.Parent := FPnlGrpImagem;
+  FChkImgStretch.Left := 4; FChkImgStretch.Top := 36;
+  FChkImgStretch.Caption := Tr('Stretch (ajustar ao tamanho)');
+  FChkImgStretch.Checked := True;
+  FChkImgStretch.OnChange := @PropElemChange;
+
+  FChkImgTransp := TCheckBox.Create(FPnlGrpImagem);
+  FChkImgTransp.Parent := FPnlGrpImagem;
+  FChkImgTransp.Left := 4; FChkImgTransp.Top := 60;
+  FChkImgTransp.Caption := Tr('Transparente (recortar fundo branco)');
+  FChkImgTransp.Checked := False;
+  FChkImgTransp.OnChange := @PropElemChange;
+
+  { Grupo 5: Cor Principal / Texto }
+  FPnlGrpCorTexto := NovoGrupo(30);
+  Lbl := TLabel.Create(FPnlGrpCorTexto);
+  Lbl.Parent := FPnlGrpCorTexto; Lbl.Left := 4; Lbl.Top := 5;
+  Lbl.Caption := Tr('Cor Principal / Texto:');
+  FCorTextoBtn := TColorButton.Create(FPnlGrpCorTexto);
+  FCorTextoBtn.Parent := FPnlGrpCorTexto;
+  FCorTextoBtn.Left := 146; FCorTextoBtn.Top := 1; FCorTextoBtn.Width := 68; FCorTextoBtn.Height := 24;
   FCorTextoBtn.OnColorChanged := @PropElemCorChange;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 142; Lbl.Top := 228;
+  { Grupo 6: Cor de Fundo & Transparência }
+  FPnlGrpCorFundo := NovoGrupo(32);
+  Lbl := TLabel.Create(FPnlGrpCorFundo);
+  Lbl.Parent := FPnlGrpCorFundo; Lbl.Left := 4; Lbl.Top := 5;
   Lbl.Caption := Tr('Fundo:');
-  FCorFundoElemBtn := TColorButton.Create(FPnlPropsElem);
-  FCorFundoElemBtn.Parent := FPnlPropsElem;
-  FCorFundoElemBtn.Left := 186; FCorFundoElemBtn.Top := 224; FCorFundoElemBtn.Width := 54; FCorFundoElemBtn.Height := 24;
+  FCorFundoElemBtn := TColorButton.Create(FPnlGrpCorFundo);
+  FCorFundoElemBtn.Parent := FPnlGrpCorFundo;
+  FCorFundoElemBtn.Left := 54; FCorFundoElemBtn.Top := 1; FCorFundoElemBtn.Width := 58; FCorFundoElemBtn.Height := 24;
   FCorFundoElemBtn.OnColorChanged := @PropElemCorChange;
 
-  FChkTransparente := TCheckBox.Create(FPnlPropsElem);
-  FChkTransparente.Parent := FPnlPropsElem;
-  FChkTransparente.Left := 4; FChkTransparente.Top := 254;
+  FChkTransparente := TCheckBox.Create(FPnlGrpCorFundo);
+  FChkTransparente.Parent := FPnlGrpCorFundo;
+  FChkTransparente.Left := 124; FChkTransparente.Top := 4;
   FChkTransparente.Caption := Tr('Fundo transparente');
   FChkTransparente.Checked := True;
   FChkTransparente.OnChange := @PropElemChange;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 4; Lbl.Top := 282;
+  { Grupo 7: Borda }
+  FPnlGrpBorda := NovoGrupo(32);
+  Lbl := TLabel.Create(FPnlGrpBorda);
+  Lbl.Parent := FPnlGrpBorda; Lbl.Left := 4; Lbl.Top := 5;
   Lbl.Caption := Tr('Cor Borda:');
-  FCorBordaElemBtn := TColorButton.Create(FPnlPropsElem);
-  FCorBordaElemBtn.Parent := FPnlPropsElem;
-  FCorBordaElemBtn.Left := 72; FCorBordaElemBtn.Top := 278; FCorBordaElemBtn.Width := 60; FCorBordaElemBtn.Height := 24;
+  FCorBordaElemBtn := TColorButton.Create(FPnlGrpBorda);
+  FCorBordaElemBtn.Parent := FPnlGrpBorda;
+  FCorBordaElemBtn.Left := 72; FCorBordaElemBtn.Top := 1; FCorBordaElemBtn.Width := 60; FCorBordaElemBtn.Height := 24;
   FCorBordaElemBtn.OnColorChanged := @PropElemCorChange;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 142; Lbl.Top := 282;
+  Lbl := TLabel.Create(FPnlGrpBorda);
+  Lbl.Parent := FPnlGrpBorda; Lbl.Left := 142; Lbl.Top := 5;
   Lbl.Caption := Tr('Esp. Borda:');
-  FSpinBordaElem := TSpinEdit.Create(FPnlPropsElem);
-  FSpinBordaElem.Parent := FPnlPropsElem;
-  FSpinBordaElem.Left := 214; FSpinBordaElem.Top := 278; FSpinBordaElem.Width := 64;
+  FSpinBordaElem := TSpinEdit.Create(FPnlGrpBorda);
+  FSpinBordaElem.Parent := FPnlGrpBorda;
+  FSpinBordaElem.Left := 214; FSpinBordaElem.Top := 1; FSpinBordaElem.Width := 66;
   FSpinBordaElem.MinValue := 0; FSpinBordaElem.MaxValue := 30;
   FSpinBordaElem.OnChange := @PropElemChange;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 4; Lbl.Top := 312;
-  Lbl.Caption := Tr('Estilo Selo / Linha:');
-  FComboEstiloExtra := TComboBox.Create(FPnlPropsElem);
-  FComboEstiloExtra.Parent := FPnlPropsElem;
-  FComboEstiloExtra.Left := 120; FComboEstiloExtra.Top := 308; FComboEstiloExtra.Width := 160;
+  { Grupo 8: Estilo Extra }
+  FPnlGrpEstilo := NovoGrupo(32);
+  Lbl := TLabel.Create(FPnlGrpEstilo);
+  Lbl.Parent := FPnlGrpEstilo; Lbl.Left := 4; Lbl.Top := 5;
+  Lbl.Caption := Tr('Estilo:');
+  FComboEstiloExtra := TComboBox.Create(FPnlGrpEstilo);
+  FComboEstiloExtra.Parent := FPnlGrpEstilo;
+  FComboEstiloExtra.Left := 62; FComboEstiloExtra.Top := 1; FComboEstiloExtra.Width := 218;
   FComboEstiloExtra.Style := csDropDownList;
-  FComboEstiloExtra.Items.Add(Tr('0 - Medalha Ouro'));
-  FComboEstiloExtra.Items.Add(Tr('1 - Roseta Azul/Ouro'));
-  FComboEstiloExtra.Items.Add(Tr('2 - 5 Estrelas'));
-  FComboEstiloExtra.Items.Add(Tr('3 - Selo Bordô/Ouro'));
   FComboEstiloExtra.OnChange := @PropElemChange;
 
-  FBtnEscolherImg := TButton.Create(FPnlPropsElem);
-  FBtnEscolherImg.Parent := FPnlPropsElem;
-  FBtnEscolherImg.Left := 4; FBtnEscolherImg.Top := 340; FBtnEscolherImg.Width := 276; FBtnEscolherImg.Height := 26;
-  FBtnEscolherImg.Caption := Tr('Selecionar Imagem / Logo...');
-  FBtnEscolherImg.OnClick := @BtnEscolherImgClick;
-
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 4; Lbl.Top := 378;
+  { Grupo 9: Posição & Tamanho }
+  FPnlGrpPos := NovoGrupo(66);
+  Lbl := TLabel.Create(FPnlGrpPos);
+  Lbl.Parent := FPnlGrpPos; Lbl.Left := 4; Lbl.Top := 6;
   Lbl.Caption := 'X:';
-  FSpinX := TSpinEdit.Create(FPnlPropsElem);
-  FSpinX.Parent := FPnlPropsElem;
-  FSpinX.Left := 24; FSpinX.Top := 374; FSpinX.Width := 105;
+  FSpinX := TSpinEdit.Create(FPnlGrpPos);
+  FSpinX.Parent := FPnlGrpPos;
+  FSpinX.Left := 24; FSpinX.Top := 2; FSpinX.Width := 105;
   FSpinX.MinValue := -200; FSpinX.MaxValue := 2000; FSpinX.OnChange := @PropElemChange;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 142; Lbl.Top := 378;
+  Lbl := TLabel.Create(FPnlGrpPos);
+  Lbl.Parent := FPnlGrpPos; Lbl.Left := 142; Lbl.Top := 6;
   Lbl.Caption := 'Y:';
-  FSpinY := TSpinEdit.Create(FPnlPropsElem);
-  FSpinY.Parent := FPnlPropsElem;
-  FSpinY.Left := 162; FSpinY.Top := 374; FSpinY.Width := 118;
+  FSpinY := TSpinEdit.Create(FPnlGrpPos);
+  FSpinY.Parent := FPnlGrpPos;
+  FSpinY.Left := 162; FSpinY.Top := 2; FSpinY.Width := 118;
   FSpinY.MinValue := -200; FSpinY.MaxValue := 2000; FSpinY.OnChange := @PropElemChange;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 4; Lbl.Top := 410;
+  Lbl := TLabel.Create(FPnlGrpPos);
+  Lbl.Parent := FPnlGrpPos; Lbl.Left := 4; Lbl.Top := 38;
   Lbl.Caption := Tr('L:');
-  FSpinW := TSpinEdit.Create(FPnlPropsElem);
-  FSpinW.Parent := FPnlPropsElem;
-  FSpinW.Left := 24; FSpinW.Top := 406; FSpinW.Width := 105;
+  FSpinW := TSpinEdit.Create(FPnlGrpPos);
+  FSpinW.Parent := FPnlGrpPos;
+  FSpinW.Left := 24; FSpinW.Top := 34; FSpinW.Width := 105;
   FSpinW.MinValue := 20; FSpinW.MaxValue := 2000; FSpinW.OnChange := @PropElemChange;
 
-  Lbl := TLabel.Create(FPnlPropsElem);
-  Lbl.Parent := FPnlPropsElem; Lbl.Left := 142; Lbl.Top := 410;
+  Lbl := TLabel.Create(FPnlGrpPos);
+  Lbl.Parent := FPnlGrpPos; Lbl.Left := 142; Lbl.Top := 38;
   Lbl.Caption := Tr('A:');
-  FSpinH := TSpinEdit.Create(FPnlPropsElem);
-  FSpinH.Parent := FPnlPropsElem;
-  FSpinH.Left := 162; FSpinH.Top := 406; FSpinH.Width := 118;
+  FSpinH := TSpinEdit.Create(FPnlGrpPos);
+  FSpinH.Parent := FPnlGrpPos;
+  FSpinH.Left := 162; FSpinH.Top := 34; FSpinH.Width := 118;
   FSpinH.MinValue := 10; FSpinH.MaxValue := 2000; FSpinH.OnChange := @PropElemChange;
 
-  Inc(Y, 492);
-  Secao(Tr('Aparência da Face Atual'));
+  { Grupo 10: Camada & Efeitos (fx) }
+  FPnlGrpFx := NovoGrupo(144);
+  Lbl := TLabel.Create(FPnlGrpFx);
+  Lbl.Parent := FPnlGrpFx; Lbl.Left := 4; Lbl.Top := 4;
+  Lbl.Caption := Tr('Camada & Efeitos (fx):');
+  Lbl.Font.Style := [fsBold];
 
-  Lbl := TLabel.Create(FPainelDir);
-  Lbl.Parent := FPainelDir; Lbl.Left := 12; Lbl.Top := Y + 4;
+  Lbl := TLabel.Create(FPnlGrpFx);
+  Lbl.Parent := FPnlGrpFx; Lbl.Left := 4; Lbl.Top := 28;
+  Lbl.Caption := Tr('Translúcido (%):');
+  FSpinOpacidade := TSpinEdit.Create(FPnlGrpFx);
+  FSpinOpacidade.Parent := FPnlGrpFx;
+  FSpinOpacidade.Left := 100; FSpinOpacidade.Top := 24; FSpinOpacidade.Width := 60;
+  FSpinOpacidade.MinValue := 10; FSpinOpacidade.MaxValue := 100; FSpinOpacidade.Increment := 10;
+  FSpinOpacidade.Value := 100;
+  FSpinOpacidade.OnChange := @PropElemChange;
+
+  FChkBloqueado := TCheckBox.Create(FPnlGrpFx);
+  FChkBloqueado.Parent := FPnlGrpFx;
+  FChkBloqueado.Left := 170; FChkBloqueado.Top := 26;
+  FChkBloqueado.Caption := Tr('Travar camada');
+  FChkBloqueado.OnChange := @PropElemChange;
+
+  FChkEfeitoSombra := TCheckBox.Create(FPnlGrpFx);
+  FChkEfeitoSombra.Parent := FPnlGrpFx;
+  FChkEfeitoSombra.Left := 4; FChkEfeitoSombra.Top := 56;
+  FChkEfeitoSombra.Caption := Tr('Sombra (Drop Shadow)');
+  FChkEfeitoSombra.OnChange := @PropElemChange;
+
+  FSombraCorBtn := TColorButton.Create(FPnlGrpFx);
+  FSombraCorBtn.Parent := FPnlGrpFx;
+  FSombraCorBtn.Left := 162; FSombraCorBtn.Top := 53; FSombraCorBtn.Width := 46; FSombraCorBtn.Height := 23;
+  FSombraCorBtn.OnColorChanged := @PropElemCorChange;
+
+  FSpinSombraDist := TSpinEdit.Create(FPnlGrpFx);
+  FSpinSombraDist.Parent := FPnlGrpFx;
+  FSpinSombraDist.Left := 214; FSpinSombraDist.Top := 53; FSpinSombraDist.Width := 66;
+  FSpinSombraDist.MinValue := 1; FSpinSombraDist.MaxValue := 30; FSpinSombraDist.Value := 6;
+  FSpinSombraDist.OnChange := @PropElemChange;
+
+  FChkEfeito3D := TCheckBox.Create(FPnlGrpFx);
+  FChkEfeito3D.Parent := FPnlGrpFx;
+  FChkEfeito3D.Left := 4; FChkEfeito3D.Top := 86;
+  FChkEfeito3D.Caption := Tr('Relevo / Texto 3D');
+  FChkEfeito3D.OnChange := @PropElemChange;
+
+  FChkEfeitoContorno := TCheckBox.Create(FPnlGrpFx);
+  FChkEfeitoContorno.Parent := FPnlGrpFx;
+  FChkEfeitoContorno.Left := 146; FChkEfeitoContorno.Top := 86;
+  FChkEfeitoContorno.Caption := Tr('Contorno (Stroke)');
+  FChkEfeitoContorno.OnChange := @PropElemChange;
+
+  FChkEfeitoBrilho := TCheckBox.Create(FPnlGrpFx);
+  FChkEfeitoBrilho.Parent := FPnlGrpFx;
+  FChkEfeitoBrilho.Left := 4; FChkEfeitoBrilho.Top := 114;
+  FChkEfeitoBrilho.Caption := Tr('Brilho / Glass');
+  FChkEfeitoBrilho.OnChange := @PropElemChange;
+
+  FChkEfeitoDegrade := TCheckBox.Create(FPnlGrpFx);
+  FChkEfeitoDegrade.Parent := FPnlGrpFx;
+  FChkEfeitoDegrade.Left := 146; FChkEfeitoDegrade.Top := 114;
+  FChkEfeitoDegrade.Caption := Tr('Degradê (Gradient)');
+  FChkEfeitoDegrade.OnChange := @PropElemChange;
+
+  { Painel inferior: Aparência da Face Atual }
+  FPnlAparenciaFace := TPanel.Create(FPainelDir);
+  FPnlAparenciaFace.Parent := FPainelDir;
+  FPnlAparenciaFace.Left := 8; FPnlAparenciaFace.Top := 680;
+  FPnlAparenciaFace.Width := 288; FPnlAparenciaFace.Height := 240;
+  FPnlAparenciaFace.BevelOuter := bvNone;
+  FPnlAparenciaFace.Color := $00F9F9F9;
+
+  Y := 4;
+  Lbl := TLabel.Create(FPnlAparenciaFace);
+  Lbl.Parent := FPnlAparenciaFace; Lbl.Left := 4; Lbl.Top := Y;
+  Lbl.Caption := Tr('Aparência da Face Atual');
+  Lbl.Font.Style := [fsBold];
+  Lbl.Font.Color := $008B4513;
+  Inc(Y, 22);
+
+  Lbl := TLabel.Create(FPnlAparenciaFace);
+  Lbl.Parent := FPnlAparenciaFace; Lbl.Left := 4; Lbl.Top := Y + 4;
   Lbl.Caption := Tr('Tema:');
-  FComboTema := TComboBox.Create(FPainelDir);
-  FComboTema.Parent := FPainelDir;
-  FComboTema.Left := 80; FComboTema.Top := Y; FComboTema.Width := 212;
+  FComboTema := TComboBox.Create(FPnlAparenciaFace);
+  FComboTema.Parent := FPnlAparenciaFace;
+  FComboTema.Left := 72; FComboTema.Top := Y; FComboTema.Width := 212;
   FComboTema.Style := csDropDownList;
   FComboTema.Items.Add(Tr('Clássico Marinho & Ouro'));
   FComboTema.Items.Add(Tr('Moderno Ondas & Ouro'));
@@ -1871,47 +2683,47 @@ begin
   FComboTema.OnChange := @PropCertChange;
   Inc(Y, 32);
 
-  Lbl := TLabel.Create(FPainelDir);
-  Lbl.Parent := FPainelDir; Lbl.Left := 12; Lbl.Top := Y + 4;
+  Lbl := TLabel.Create(FPnlAparenciaFace);
+  Lbl.Parent := FPnlAparenciaFace; Lbl.Left := 4; Lbl.Top := Y + 4;
   Lbl.Caption := Tr('Fundo:');
-  FCorFundoCertBtn := TColorButton.Create(FPainelDir);
-  FCorFundoCertBtn.Parent := FPainelDir;
-  FCorFundoCertBtn.Left := 80; FCorFundoCertBtn.Top := Y; FCorFundoCertBtn.Width := 60; FCorFundoCertBtn.Height := 24;
+  FCorFundoCertBtn := TColorButton.Create(FPnlAparenciaFace);
+  FCorFundoCertBtn.Parent := FPnlAparenciaFace;
+  FCorFundoCertBtn.Left := 72; FCorFundoCertBtn.Top := Y; FCorFundoCertBtn.Width := 60; FCorFundoCertBtn.Height := 24;
   FCorFundoCertBtn.OnColorChanged := @PropCertCorChange;
 
-  Lbl := TLabel.Create(FPainelDir);
-  Lbl.Parent := FPainelDir; Lbl.Left := 150; Lbl.Top := Y + 4;
+  Lbl := TLabel.Create(FPnlAparenciaFace);
+  Lbl.Parent := FPnlAparenciaFace; Lbl.Left := 142; Lbl.Top := Y + 4;
   Lbl.Caption := Tr('Primária:');
-  FCorPrimariaBtn := TColorButton.Create(FPainelDir);
-  FCorPrimariaBtn.Parent := FPainelDir;
-  FCorPrimariaBtn.Left := 215; FCorPrimariaBtn.Top := Y; FCorPrimariaBtn.Width := 77; FCorPrimariaBtn.Height := 24;
+  FCorPrimariaBtn := TColorButton.Create(FPnlAparenciaFace);
+  FCorPrimariaBtn.Parent := FPnlAparenciaFace;
+  FCorPrimariaBtn.Left := 207; FCorPrimariaBtn.Top := Y; FCorPrimariaBtn.Width := 77; FCorPrimariaBtn.Height := 24;
   FCorPrimariaBtn.OnColorChanged := @PropCertCorChange;
   Inc(Y, 32);
 
-  Lbl := TLabel.Create(FPainelDir);
-  Lbl.Parent := FPainelDir; Lbl.Left := 12; Lbl.Top := Y + 4;
+  Lbl := TLabel.Create(FPnlAparenciaFace);
+  Lbl.Parent := FPnlAparenciaFace; Lbl.Left := 4; Lbl.Top := Y + 4;
   Lbl.Caption := Tr('Ouro/Dest:');
-  FCorSecundariaBtn := TColorButton.Create(FPainelDir);
-  FCorSecundariaBtn.Parent := FPainelDir;
-  FCorSecundariaBtn.Left := 80; FCorSecundariaBtn.Top := Y; FCorSecundariaBtn.Width := 60; FCorSecundariaBtn.Height := 24;
+  FCorSecundariaBtn := TColorButton.Create(FPnlAparenciaFace);
+  FCorSecundariaBtn.Parent := FPnlAparenciaFace;
+  FCorSecundariaBtn.Left := 72; FCorSecundariaBtn.Top := Y; FCorSecundariaBtn.Width := 60; FCorSecundariaBtn.Height := 24;
   FCorSecundariaBtn.OnColorChanged := @PropCertCorChange;
 
-  Lbl := TLabel.Create(FPainelDir);
-  Lbl.Parent := FPainelDir; Lbl.Left := 150; Lbl.Top := Y + 4;
+  Lbl := TLabel.Create(FPnlAparenciaFace);
+  Lbl.Parent := FPnlAparenciaFace; Lbl.Left := 142; Lbl.Top := Y + 4;
   Lbl.Caption := Tr('Esp. Borda:');
-  FSpinBordaEsp := TSpinEdit.Create(FPainelDir);
-  FSpinBordaEsp.Parent := FPainelDir;
-  FSpinBordaEsp.Left := 225; FSpinBordaEsp.Top := Y; FSpinBordaEsp.Width := 67;
+  FSpinBordaEsp := TSpinEdit.Create(FPnlAparenciaFace);
+  FSpinBordaEsp.Parent := FPnlAparenciaFace;
+  FSpinBordaEsp.Left := 217; FSpinBordaEsp.Top := Y; FSpinBordaEsp.Width := 67;
   FSpinBordaEsp.MinValue := 1; FSpinBordaEsp.MaxValue := 20; FSpinBordaEsp.Value := 4;
   FSpinBordaEsp.OnChange := @PropCertChange;
   Inc(Y, 32);
 
-  Lbl := TLabel.Create(FPainelDir);
-  Lbl.Parent := FPainelDir; Lbl.Left := 12; Lbl.Top := Y + 4;
+  Lbl := TLabel.Create(FPnlAparenciaFace);
+  Lbl.Parent := FPnlAparenciaFace; Lbl.Left := 4; Lbl.Top := Y + 4;
   Lbl.Caption := Tr('Borda:');
-  FComboBordaEstilo := TComboBox.Create(FPainelDir);
-  FComboBordaEstilo.Parent := FPainelDir;
-  FComboBordaEstilo.Left := 80; FComboBordaEstilo.Top := Y; FComboBordaEstilo.Width := 212;
+  FComboBordaEstilo := TComboBox.Create(FPnlAparenciaFace);
+  FComboBordaEstilo.Parent := FPnlAparenciaFace;
+  FComboBordaEstilo.Left := 72; FComboBordaEstilo.Top := Y; FComboBordaEstilo.Width := 212;
   FComboBordaEstilo.Style := csDropDownList;
   FComboBordaEstilo.Items.Add(Tr('Sem borda'));
   FComboBordaEstilo.Items.Add(Tr('Simples'));
@@ -1920,24 +2732,24 @@ begin
   FComboBordaEstilo.OnChange := @PropCertChange;
   Inc(Y, 34);
 
-  FBtnEscolherFundo := TButton.Create(FPainelDir);
-  FBtnEscolherFundo.Parent := FPainelDir;
-  FBtnEscolherFundo.Left := 12; FBtnEscolherFundo.Top := Y;
+  FBtnEscolherFundo := TButton.Create(FPnlAparenciaFace);
+  FBtnEscolherFundo.Parent := FPnlAparenciaFace;
+  FBtnEscolherFundo.Left := 4; FBtnEscolherFundo.Top := Y;
   FBtnEscolherFundo.Width := 165; FBtnEscolherFundo.Height := 26;
   FBtnEscolherFundo.Caption := Tr('Pano de Fundo...');
   FBtnEscolherFundo.OnClick := @BtnEscolherFundoClick;
 
-  FBtnLimparFundo := TButton.Create(FPainelDir);
-  FBtnLimparFundo.Parent := FPainelDir;
-  FBtnLimparFundo.Left := 184; FBtnLimparFundo.Top := Y;
+  FBtnLimparFundo := TButton.Create(FPnlAparenciaFace);
+  FBtnLimparFundo.Parent := FPnlAparenciaFace;
+  FBtnLimparFundo.Left := 176; FBtnLimparFundo.Top := Y;
   FBtnLimparFundo.Width := 108; FBtnLimparFundo.Height := 26;
   FBtnLimparFundo.Caption := Tr('Limpar Fundo');
   FBtnLimparFundo.OnClick := @BtnLimparFundoClick;
   Inc(Y, 30);
 
-  FLblFundoInfo := TLabel.Create(FPainelDir);
-  FLblFundoInfo.Parent := FPainelDir;
-  FLblFundoInfo.Left := 12; FLblFundoInfo.Top := Y;
+  FLblFundoInfo := TLabel.Create(FPnlAparenciaFace);
+  FLblFundoInfo.Parent := FPnlAparenciaFace;
+  FLblFundoInfo.Left := 4; FLblFundoInfo.Top := Y;
   FLblFundoInfo.Caption := Tr('Fundo: Tema padrão');
   FLblFundoInfo.Font.Color := $00666666;
 end;
@@ -2303,7 +3115,18 @@ begin
   Result.FundoTransparente := True;
   Result.EstiloExtra := 0;
   Result.ImagemPath := '';
+  Result.ImagemStretch := True;
+  Result.ImagemTransparente := False;
   Result.Visivel := True;
+  Result.Opacidade := 100;
+  Result.Bloqueado := False;
+  Result.EfeitoSombra := False;
+  Result.SombraCor := $00404040;
+  Result.SombraDist := 6;
+  Result.EfeitoContorno := False;
+  Result.Efeito3D := False;
+  Result.EfeitoBrilho := False;
+  Result.EfeitoDegrade := False;
 end;
 
 procedure TfrmCertificado.CriarVersoPadraoSeVazio;
@@ -2561,7 +3384,18 @@ begin
         Obj.Add('transparente', FundoTransparente);
         Obj.Add('estilo_extra', EstiloExtra);
         Obj.Add('imagem_path', ImagemPath);
+        Obj.Add('img_stretch', ImagemStretch);
+        Obj.Add('img_transp', ImagemTransparente);
         Obj.Add('visivel', Visivel);
+        Obj.Add('opacidade', Opacidade);
+        Obj.Add('bloqueado', Bloqueado);
+        Obj.Add('fx_sombra', EfeitoSombra);
+        Obj.Add('fx_sombra_cor', ColorToHex(SombraCor));
+        Obj.Add('fx_sombra_dist', SombraDist);
+        Obj.Add('fx_contorno', EfeitoContorno);
+        Obj.Add('fx_3d', Efeito3D);
+        Obj.Add('fx_brilho', EfeitoBrilho);
+        Obj.Add('fx_degrade', EfeitoDegrade);
       end;
       Arr.Add(Obj);
     end;
@@ -2609,7 +3443,18 @@ begin
       E.FundoTransparente := Obj.Get('transparente', True);
       E.EstiloExtra := Obj.Get('estilo_extra', 0);
       E.ImagemPath := Obj.Get('imagem_path', '');
+      E.ImagemStretch := Obj.Get('img_stretch', True);
+      E.ImagemTransparente := Obj.Get('img_transp', False);
       E.Visivel := Obj.Get('visivel', True);
+      E.Opacidade := EnsureRange(Obj.Get('opacidade', 100), 10, 100);
+      E.Bloqueado := Obj.Get('bloqueado', False);
+      E.EfeitoSombra := Obj.Get('fx_sombra', False);
+      E.SombraCor := HexToColor(Obj.Get('fx_sombra_cor', '#404040'), $00404040);
+      E.SombraDist := EnsureRange(Obj.Get('fx_sombra_dist', 6), 1, 30);
+      E.EfeitoContorno := Obj.Get('fx_contorno', False);
+      E.Efeito3D := Obj.Get('fx_3d', False);
+      E.EfeitoBrilho := Obj.Get('fx_brilho', False);
+      E.EfeitoDegrade := Obj.Get('fx_degrade', False);
       ArrDst[I] := E;
     end;
   finally
@@ -2973,17 +3818,65 @@ end;
 procedure TfrmCertificado.SincronizarListaCamadas;
 var
   I: Integer;
+  E: TCertElemento;
+  Sufixo: string;
 begin
   FAtualizandoUI := True;
   try
     FLstCamadas.Items.Clear;
     for I := 0 to QtdElementosAtivos - 1 do
-      FLstCamadas.Items.Add(Format('%d. %s', [I + 1, ObterElementoAtivo(I).Rotulo]));
+    begin
+      E := ObterElementoAtivo(I);
+      Sufixo := '';
+      if E.EfeitoSombra or E.Efeito3D or E.EfeitoContorno or E.EfeitoBrilho or E.EfeitoDegrade then
+        Sufixo := Sufixo + ' [fx]';
+      if E.Opacidade < 100 then
+        Sufixo := Sufixo + Format(' %d%%', [E.Opacidade]);
+      if E.Bloqueado then
+        Sufixo := Sufixo + ' [' + Tr('Tranc.') + ']';
+      if not E.Visivel then
+        Sufixo := Sufixo + ' (' + Tr('Oculto') + ')';
+      FLstCamadas.Items.Add(Format('%d. %s%s', [I + 1, E.Rotulo, Sufixo]));
+    end;
     if (FSelecionadoIdx >= 0) and (FSelecionadoIdx < FLstCamadas.Items.Count) then
       FLstCamadas.ItemIndex := FSelecionadoIdx;
   finally
     FAtualizandoUI := False;
   end;
+end;
+
+procedure TfrmCertificado.ReorganizarGruposInspetor;
+var
+  Grupos: array[0..9] of TPanel;
+  I, Y: Integer;
+begin
+  if not FPnlPropsElem.Visible then
+  begin
+    FPnlAparenciaFace.Top := FLblSelInfo.Top + FLblSelInfo.Height + 12;
+    Exit;
+  end;
+  Grupos[0] := FPnlGrpIdent;
+  Grupos[1] := FPnlGrpTexto;
+  Grupos[2] := FPnlGrpFonte;
+  Grupos[3] := FPnlGrpImagem;
+  Grupos[4] := FPnlGrpCorTexto;
+  Grupos[5] := FPnlGrpCorFundo;
+  Grupos[6] := FPnlGrpBorda;
+  Grupos[7] := FPnlGrpEstilo;
+  Grupos[8] := FPnlGrpPos;
+  Grupos[9] := FPnlGrpFx;
+
+  Y := 0;
+  for I := 0 to High(Grupos) do
+  begin
+    if Grupos[I].Visible then
+    begin
+      Grupos[I].Top := Y;
+      Inc(Y, Grupos[I].Height + 2);
+    end;
+  end;
+  FPnlPropsElem.Height := Max(24, Y);
+  FPnlAparenciaFace.Top := FPnlPropsElem.Top + FPnlPropsElem.Height + 12;
 end;
 
 procedure TfrmCertificado.SincronizarInspetor;
@@ -2992,10 +3885,12 @@ var
   TemSel: Boolean;
 begin
   TemSel := (FSelecionadoIdx >= 0) and (FSelecionadoIdx < QtdElementosAtivos);
+  FPnlPropsElem.Visible := TemSel;
   FPnlPropsElem.Enabled := TemSel;
   if not TemSel then
   begin
     FLblSelInfo.Caption := Tr('Clique em um item no certificado para editar.');
+    ReorganizarGruposInspetor;
     Exit;
   end;
 
@@ -3003,6 +3898,71 @@ begin
   FLblSelInfo.Caption := Format(Tr('Editando: %s'), [E.Rotulo]);
   FAtualizandoUI := True;
   try
+    { Visibilidade contextual por tipo de elemento }
+    FPnlGrpIdent.Visible := True;
+    FPnlGrpTexto.Visible := E.Tipo in [tecTexto, tecCaixa, tecQR, tecFaixa, tecMarcaDagua];
+    FPnlGrpFonte.Visible := E.Tipo in [tecTexto, tecCaixa, tecFaixa, tecMarcaDagua];
+    FPnlGrpImagem.Visible := E.Tipo = tecImagem;
+    FPnlGrpCorTexto.Visible := E.Tipo in [tecTexto, tecLinha, tecCaixa, tecMoldura, tecCantoneira, tecFaixa, tecEstrelas, tecMarcaDagua];
+    FPnlGrpCorFundo.Visible := E.Tipo in [tecTexto, tecCaixa, tecFaixa];
+    FPnlGrpBorda.Visible := E.Tipo in [tecTexto, tecLinha, tecCaixa, tecImagem, tecQR, tecMoldura, tecCantoneira];
+    FPnlGrpEstilo.Visible := E.Tipo in [tecLinha, tecSelo, tecMoldura, tecCantoneira, tecFaixa, tecEstrelas];
+    FPnlGrpPos.Visible := True;
+    FPnlGrpFx.Visible := True;
+
+    { Visibilidade dos efeitos fx conforme o tipo }
+    FChkEfeitoSombra.Visible := E.Tipo in [tecTexto, tecCaixa, tecImagem, tecQR, tecFaixa, tecSelo];
+    FSombraCorBtn.Visible := FChkEfeitoSombra.Visible;
+    FSpinSombraDist.Visible := FChkEfeitoSombra.Visible;
+    FChkEfeito3D.Visible := E.Tipo in [tecTexto, tecCaixa, tecFaixa, tecMarcaDagua];
+    FChkEfeitoContorno.Visible := E.Tipo in [tecTexto, tecMarcaDagua];
+    FChkEfeitoBrilho.Visible := E.Tipo in [tecTexto, tecCaixa, tecFaixa];
+    FChkEfeitoDegrade.Visible := E.Tipo in [tecTexto, tecCaixa, tecFaixa];
+
+    { Opções de estilo específicas do tipo }
+    FComboEstiloExtra.Items.Clear;
+    case E.Tipo of
+      tecLinha:
+        begin
+          FComboEstiloExtra.Items.Add(Tr('0 - Linha Simples'));
+          FComboEstiloExtra.Items.Add(Tr('1 - Linha Dupla'));
+        end;
+      tecSelo:
+        begin
+          FComboEstiloExtra.Items.Add(Tr('0 - Medalha Ouro'));
+          FComboEstiloExtra.Items.Add(Tr('1 - Roseta Azul/Ouro'));
+          FComboEstiloExtra.Items.Add(Tr('2 - 5 Estrelas'));
+          FComboEstiloExtra.Items.Add(Tr('3 - Selo Bordô/Ouro'));
+        end;
+      tecMoldura:
+        begin
+          FComboEstiloExtra.Items.Add(Tr('0 - Moldura Simples'));
+          FComboEstiloExtra.Items.Add(Tr('1 - Moldura Dupla'));
+          FComboEstiloExtra.Items.Add(Tr('2 - Cantos Destacados'));
+          FComboEstiloExtra.Items.Add(Tr('3 - Moldura Tracejada'));
+        end;
+      tecCantoneira:
+        begin
+          FComboEstiloExtra.Items.Add(Tr('0 - Canto L Clássico'));
+          FComboEstiloExtra.Items.Add(Tr('1 - Triângulo Sup. Esq.'));
+          FComboEstiloExtra.Items.Add(Tr('2 - Triângulo Sup. Dir.'));
+          FComboEstiloExtra.Items.Add(Tr('3 - Triângulo Inf. Esq.'));
+          FComboEstiloExtra.Items.Add(Tr('4 - Triângulo Inf. Dir.'));
+        end;
+      tecFaixa:
+        begin
+          FComboEstiloExtra.Items.Add(Tr('0 - Faixa Horizontal (V)'));
+          FComboEstiloExtra.Items.Add(Tr('1 - Marcador Vertical'));
+          FComboEstiloExtra.Items.Add(Tr('2 - Faixa Arredondada'));
+        end;
+      tecEstrelas:
+        begin
+          FComboEstiloExtra.Items.Add(Tr('0 - 5 Estrelas em Arco'));
+          FComboEstiloExtra.Items.Add(Tr('1 - 3 Estrelas'));
+          FComboEstiloExtra.Items.Add(Tr('2 - 1 Estrela Central'));
+        end;
+    end;
+
     FEdtRotulo.Text := E.Rotulo;
     FMemoTexto.Lines.Text := E.Texto;
     FComboFonte.Text := E.FonteNome;
@@ -3013,20 +3973,34 @@ begin
     FBtnAlinEsq.Down := E.Alinhamento = taLeftJustify;
     FBtnAlinCen.Down := E.Alinhamento = taCenter;
     FBtnAlinDir.Down := E.Alinhamento = taRightJustify;
+    FChkImgStretch.Checked := E.ImagemStretch;
+    FChkImgTransp.Checked := E.ImagemTransparente;
     FCorTextoBtn.ButtonColor := E.CorTexto;
     FCorFundoElemBtn.ButtonColor := E.CorFundo;
     FChkTransparente.Checked := E.FundoTransparente;
     FCorBordaElemBtn.ButtonColor := E.CorBorda;
     FSpinBordaElem.Value := EnsureRange(E.EspessuraBorda, 0, 30);
-    FComboEstiloExtra.ItemIndex := EnsureRange(E.EstiloExtra, 0, FComboEstiloExtra.Items.Count - 1);
-    FBtnEscolherImg.Visible := E.Tipo = tecImagem;
+    if FComboEstiloExtra.Items.Count > 0 then
+      FComboEstiloExtra.ItemIndex := EnsureRange(E.EstiloExtra, 0, FComboEstiloExtra.Items.Count - 1)
+    else
+      FComboEstiloExtra.ItemIndex := -1;
     FSpinX.Value := E.X;
     FSpinY.Value := E.Y;
     FSpinW.Value := E.W;
     FSpinH.Value := E.H;
+    FSpinOpacidade.Value := EnsureRange(E.Opacidade, 10, 100);
+    FChkBloqueado.Checked := E.Bloqueado;
+    FChkEfeitoSombra.Checked := E.EfeitoSombra;
+    FSombraCorBtn.ButtonColor := E.SombraCor;
+    FSpinSombraDist.Value := EnsureRange(E.SombraDist, 1, 30);
+    FChkEfeito3D.Checked := E.Efeito3D;
+    FChkEfeitoContorno.Checked := E.EfeitoContorno;
+    FChkEfeitoBrilho.Checked := E.EfeitoBrilho;
+    FChkEfeitoDegrade.Checked := E.EfeitoDegrade;
   finally
     FAtualizandoUI := False;
   end;
+  ReorganizarGruposInspetor;
 end;
 
 procedure TfrmCertificado.PropElemChange(Sender: TObject);
@@ -3046,6 +4020,8 @@ begin
   else if FBtnAlinDir.Down then E.Alinhamento := taRightJustify
   else E.Alinhamento := taCenter;
   E.FundoTransparente := FChkTransparente.Checked;
+  E.ImagemStretch := FChkImgStretch.Checked;
+  E.ImagemTransparente := FChkImgTransp.Checked;
   E.EspessuraBorda := FSpinBordaElem.Value;
   if FComboEstiloExtra.ItemIndex >= 0 then
     E.EstiloExtra := FComboEstiloExtra.ItemIndex;
@@ -3053,9 +4029,16 @@ begin
   E.Y := FSpinY.Value;
   E.W := FSpinW.Value;
   E.H := FSpinH.Value;
+  E.Opacidade := FSpinOpacidade.Value;
+  E.Bloqueado := FChkBloqueado.Checked;
+  E.EfeitoSombra := FChkEfeitoSombra.Checked;
+  E.SombraDist := FSpinSombraDist.Value;
+  E.Efeito3D := FChkEfeito3D.Checked;
+  E.EfeitoContorno := FChkEfeitoContorno.Checked;
+  E.EfeitoBrilho := FChkEfeitoBrilho.Checked;
+  E.EfeitoDegrade := FChkEfeitoDegrade.Checked;
   DefinirElementoAtivo(FSelecionadoIdx, E);
-  if FSelecionadoIdx < FLstCamadas.Items.Count then
-    FLstCamadas.Items[FSelecionadoIdx] := Format('%d. %s', [FSelecionadoIdx + 1, E.Rotulo]);
+  SincronizarListaCamadas;
   AtualizarVisual;
 end;
 
@@ -3068,6 +4051,7 @@ begin
   E.CorTexto := FCorTextoBtn.ButtonColor;
   E.CorFundo := FCorFundoElemBtn.ButtonColor;
   E.CorBorda := FCorBordaElemBtn.ButtonColor;
+  E.SombraCor := FSombraCorBtn.ButtonColor;
   DefinirElementoAtivo(FSelecionadoIdx, E);
   AtualizarVisual;
 end;
@@ -3175,13 +4159,22 @@ begin
   AtualizarVisual;
 end;
 
-procedure TfrmCertificado.BtnAddElementoClick(Sender: TObject);
+procedure TfrmCertificado.BtnElemPaletteMouseDown(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Integer);
+begin
+  if (Button = mbLeft) and (Sender is TControl) then
+    TControl(Sender).BeginDrag(False, 6);
+end;
+
+procedure TfrmCertificado.AdicionarElementoPorIndice(Idx, DropX, DropY: Integer; UsarPosicao: Boolean);
 var
   E: TCertElemento;
-  Larg, Alt: Integer;
+  Larg, Alt, I: Integer;
+  EnviarParaFundo: Boolean;
 begin
   DimensoesDoc(Larg, Alt);
-  case TComponent(Sender).Tag of
+  EnviarParaFundo := False;
+  case Idx of
     0: begin
          E := NovoElementoBase(tecTexto, 'Novo Texto', 'Texto personalizado do certificado',
            Larg div 2 - 300, Alt div 2 - 40, 600, 90);
@@ -3193,37 +4186,134 @@ begin
          E.FonteNome := 'Segoe Script'; E.FonteTam := 52; E.Italico := True;
        end;
     2: begin
+         E := NovoElementoBase(tecTexto, 'Curso / Carga Horária', '[curso] — [carga_horaria]',
+           Larg div 2 - 340, Alt div 2 - 40, 680, 75);
+         E.FonteTam := 24; E.Negrito := True; E.CorTexto := FCert.CorPrimaria;
+       end;
+    3: begin
+         E := NovoElementoBase(tecTexto, 'Data / Local', 'Emitido em [data]',
+           Larg div 2 - 220, Alt - 160, 440, 60);
+         E.FonteTam := 20;
+       end;
+    4: begin
          E := NovoElementoBase(tecLinha, 'Linha / Assinatura', '',
            Larg div 2 - 200, Alt - 220, 400, 20);
          E.EspessuraBorda := 2;
        end;
-    3: begin
+    5: begin
          E := NovoElementoBase(tecSelo, 'Selo Dourado', '',
            Larg div 2 - 90, Alt - 300, 180, 200);
          E.EstiloExtra := 0;
        end;
-    4: begin
+    6: begin
          E := NovoElementoBase(tecImagem, 'Logo / Imagem', '',
            140, 120, 220, 160);
        end;
-    5: begin
-         E := NovoElementoBase(tecCaixa, 'Caixa / Faixa', 'DESTAQUE',
+    7: begin
+         E := NovoElementoBase(tecCaixa, 'Caixa / Destaque', 'DESTAQUE',
            Larg div 2 - 220, 140, 440, 70);
          E.FundoTransparente := False;
          E.CorFundo := FCert.CorPrimaria;
          E.CorTexto := clWhite;
          E.Negrito := True;
        end;
+    8: begin
+         E := NovoElementoBase(tecQR, 'QR Code Validação', '[url]',
+           Larg - 290, Alt - 290, 200, 200);
+       end;
+    9: begin
+         E := NovoElementoBase(tecMoldura, 'Moldura (Camada)', '',
+           70, 70, Larg - 140, Alt - 140);
+         E.CorBorda := FCert.CorSecundaria;
+         E.CorTexto := FCert.CorPrimaria;
+         E.EspessuraBorda := 6;
+         E.EstiloExtra := 1;
+       end;
+    10: begin
+          E := NovoElementoBase(tecCantoneira, 'Ornamento de Canto', '',
+            40, 40, 220, 220);
+          E.CorTexto := FCert.CorPrimaria;
+          E.CorBorda := FCert.CorSecundaria;
+          E.EstiloExtra := 1;
+        end;
+    11: begin
+          E := NovoElementoBase(tecFaixa, 'Faixa / Ribbon', 'CERTIFICADO OFICIAL',
+            Larg div 2 - 280, 90, 560, 72);
+          E.CorFundo := FCert.CorPrimaria;
+          E.CorTexto := clWhite;
+          E.FonteTam := 22;
+          E.Negrito := True;
+          E.EstiloExtra := 0;
+        end;
+    12: begin
+          E := NovoElementoBase(tecEstrelas, 'Estrelas / Emblema', '',
+            Larg div 2 - 140, 70, 280, 95);
+          E.CorTexto := FCert.CorSecundaria;
+          E.EstiloExtra := 0;
+        end;
+    13: begin
+          E := NovoElementoBase(tecMarcaDagua, 'Marca d''Água (Camada)', 'CERTIFICADO',
+            Larg div 2 - 480, Alt div 2 - 120, 960, 240);
+          E.FonteTam := 72;
+          E.Negrito := True;
+          E.CorTexto := $00EAE6DF;
+          E.Opacidade := 35;
+          EnviarParaFundo := True;
+        end;
+    14: begin
+          E := NovoElementoBase(tecTexto, 'Texto 3D (fx)', 'HONRA AO MÉRITO',
+            Larg div 2 - 360, 170, 720, 120);
+          E.FonteNome := 'Arial';
+          E.FonteTam := 46;
+          E.Negrito := True;
+          E.CorTexto := FCert.CorSecundaria;
+          E.CorBorda := FCert.CorPrimaria;
+          E.Efeito3D := True;
+          E.EfeitoSombra := True;
+          E.SombraDist := 8;
+        end;
   else
     begin
-      E := NovoElementoBase(tecQR, 'QR Code Validação', '[url]',
-        Larg - 290, Alt - 290, 200, 200);
+      E := NovoElementoBase(tecCaixa, 'Caixa Degradê (fx)', 'DESTAQUE ESPECIAL',
+        Larg div 2 - 260, 140, 520, 82);
+      E.FundoTransparente := False;
+      E.CorFundo := FCert.CorPrimaria;
+      E.CorBorda := FCert.CorSecundaria;
+      E.CorTexto := clWhite;
+      E.Negrito := True;
+      E.EfeitoDegrade := True;
+      E.EfeitoSombra := True;
+      E.EfeitoBrilho := True;
+      E.SombraDist := 8;
     end;
   end;
+
+  if UsarPosicao then
+  begin
+    if E.Tipo = tecMoldura then
+    begin
+      E.W := Min(E.W, 600);
+      E.H := Min(E.H, 420);
+    end;
+    E.X := EnsureRange(DropX - (E.W div 2), 0, Max(0, Larg - E.W));
+    E.Y := EnsureRange(DropY - (E.H div 2), 0, Max(0, Alt - E.H));
+  end;
+
   AdicionarElementoAtivo(E);
+  if EnviarParaFundo and (FSelecionadoIdx > 0) then
+  begin
+    for I := FSelecionadoIdx downto 1 do
+      TrocarElementosAtivos(I, I - 1);
+    FSelecionadoIdx := 0;
+  end;
   SincronizarListaCamadas;
   SincronizarInspetor;
   AtualizarVisual;
+end;
+
+procedure TfrmCertificado.BtnAddElementoClick(Sender: TObject);
+begin
+  AdicionarElementoPorIndice(TComponent(Sender).Tag, -1, -1, False);
 end;
 
 procedure TfrmCertificado.BtnAplicarTemaClick(Sender: TObject);
@@ -3267,6 +4357,30 @@ begin
   Inc(FSelecionadoIdx);
   SincronizarListaCamadas;
   AtualizarVisual;
+end;
+
+procedure TfrmCertificado.BtnCamadaVisClick(Sender: TObject);
+var
+  E: TCertElemento;
+begin
+  if (FSelecionadoIdx < 0) or (FSelecionadoIdx >= QtdElementosAtivos) then Exit;
+  E := ObterElementoAtivo(FSelecionadoIdx);
+  E.Visivel := not E.Visivel;
+  DefinirElementoAtivo(FSelecionadoIdx, E);
+  SincronizarListaCamadas;
+  AtualizarVisual;
+end;
+
+procedure TfrmCertificado.BtnCamadaLockClick(Sender: TObject);
+var
+  E: TCertElemento;
+begin
+  if (FSelecionadoIdx < 0) or (FSelecionadoIdx >= QtdElementosAtivos) then Exit;
+  E := ObterElementoAtivo(FSelecionadoIdx);
+  E.Bloqueado := not E.Bloqueado;
+  DefinirElementoAtivo(FSelecionadoIdx, E);
+  SincronizarListaCamadas;
+  SincronizarInspetor;
 end;
 
 procedure TfrmCertificado.BtnCamadaDupClick(Sender: TObject);
