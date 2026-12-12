@@ -6,6 +6,15 @@ O projeto nasceu para facilitar a criação, seleção, importação e impressã
 
 ![Painel inicial com seleção visual de impressora](img/screens/inicio-visual.png)
 
+## Novidades da versão 0133
+
+Instalador: [`bin/setup_etiquetas_0133.exe`](bin/setup_etiquetas_0133.exe) ·
+histórico completo no [CHANGELOG](CHANGELOG.md).
+
+- **Seleção única de idioma no instalador:** o instalador agora solicita o idioma
+  apenas uma vez (na tela inicial) e aplica automaticamente essa escolha para a
+  interface do aplicativo e para o banco de dados inicial.
+
 ## Novidades da versão 0132
 
 Instalador: [`bin/setup_etiquetas_0132.exe`](bin/setup_etiquetas_0132.exe) ·

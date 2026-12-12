@@ -1,5 +1,16 @@
 # Histórico de versões — Etiquetas
 
+## 0133 — 12/12/2026
+
+Instalador: `bin/setup_etiquetas_0133.exe`.
+
+- **Versão 0133 (1.33.0.0):** atualizada em `src/main.pas`, `src/etiquetas.lpi` e
+  `install/win/etiqueta.iss`.
+- **Instalador (`install/win/etiqueta.iss`):** removida a tela duplicada de seleção
+  de idioma do aplicativo/banco de dados, utilizando diretamente o idioma escolhido
+  na tela inicial do instalador para configurar o idioma do Etiquetas e o banco
+  SQLite correspondente.
+
 ## 0132 — 04/12/2026
 
 Instalador: `bin/setup_etiquetas_0132.exe`.
