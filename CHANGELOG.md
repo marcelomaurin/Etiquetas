@@ -1,5 +1,18 @@
 # Histórico de versões — Etiquetas
 
+## Próxima versão (em desenvolvimento)
+
+- **Tamanho do papel por modelo (`src/papelmodelo.pas`):** botão **"Tamanho do papel..."**
+  nas etiquetas setoriais (laboratório, farmácia, varejo, crachás, envio), nas etiquetas
+  médicas (Exame laboratorial 51 × 25 e Despacho 100 × 150) e na etiqueta de laboratório
+  clássica. A largura e a altura ficam gravadas em `papel_modelos.ini` (pasta de
+  configuração) e podem ser trocadas por um papel listado pela impressora.
+- **Impressão no Windows usa o papel do modelo:** antes de imprimir, o programa procura
+  no driver um papel com a mesma medida; se não houver, cadastra um formulário do Windows
+  (`Etiqueta LxA mm`) e o seleciona; em último caso pede tamanho livre (DMPAPER_USER).
+  A etiqueta é desenhada em escala 100% a partir do canto do papel, e o papel anterior da
+  impressora é restaurado ao final. Se o driver ignorar o tamanho, o programa avisa.
+
 ## 0133 — 12/12/2026
 
 Instalador: `bin/setup_etiquetas_0133.exe`.

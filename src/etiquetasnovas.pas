@@ -9,7 +9,8 @@ uses
   Spin, Graphics, Dialogs, ExtDlgs, Printers, PrintersDlgs, LCLType,
   RLReport, RLBarcode, RLConsts, RLTypes,
   setmain, aiposprinter, imp_generico, aiserial, imagefilters,
-  tabelafinalidade, crudfinalidade, wizardimpressao, saidaimpressora, uIdioma;
+  tabelafinalidade, crudfinalidade, wizardimpressao, saidaimpressora, uIdioma,
+  papelmodelo;
 
 type
   TModoImpressoraEtiqueta = (
@@ -80,6 +81,8 @@ type
     cbModoImpressora: TComboBox;
     cbModeloEtiqueta: TComboBox;
     lblDimensao: TLabel;
+    btnTamanhoPapel: TButton;
+    FAvisoPapel: string;
     lblModoResumo: TLabel;
     pnlSaida: TPainelSaidaImpressora;   // protocolo + campos do TAIPOSPrinter
     seCopias: TSpinEdit;
@@ -155,6 +158,7 @@ type
     procedure PreviaGraficaClick(Sender: TObject);
     procedure ImprimirGraficoClick(Sender: TObject);
     procedure ImprimirPOSClick(Sender: TObject);
+    procedure TamanhoPapelClick(Sender: TObject);
   public
     constructor CreateSetorial(AOwner: TComponent;
       AModo: TModoImpressoraEtiqueta; AModelo: TModeloEtiquetaSetorial);
@@ -265,7 +269,13 @@ begin
   Result := Base12 + IntToStr(Digito);
 end;
 
-procedure DimensoesPapelSetorial(AModo: TModoImpressoraEtiqueta;
+function ChavePapelSetorial(AModo: TModoImpressoraEtiqueta;
+  AModelo: TModeloEtiquetaSetorial): string;
+begin
+  Result := Format('setorial_%d_modo_%d', [Ord(AModelo), Ord(AModo)]);
+end;
+
+procedure DimensoesPadraoSetorial(AModo: TModoImpressoraEtiqueta;
   AModelo: TModeloEtiquetaSetorial; out W, H: Double);
 begin
   case AModo of
@@ -308,6 +318,17 @@ begin
       end;
     end;
   end;
+end;
+
+{ Tamanho padrão do modelo, trocado pelo tamanho que o usuário configurou
+  no botão "Tamanho do papel..." (papel_modelos.ini). }
+procedure DimensoesPapelSetorial(AModo: TModoImpressoraEtiqueta;
+  AModelo: TModeloEtiquetaSetorial; out W, H: Double);
+var
+  PadraoW, PadraoH: Double;
+begin
+  DimensoesPadraoSetorial(AModo, AModelo, PadraoW, PadraoH);
+  ObterPapelModelo(ChavePapelSetorial(AModo, AModelo), PadraoW, PadraoH, W, H);
 end;
 
 function CriarRelatorioSetorial(AOwner: TComponent;
@@ -710,7 +731,16 @@ begin
   lblDimensao := TLabel.Create(Self);
   lblDimensao.Parent := tsPasso1;
   lblDimensao.Font.Style := [fsBold];
-  lblDimensao.SetBounds(28, 102, 856, 20);
+  lblDimensao.SetBounds(28, 102, 680, 20);
+
+  btnTamanhoPapel := TButton.Create(Self);
+  btnTamanhoPapel.Parent := tsPasso1;
+  btnTamanhoPapel.Caption := 'Tamanho do papel...';
+  btnTamanhoPapel.Hint := 'Define a largura e a altura do papel deste modelo. ' +
+    'O tamanho é enviado à impressora do Windows ao imprimir.';
+  btnTamanhoPapel.ShowHint := True;
+  btnTamanhoPapel.SetBounds(720, 96, 164, 28);
+  btnTamanhoPapel.OnClick := @TamanhoPapelClick;
 
   lblModoResumo := TLabel.Create(Self);
   lblModoResumo.Parent := tsPasso1;
@@ -974,7 +1004,10 @@ begin
   if (cbModeloEtiqueta.ItemIndex >= 0) and (cbModeloEtiqueta.ItemIndex < cbModeloEtiqueta.Items.Count) then
     FModelo := TModeloEtiquetaSetorial(PtrInt(cbModeloEtiqueta.Items.Objects[cbModeloEtiqueta.ItemIndex]));
   DimensoesPapelSetorial(FModo, FModelo, W, H);
-  lblDimensao.Caption := Format('Dimensão configurada: %.1f x %.1f mm | Motor: FortesReport + TAIPOSPrinter', [W, H]);
+  if PapelModeloPersonalizado(ChavePapelSetorial(FModo, FModelo)) then
+    lblDimensao.Caption := Format('Papel do modelo: %.1f x %.1f mm (personalizado) | Motor: FortesReport + TAIPOSPrinter', [W, H])
+  else
+    lblDimensao.Caption := Format('Papel do modelo: %.1f x %.1f mm | Motor: FortesReport + TAIPOSPrinter', [W, H]);
 
   btnGerarEANBalanca.Visible := (FModelo = msSupBalancaPadaria);
   btnFotoCracha.Visible := (FModelo in [msCrachaVisitanteHosp, msCrachaFuncionario]);
@@ -1442,6 +1475,7 @@ procedure TfrmEtiquetasSetoriais.ImprimirItemGrafico(AModelo: TModeloEtiquetaSet
   const C: TCamposSetoriais; const Foto: string; ApenasPrevia: Boolean);
 var
   R: TRLReport;
+  Aviso: string;
 begin
   R := CriarRelatorioSetorial(Self, FModo, AModelo, C, Foto, chkFotoPB.Checked);
   try
@@ -1449,10 +1483,27 @@ begin
     if ApenasPrevia then
       R.PreviewModal
     else
-      R.Print;
+    begin
+      { Envia o tamanho do papel do modelo à impressora do Windows, em vez de
+        usar o papel configurado no driver. }
+      Aviso := ImprimirRelatorioNoPapel(R, R.PageSetup.PaperWidth,
+        R.PageSetup.PaperHeight, NomesModelosSetoriais[AModelo]);
+      if (Aviso <> '') and (FAvisoPapel = '') then
+        FAvisoPapel := Aviso;
+    end;
   finally
     R.Free;
   end;
+end;
+
+procedure TfrmEtiquetasSetoriais.TamanhoPapelClick(Sender: TObject);
+var
+  PadraoW, PadraoH: Double;
+begin
+  DimensoesPadraoSetorial(FModo, FModelo, PadraoW, PadraoH);
+  if EditarPapelModelo(Self, ChavePapelSetorial(FModo, FModelo),
+    NomesModelosSetoriais[FModelo] + ' — ' + cbModoImpressora.Text, PadraoW, PadraoH) then
+    AtualizarInterface(nil);
 end;
 
 procedure TfrmEtiquetasSetoriais.ImprimirLotePOS(AModelo: TModeloEtiquetaSetorial;
@@ -1998,9 +2049,12 @@ begin
   finally
     Dlg.Free;
   end;
+  FAvisoPapel := '';
   try
     for I := 0 to High(Itens) do
       ImprimirItemGrafico(FModelo, Itens[I], Fotos[I], False);
+    if FAvisoPapel <> '' then
+      MessageDlg('Tamanho do papel', FAvisoPapel, mtWarning, [mbOK], 0);
     ShowMessage(Format('%d etiqueta(s) enviada(s) para impressão.', [Length(Itens)]));
   except
     on E: Exception do
