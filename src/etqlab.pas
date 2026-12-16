@@ -5,11 +5,11 @@ unit etqlab;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, ComCtrls,
+  Classes, SysUtils, Math, Forms, Controls, Graphics, Dialogs, ExtCtrls, ComCtrls,
   Buttons, DBCtrls, StdCtrls, DBGrids, Menus, ubarcodes, AnchorDockPanel,
   Printers, PrintersDlgs, LCLIntf, LCLType,
   dmbase, DB, setmain, etfarm, aiposprinter, imp_generico,
-  crudfinalidade;
+  crudfinalidade, papelmodelo;
 
 type
 
@@ -121,6 +121,7 @@ type
     procedure SpeedButton1Click(Sender: TObject);
   private
     procedure AbrirCrudTabelaClick(Sender: TObject);
+    procedure TamanhoPapelClick(Sender: TObject);
 
   public
     procedure Pesquisar();
@@ -174,6 +175,27 @@ begin
   BtnCrud.Caption := 'Gerenciar registros...';
   BtnCrud.SetBounds(360, 9, 180, 32);
   BtnCrud.OnClick := @AbrirCrudTabelaClick;
+
+  BtnCrud := TButton.Create(Self);
+  BtnCrud.Parent := gbConfigGrafica;
+  BtnCrud.Caption := 'Tamanho do papel...';
+  BtnCrud.Hint := 'Define a largura e a altura da etiqueta. O tamanho é enviado à impressora do Windows ao imprimir.';
+  BtnCrud.ShowHint := True;
+  BtnCrud.SetBounds(210, 70, 200, 30);
+  BtnCrud.OnClick := @TamanhoPapelClick;
+end;
+
+const
+  CHAVE_PAPEL_ETQLAB = 'classica_etqlab';
+  PAPEL_ETQLAB_W = 51.0;
+  PAPEL_ETQLAB_H = 25.0;
+
+procedure Tfrmetqlab.TamanhoPapelClick(Sender: TObject);
+begin
+  if (cbPrinters.ItemIndex >= 0) and (cbPrinters.ItemIndex < Printer.Printers.Count) then
+    Printer.PrinterIndex := cbPrinters.ItemIndex;
+  EditarPapelModelo(Self, CHAVE_PAPEL_ETQLAB, 'Etiqueta de laboratório',
+    PAPEL_ETQLAB_W, PAPEL_ETQLAB_H);
 end;
 
 procedure Tfrmetqlab.CarregarConfiguracao();
@@ -391,18 +413,31 @@ end;
 
 procedure Tfrmetqlab.ImprimirGrafico();
 var
-  bmp: TBitmap;
-  numCopias, i: Integer;
+  bmp, bmpBarras: TBitmap;
+  numCopias, i, Fator: Integer;
   BarcodeRect: TRect;
   tempBarcode: TBarcodeEAN;
   rot1, rot2, code: string;
   totalImpressas: Integer;
+  PapelW, PapelH: Double;
+  DX, DY, PxW, PxH, Margem: Integer;
+  Aviso, PrimeiroAviso: string;
+
+  function Px(Milimetros: Double): Integer;
+  begin
+    Result := Round(Milimetros * Printer.YDPI / 25.4);
+  end;
+
 begin
   numCopias := StrToIntDef(edCopiesGrafica.Text, 1);
   if numCopias < 1 then numCopias := 1;
 
   if (cbPrinters.ItemIndex >= 0) and (cbPrinters.ItemIndex < Printer.Printers.Count) then
     Printer.PrinterIndex := cbPrinters.ItemIndex;
+
+  { Papel do modelo (padrão 51 x 25 mm ou o configurado em "Tamanho do papel..."). }
+  ObterPapelModelo(CHAVE_PAPEL_ETQLAB, PAPEL_ETQLAB_W, PAPEL_ETQLAB_H, PapelW, PapelH);
+  PrimeiroAviso := '';
 
   tempBarcode := TBarcodeEAN.Create(nil);
   try
@@ -423,53 +458,77 @@ begin
 
         tempBarcode.Text := code;
 
-        bmp := TBitmap.Create;
-        try
-          bmp.SetSize(Image7.Width, Image7.Height);
-          bmp.Canvas.Brush.Color := clWhite;
-          bmp.Canvas.FillRect(0, 0, bmp.Width, bmp.Height);
+        for i := 1 to numCopias do
+        begin
+          { Abre o trabalho já com o papel do modelo aplicado na impressora. }
+          IniciarTrabalhoNoPapel(PapelW, PapelH, 'Etiqueta de laboratório', DX, DY, Aviso);
+          try
+            if (Aviso <> '') and (PrimeiroAviso = '') then
+              PrimeiroAviso := Aviso;
+            PxW := Round(PapelW * Printer.XDPI / 25.4);
+            PxH := Round(PapelH * Printer.YDPI / 25.4);
+            Margem := Px(1.5);
 
-          // Desenha borda suave
-          bmp.Canvas.Pen.Color := clSilver;
-          bmp.Canvas.Rectangle(0, 0, bmp.Width, bmp.Height);
-
-          // Rótulo 01
-          bmp.Canvas.Font.Name := 'Arial';
-          bmp.Canvas.Font.Size := 14;
-          bmp.Canvas.Font.Style := [fsBold];
-          bmp.Canvas.Font.Color := clBlack;
-          bmp.Canvas.TextOut(10, 8, rot1);
-
-          // Rótulo 02
-          bmp.Canvas.Font.Name := 'Arial';
-          bmp.Canvas.Font.Size := 11;
-          bmp.Canvas.Font.Style := [];
-          bmp.Canvas.Font.Color := clBlack;
-          bmp.Canvas.TextOut(10, 32, rot2);
-
-          // Código de Barras
-          BarcodeRect := Rect(10, 52, bmp.Width - 10, bmp.Height - 6);
-          tempBarcode.PaintOnCanvas(bmp.Canvas, BarcodeRect);
-
-          for i := 1 to numCopias do
-          begin
-            Printer.BeginDoc;
+            { Desenha na resolução da impressora, no tamanho exato do papel. }
+            bmp := TBitmap.Create;
             try
-              Printer.Canvas.Draw(0, 0, bmp);
+              bmp.SetSize(PxW, PxH);
+              bmp.Canvas.Brush.Color := clWhite;
+              bmp.Canvas.FillRect(0, 0, bmp.Width, bmp.Height);
+
+              // Rótulo 01
+              bmp.Canvas.Font.Name := 'Arial';
+              bmp.Canvas.Font.Height := -Px(PapelH * 0.15);
+              bmp.Canvas.Font.Style := [fsBold];
+              bmp.Canvas.Font.Color := clBlack;
+              bmp.Canvas.TextOut(Margem, Margem, rot1);
+
+              // Rótulo 02
+              bmp.Canvas.Font.Height := -Px(PapelH * 0.12);
+              bmp.Canvas.Font.Style := [];
+              bmp.Canvas.TextOut(Margem, Margem + Px(PapelH * 0.19), rot2);
+
+              // Código de Barras
+              BarcodeRect := Rect(Margem, Margem + Px(PapelH * 0.36),
+                PxW - Margem, PxH - Margem);
+              { O código é gerado em escala de tela e ampliado por um fator
+                inteiro até a resolução da impressora (barras sem distorção). }
+              Fator := Max(1, Round(Printer.XDPI / 96));
+              bmpBarras := TBitmap.Create;
+              try
+                bmpBarras.SetSize(Max(1, (BarcodeRect.Right - BarcodeRect.Left) div Fator),
+                  Max(1, (BarcodeRect.Bottom - BarcodeRect.Top) div Fator));
+                bmpBarras.Canvas.Brush.Color := clWhite;
+                bmpBarras.Canvas.FillRect(0, 0, bmpBarras.Width, bmpBarras.Height);
+                tempBarcode.PaintOnCanvas(bmpBarras.Canvas,
+                  Rect(0, 0, bmpBarras.Width, bmpBarras.Height));
+                bmp.Canvas.StretchDraw(Rect(BarcodeRect.Left, BarcodeRect.Top,
+                  BarcodeRect.Left + bmpBarras.Width * Fator,
+                  BarcodeRect.Top + bmpBarras.Height * Fator), bmpBarras);
+              finally
+                bmpBarras.Free;
+              end;
+
+              Printer.Canvas.Draw(-DX, -DY, bmp);
             finally
-              Printer.EndDoc;
+              bmp.Free;
             end;
-            Inc(totalImpressas);
+            FinalizarTrabalhoNoPapel;
+          except
+            FinalizarTrabalhoNoPapel(True);
+            raise;
           end;
-        finally
-          bmp.Free;
+          Inc(totalImpressas);
         end;
 
         fdmbase.zseletqlab.Next;
       end;
 
-      ShowMessage(Format('Sucesso! %d etiqueta(s) enviada(s) para a impressora "%s".',
-        [totalImpressas, Printer.Printers[Printer.PrinterIndex]]));
+      if PrimeiroAviso <> '' then
+        MessageDlg('Tamanho do papel', PrimeiroAviso, mtWarning, [mbOK], 0);
+      ShowMessage(Format('Sucesso! %d etiqueta(s) de %s x %s mm enviada(s) para a impressora "%s".',
+        [totalImpressas, FormatFloat('0.#', PapelW), FormatFloat('0.#', PapelH),
+         Printer.Printers[Printer.PrinterIndex]]));
     finally
       fdmbase.zseletqlab.EnableControls;
     end;

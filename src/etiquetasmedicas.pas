@@ -6,7 +6,7 @@ interface
 
 uses Classes, SysUtils, Math, Forms, Controls, StdCtrls, Graphics, Dialogs,
   Printers, PrintersDlgs, RLReport, RLBarcode, RLConsts, RLTypes,
-  tabelafinalidade, crudfinalidade, wizardimpressao, uIdioma;
+  tabelafinalidade, crudfinalidade, wizardimpressao, uIdioma, papelmodelo;
 
 type
   TModeloMedico = (emDespacho, emExame);
@@ -22,12 +22,15 @@ type
     procedure CarregarValoresBanco(const Valores: array of string);
     procedure ObterValoresBanco(out Valores: TStringArray);
     procedure Visualizar(Sender: TObject);
+    procedure TamanhoPapelClick(Sender: TObject);
+    procedure AtualizarTituloPapel;
   public
     constructor CreateModelo(AOwner: TComponent; Modelo: TModeloMedico);
   end;
 
 function RelatorioMedico(AOwner: TComponent; Modelo: TModeloMedico;
   const Campos: TCamposMedicos): TRLReport;
+procedure PapelMedico(Modelo: TModeloMedico; out W, H: Double);
 
 implementation
 
@@ -45,6 +48,18 @@ const
 function MM(V: Double): Integer;
 begin
   Result := Round(V * ScreenPPI / 25.4);
+end;
+
+const
+  ChavePapelMedico: array[TModeloMedico] of string = ('medica_despacho', 'medica_exame');
+  PadraoLargura: array[TModeloMedico] of Double = (100, 51);
+  PadraoAltura: array[TModeloMedico] of Double = (150, 25);
+
+{ Papel do modelo: padrão (100 x 150 / 51 x 25) ou o configurado pelo usuário. }
+procedure PapelMedico(Modelo: TModeloMedico; out W, H: Double);
+begin
+  ObterPapelModelo(ChavePapelMedico[Modelo], PadraoLargura[Modelo],
+    PadraoAltura[Modelo], W, H);
 end;
 
 procedure ValidarColeta(const S: string);
@@ -66,6 +81,7 @@ end;
 function RelatorioMedico(AOwner: TComponent; Modelo: TModeloMedico;
   const Campos: TCamposMedicos): TRLReport;
 var C: TCamposMedicos; I, Volume, Total: Integer; Codigo, CEP: string;
+  PW, PH, FY, LU: Double;
   procedure Bloco(const Texto, Campo: string; X, Y, Largura, Passo: Double;
     Fonte, MaxLinhas: Integer; Negrito: Boolean = False);
   var L: TRLLabel; Resto, Palavra, Linha, Tentativa: string; P, Numero: Integer;
@@ -77,7 +93,7 @@ var C: TCamposMedicos; I, Volume, Total: Integer; Codigo, CEP: string;
       Result.Font.Color := clBlack;
       if Negrito then Result.Font.Style := [fsBold];
       Result.AutoSize := True;
-      Result.Left := MM(X); Result.Top := MM(Y + (Numero - 1) * Passo);
+      Result.Left := MM(X); Result.Top := MM((Y + (Numero - 1) * Passo) * FY);
     end;
   begin
     Resto := Trim(Texto);
@@ -115,7 +131,7 @@ var C: TCamposMedicos; I, Volume, Total: Integer; Codigo, CEP: string;
     B.Module := 1; B.ShowText := boNone;
     B.Margins.LeftMargin := 3; B.Margins.RightMargin := 3;
     B.Caption := Codigo;
-    B.Left := MM(X); B.Top := MM(Y); B.Height := MM(Altura);
+    B.Left := MM(X); B.Top := MM(Y * FY); B.Height := MM(Altura * FY);
     if B.Width > MM(Largura) then
       raise Exception.Create('O identificador é longo demais para o código de barras deste modelo. Use um identificador mais curto; no modelo 51 × 25, prefira números em quantidade par.');
   end;
@@ -146,42 +162,45 @@ begin
   if Length(Codigo) > 40 then raise Exception.Create('Identificador muito longo (máximo 40 caracteres).');
   Result := TRLReport.Create(AOwner);
   try
+    { Tamanho do papel do modelo; as posições verticais acompanham a altura
+      e as larguras úteis acompanham a largura configurada. }
+    PapelMedico(Modelo, PW, PH);
+    FY := PH / PadraoAltura[Modelo];
     Result.PageSetup.PaperSize := fpCustom;
     Result.PageSetup.Orientation := poPortrait;
-    if Modelo = emDespacho then begin
-      Result.PageSetup.PaperWidth := 100; Result.PageSetup.PaperHeight := 150;
-    end else begin
-      Result.PageSetup.PaperWidth := 51; Result.PageSetup.PaperHeight := 25;
-    end;
+    Result.PageSetup.PaperWidth := PW;
+    Result.PageSetup.PaperHeight := PH;
     Result.Margins.LeftMargin := 0; Result.Margins.RightMargin := 0;
     Result.Margins.TopMargin := 0; Result.Margins.BottomMargin := 0;
     Result.PrintDialog := True;
     if Modelo = emExame then
     begin
-      Bloco(C[0], 'Paciente', 2, 1, 47, 3, 7, 2, True);
-      Bloco(C[1], 'Exame / material', 2, 7, 47, 3, 7, 1);
-      if C[3] <> '' then Bloco('Col.: ' + C[3], 'Coleta', 2, 10, 47, 3, 6, 1);
-      Barras(2, 13, 47, 6);
-      Bloco(Codigo, 'Identificador', 2, 20, 47, 3, 7, 1);
+      LU := PW - 4;
+      Bloco(C[0], 'Paciente', 2, 1, LU, 3, 7, 2, True);
+      Bloco(C[1], 'Exame / material', 2, 7, LU, 3, 7, 1);
+      if C[3] <> '' then Bloco('Col.: ' + C[3], 'Coleta', 2, 10, LU, 3, 6, 1);
+      Barras(2, 13, LU, 6);
+      Bloco(Codigo, 'Identificador', 2, 20, LU, 3, 7, 1);
     end
     else
     begin
-      Bloco('DESPACHO', 'Título', 5, 5, 90, 5, 14, 1, True);
-      Bloco('Produtos médicos e laboratoriais', 'Subtítulo', 5, 12, 90, 4, 9, 1);
-      Bloco('REMETENTE', 'Título', 5, 21, 90, 4, 8, 1, True);
-      Bloco(C[0], 'Remetente', 5, 26, 90, 4, 9, 1);
-      Bloco(C[1], 'Endereço do remetente', 5, 31, 90, 4, 8, 2);
-      Bloco('DESTINATÁRIO', 'Título', 5, 43, 90, 4, 9, 1, True);
-      Bloco(C[2], 'Destinatário', 5, 49, 90, 5, 11, 2, True);
-      Bloco(C[3], 'Endereço de entrega', 5, 61, 90, 4.5, 10, 3);
-      Bloco(C[4], 'Cidade / UF', 5, 76, 90, 4, 10, 1);
-      Bloco('CEP: ' + Copy(CEP, 1, 5) + '-' + Copy(CEP, 6, 3), 'CEP', 5, 82, 90, 5, 12, 1, True);
-      Bloco('Volume: ' + IntToStr(Volume) + '/' + IntToStr(Total), 'Volume', 5, 91, 90, 4, 10, 1, True);
-      Barras(5, 99, 90, 13);
-      Bloco('Remessa: ' + Codigo, 'Remessa', 5, 113, 90, 4, 9, 1);
-      Bloco(C[11], 'Conteúdo / referência', 5, 121, 90, 4, 8, 1);
-      if C[9] <> '' then Bloco('Conservação: ' + C[9], 'Conservação', 5, 127, 90, 4, 8, 2);
-      Bloco(C[10], 'Observações', 5, 137, 90, 4, 8, 2);
+LU := PW - 10;
+            Bloco('DESPACHO', 'Título', 5, 5, LU, 5, 14, 1, True);
+      Bloco('Produtos médicos e laboratoriais', 'Subtítulo', 5, 12, LU, 4, 9, 1);
+      Bloco('REMETENTE', 'Título', 5, 21, LU, 4, 8, 1, True);
+      Bloco(C[0], 'Remetente', 5, 26, LU, 4, 9, 1);
+      Bloco(C[1], 'Endereço do remetente', 5, 31, LU, 4, 8, 2);
+      Bloco('DESTINATÁRIO', 'Título', 5, 43, LU, 4, 9, 1, True);
+      Bloco(C[2], 'Destinatário', 5, 49, LU, 5, 11, 2, True);
+      Bloco(C[3], 'Endereço de entrega', 5, 61, LU, 4.5, 10, 3);
+      Bloco(C[4], 'Cidade / UF', 5, 76, LU, 4, 10, 1);
+      Bloco('CEP: ' + Copy(CEP, 1, 5) + '-' + Copy(CEP, 6, 3), 'CEP', 5, 82, LU, 5, 12, 1, True);
+      Bloco('Volume: ' + IntToStr(Volume) + '/' + IntToStr(Total), 'Volume', 5, 91, LU, 4, 10, 1, True);
+      Barras(5, 99, LU, 13);
+      Bloco('Remessa: ' + Codigo, 'Remessa', 5, 113, LU, 4, 9, 1);
+      Bloco(C[11], 'Conteúdo / referência', 5, 121, LU, 4, 8, 1);
+      if C[9] <> '' then Bloco('Conservação: ' + C[9], 'Conservação', 5, 127, LU, 4, 8, 2);
+      Bloco(C[10], 'Observações', 5, 137, LU, 4, 8, 2);
     end;
   except Result.Free; raise; end;
 end;
@@ -229,13 +248,37 @@ begin
   L := TLabel.Create(Self); L.Parent := Self; L.WordWrap := True;
   L.SetBounds(20, ClientHeight - 102, ClientWidth - 40, 56);
   if Modelo = emDespacho then
-    L.Caption := 'Etiqueta própria de despacho. Informe conservação e observações conforme o produto. Selecione papel 100 × 150 mm na impressora, em escala 100%.'
-  else L.Caption := 'Papel 51 × 25 mm, escala 100%. Use identificador curto; números em quantidade par ocupam menos espaço no código de barras.';
+    L.Caption := 'Etiqueta própria de despacho. Informe conservação e observações conforme o produto. O tamanho do papel do modelo é enviado à impressora ao imprimir (botão "Tamanho do papel...").'
+  else L.Caption := 'O tamanho do papel do modelo é enviado à impressora ao imprimir, em escala 100%. Use identificador curto; números em quantidade par ocupam menos espaço no código de barras.';
   B := TButton.Create(Self); B.Parent := Self;
   B.Caption := 'Pré-visualizar / imprimir';
   B.SetBounds(ClientWidth - 280, ClientHeight - 42, 260, 30);
   B.OnClick := @Visualizar;
+  B := TButton.Create(Self); B.Parent := Self;
+  B.Caption := 'Tamanho do papel...';
+  B.Hint := 'Define a largura e a altura do papel deste modelo. O tamanho é enviado à impressora do Windows ao imprimir.';
+  B.ShowHint := True;
+  B.SetBounds(20, ClientHeight - 42, 180, 30);
+  B.OnClick := @TamanhoPapelClick;
+  AtualizarTituloPapel;
   TraduzirFormulario(Self);
+end;
+
+procedure TfrmEtiquetasMedicas.AtualizarTituloPapel;
+var W, H: Double;
+begin
+  PapelMedico(FModelo, W, H);
+  if FModelo = emDespacho then
+    Caption := Format('Despacho médico e laboratorial — %s × %s mm', [FormatFloat('0.#', W), FormatFloat('0.#', H)])
+  else
+    Caption := Format('Exame laboratorial — %s × %s mm', [FormatFloat('0.#', W), FormatFloat('0.#', H)]);
+end;
+
+procedure TfrmEtiquetasMedicas.TamanhoPapelClick(Sender: TObject);
+begin
+  if EditarPapelModelo(Self, ChavePapelMedico[FModelo], Caption,
+    PadraoLargura[FModelo], PadraoAltura[FModelo]) then
+    AtualizarTituloPapel;
 end;
 
 procedure TfrmEtiquetasMedicas.CarregarValoresBanco(const Valores: array of string);
@@ -274,6 +317,7 @@ var
   I, J, Qtd: Integer;
   R: TRLReport;
   Dlg: TPrintDialog;
+  Aviso, PrimeiroAviso: string;
 begin
   if Modo = miwUmRegistroNVezes then
   begin
@@ -319,16 +363,23 @@ begin
       Dlg.Free;
     end;
 
+    PrimeiroAviso := '';
     for I := 0 to High(Itens) do
     begin
       R := RelatorioMedico(Self, FModelo, Itens[I]);
       try
         R.PrintDialog := False;
-        R.Print;
+        { Usa o papel do modelo na impressora do Windows, não o do driver. }
+        Aviso := ImprimirRelatorioNoPapel(R, R.PageSetup.PaperWidth,
+          R.PageSetup.PaperHeight, Caption);
+        if (Aviso <> '') and (PrimeiroAviso = '') then
+          PrimeiroAviso := Aviso;
       finally
         R.Free;
       end;
     end;
+    if PrimeiroAviso <> '' then
+      MessageDlg('Tamanho do papel', PrimeiroAviso, mtWarning, [mbOK], 0);
     ShowMessage(Format('%d etiqueta(s) enviada(s) para impressão.', [Length(Itens)]));
   except
     on E: Exception do
@@ -342,19 +393,23 @@ var
   ValoresAtuais: TStringArray;
   Chave: string;
   Wiz: TfrmWizardImpressao;
+  W, H: Double;
+  DescPapel: string;
 begin
+  PapelMedico(FModelo, W, H);
+  DescPapel := FormatFloat('0.#', W) + ' x ' + FormatFloat('0.#', H) + ' mm';
   SetLength(Opcoes, 1);
   if FModelo = emDespacho then
   begin
     Chave := 'medica_despacho';
     Opcoes[0].Codigo := Chave;
-    Opcoes[0].Descricao := 'Despacho médico e laboratorial (100 x 150 mm)';
+    Opcoes[0].Descricao := 'Despacho médico e laboratorial (' + DescPapel + ')';
   end
   else
   begin
     Chave := 'medica_exame';
     Opcoes[0].Codigo := Chave;
-    Opcoes[0].Descricao := 'Exame laboratorial (51 x 25 mm)';
+    Opcoes[0].Descricao := 'Exame laboratorial (' + DescPapel + ')';
   end;
   Opcoes[0].ChaveFinalidade := Chave;
 
