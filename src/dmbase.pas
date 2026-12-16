@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, DB, csvdataset, ZConnection, ZDataset, ZAbstractRODataset,
-  ZSqlUpdate, setmain, dialogs, Interfaces;
+  ZSqlUpdate, setmain, dialogs, Interfaces, modelosetiqueta;
 
 type TCSVLayout = ( csv_Nada, csv_Produtos, csv_Endereco, csv_etqlab);
 
@@ -407,6 +407,7 @@ begin
     Exit;
 
   CriarTodasTabelasFinalidade(zcon);
+  GarantirTabelaModelosEtiqueta(zcon);
 
   Q := TZQuery.Create(nil);
   try

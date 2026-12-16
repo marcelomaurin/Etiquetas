@@ -367,6 +367,18 @@ begin
     Campo('codigo_ticket', 'Código do Ticket (Barras)')
   ]);
 
+  RegistrarTabela('setorial_21', 'etq_padrao_sms',
+    'Zebra / Rolo: Etiqueta Padrão SMS (50 x 30 mm · 3 mm entre etiquetas)', 'id', True, [
+    Campo('paciente', 'Nome do Paciente'),
+    Campo('data_nasc_idade_sexo', 'Data Nasc. / Idade / Sexo'),
+    Campo('exame_material', 'Exame / Material'),
+    Campo('tubo_bancada', 'Tubo / Tampa e Bancada'),
+    Campo('data_hora_coleta', 'Data e Hora da Coleta'),
+    Campo('unidade_leito', 'Unidade / Leito / Origem'),
+    Campo('observacao_clinica', 'Observação Clínica'),
+    Campo('codigo_amostra', 'Nº da Amostra / Código de Barras')
+  ]);
+
   { 6 finalidades Pimaco / Laser / Jato de Tinta }
   RegistrarTabela('pimaco_0', 'pimaco_supermercado',
     'Pimaco: Supermercado / Varejo (Preço / EAN)', 'id', True, [

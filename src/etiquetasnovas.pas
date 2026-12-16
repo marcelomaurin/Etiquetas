@@ -7,9 +7,10 @@ interface
 uses
   Classes, SysUtils, Math, Forms, Controls, StdCtrls, ExtCtrls, ComCtrls, Grids,
   Spin, Graphics, Dialogs, ExtDlgs, Printers, PrintersDlgs, LCLType,
-  RLReport, RLBarcode, RLConsts, RLTypes,
+  RLReport, RLBarcode, RLConsts, RLTypes, ubarcodes,
   setmain, aiposprinter, imp_generico, aiserial, imagefilters,
-  tabelafinalidade, crudfinalidade, wizardimpressao, saidaimpressora, uIdioma;
+  tabelafinalidade, crudfinalidade, wizardimpressao, saidaimpressora, uIdioma,
+  modelosetiqueta;
 
 type
   TModoImpressoraEtiqueta = (
@@ -39,7 +40,8 @@ type
     msTerm55SacolaDelivery, // 17: Exclusiva Térmica 55/58 mm - Sacola / Delivery Compacta
     msTerm55PrecoCorredor,  // 18: Exclusiva Térmica 55/58 mm - Preço Rápido de Corredor
     msTerm55ComandaCompacta,// 19: Exclusiva Térmica 55/58 mm - Comanda Resumida Portátil
-    msTerm55SenhaPortatil   // 20: Exclusiva Térmica 55/58 mm - Senha / Ticket Portátil
+    msTerm55SenhaPortatil,  // 20: Exclusiva Térmica 55/58 mm - Senha / Ticket Portátil
+    msPadraoSMS             // 21: Exclusiva Zebra / Rolo - Etiqueta Padrão SMS (50x30 mm, gap 3 mm)
   );
 
   TCamposSetoriais = array[0..7] of string;
@@ -51,6 +53,9 @@ type
   private
     FModo: TModoImpressoraEtiqueta;
     FModelo: TModeloEtiquetaSetorial;
+    FModeloCustomAtivo: Boolean;
+    FModeloCustomConfig: TModeloEtiquetaConfig;
+    FModelosCustom: TListaModelosEtiqueta;
     FSpec: TTabelaFinalidade;
     FSpecValido: Boolean;
     FLinhas: TListaLinhasTabela;
@@ -79,6 +84,8 @@ type
     { Passo 1: Impressora e Tamanho/Modelo }
     cbModoImpressora: TComboBox;
     cbModeloEtiqueta: TComboBox;
+    lblTamanhoTubo: TLabel;
+    cbTamanhoTubo: TComboBox;
     lblDimensao: TLabel;
     lblModoResumo: TLabel;
     pnlSaida: TPainelSaidaImpressora;   // protocolo + campos do TAIPOSPrinter
@@ -142,8 +149,9 @@ type
     procedure GridCrudDblClick(Sender: TObject);
     procedure GridCrudKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 
-    procedure ImprimirItemGrafico(AModelo: TModeloEtiquetaSetorial;
+        procedure ImprimirItemGrafico(AModelo: TModeloEtiquetaSetorial;
       const C: TCamposSetoriais; const Foto: string; ApenasPrevia: Boolean);
+    procedure ImprimirLoteWindowsMM(const Itens: TCamposSetoriaisArray);
     procedure ImprimirLotePOS(AModelo: TModeloEtiquetaSetorial;
       Modo: TModoImpressoraEtiqueta; const Itens: array of TCamposSetoriais);
     procedure ObterValoresBanco(out Valores: TStringArray);
@@ -167,7 +175,9 @@ function CalcularEAN13Balanca(const CodigoPLU: string; ValorOuPeso: Double): str
 function CriarRelatorioSetorial(AOwner: TComponent;
   AModo: TModoImpressoraEtiqueta; AModelo: TModeloEtiquetaSetorial;
   const C: TCamposSetoriais; const CaminhoFoto: string = '';
-  FotoPB: Boolean = True): TRLReport;
+  FotoPB: Boolean = True; LarguraCustom: Double = 0;
+  AlturaCustom: Double = 0; MargemEntreCustom: Double = 0;
+  const CabecalhoCustom: string = ''): TRLReport;
 
 implementation
 
@@ -193,7 +203,8 @@ const
     'Térmica 55/58 mm: Sacola / Delivery Compacta (55 mm)',
     'Térmica 55/58 mm: Preço Rápido de Corredor (55 mm)',
     'Térmica 55/58 mm: Comanda Resumida Portátil (55 mm)',
-    'Térmica 55/58 mm: Senha / Ticket Portátil (55 mm)'
+    'Térmica 55/58 mm: Senha / Ticket Portátil (55 mm)',
+    'Zebra / Rolo: Etiqueta Padrão SMS (50 x 30 mm · 3 mm entre etiquetas)'
   );
 
 function ModeloCompativelComImpressora(AModo: TModoImpressoraEtiqueta;
@@ -268,6 +279,12 @@ end;
 procedure DimensoesPapelSetorial(AModo: TModoImpressoraEtiqueta;
   AModelo: TModeloEtiquetaSetorial; out W, H: Double);
 begin
+  if AModelo = msPadraoSMS then
+  begin
+    W := 50.0;
+    H := 30.0;
+    Exit;
+  end;
   case AModo of
     miTermica80Col:
     begin
@@ -304,6 +321,7 @@ begin
         msCrachaFuncionario:    begin W := 54.0;  H := 86.0;  end;
         msEnvioML150x100:       begin W := 150.0; H := 100.0; end;
         msRibbonPatrimonio:     begin W := 50.0;  H := 25.0;  end;
+        msPadraoSMS:            begin W := 50.0;  H := 30.0;  end;
         else                    begin W := 80.0;  H := 50.0;  end;
       end;
     end;
@@ -313,10 +331,12 @@ end;
 function CriarRelatorioSetorial(AOwner: TComponent;
   AModo: TModoImpressoraEtiqueta; AModelo: TModeloEtiquetaSetorial;
   const C: TCamposSetoriais; const CaminhoFoto: string;
-  FotoPB: Boolean): TRLReport;
+  FotoPB: Boolean; LarguraCustom: Double;
+  AlturaCustom: Double; MargemEntreCustom: Double;
+  const CabecalhoCustom: string): TRLReport;
 var
-  W, H, YPos, Passo, AltBarra: Double;
-  FTitle, FBody: Integer;
+  W, H, YPos, Passo, AltBarra, MargemBot, AreaDisp, MaxTextY: Double;
+  FTitle, FBody, LinhasAtivas, K: Integer;
   Borda: TRLDraw;
   Img: TRLImage;
   ImgIn, ImgOut: TImage;
@@ -376,16 +396,22 @@ begin
     raise Exception.Create('Preencha ao menos o primeiro campo obrigatório da etiqueta.');
 
   DimensoesPapelSetorial(AModo, AModelo, W, H);
+  if (LarguraCustom > 0) and (AlturaCustom > 0) then
+  begin
+    W := LarguraCustom;
+    H := AlturaCustom;
+  end;
+  MargemBot := Max(0.0, MargemEntreCustom);
   Result := TRLReport.Create(AOwner);
   try
     Result.PageSetup.PaperSize := fpCustom;
     Result.PageSetup.Orientation := poPortrait;
     Result.PageSetup.PaperWidth := W;
-    Result.PageSetup.PaperHeight := H;
+    Result.PageSetup.PaperHeight := H + MargemBot;
     Result.Margins.LeftMargin := 0;
     Result.Margins.TopMargin := 0;
     Result.Margins.RightMargin := 0;
-    Result.Margins.BottomMargin := 0;
+    Result.Margins.BottomMargin := MargemBot;
     Result.PrintDialog := True;
 
     if (AModelo = msLabLaminaBiopsia) and (AModo = miZebraRolo) then
@@ -519,48 +545,65 @@ begin
       msTerm55PrecoCorredor:  Cabecalho := 'PREÇO RÁPIDO (55 mm)';
       msTerm55ComandaCompacta: Cabecalho := 'COMANDA PORTÁTIL (55 mm)';
       msTerm55SenhaPortatil:  Cabecalho := 'SENHA / TICKET (55 mm)';
+      msPadraoSMS:            Cabecalho := 'AMOSTRA / TUBO - PADRÃO SMS';
     end;
+    if Trim(CabecalhoCustom) <> '' then
+      Cabecalho := Trim(CabecalhoCustom);
 
     if H <= 32.0 then
     begin
       FTitle := 7;
       FBody := 6;
-      Passo := 3.4;
-      AltBarra := 6.0;
+      AltBarra := 5.5;
     end
     else if H <= 55.0 then
     begin
       FTitle := 8;
       FBody := 7;
-      Passo := 4.4;
       AltBarra := 8.5;
     end
     else
     begin
       FTitle := 10;
       FBody := 9;
-      Passo := 6.0;
       AltBarra := 13.0;
     end;
 
-    YPos := 2.0;
+    LinhasAtivas := 2; // Cabecalho + C[0]
+    for K := 1 to 6 do
+      if Trim(C[K]) <> '' then Inc(LinhasAtivas);
+
+    AreaDisp := H - 3.0;
+    MaxTextY := H - 1.5;
+    if Trim(C[7]) <> '' then
+    begin
+      AreaDisp := AreaDisp - (AltBarra + 4.0);
+      MaxTextY := H - AltBarra - 4.2;
+    end;
+    Passo := Max(2.4, Min(6.5, AreaDisp / Max(1, LinhasAtivas)));
+
+    YPos := 1.5;
     AddLinha(Cabecalho, 2.5, YPos, W - 5.0, FTitle, True, (AModo <> miZebraRolo));
-    YPos := YPos + Passo + 0.5;
-    AddLinha(C[0], 2.5, YPos, W - 5.0, FTitle + 1, True);
-    YPos := YPos + Passo + 0.5;
-    if Trim(C[1]) <> '' then begin AddLinha(C[1], 2.5, YPos, W - 5.0, FBody, False); YPos := YPos + Passo; end;
-    if Trim(C[2]) <> '' then begin AddLinha(C[2], 2.5, YPos, W - 5.0, FBody, True);  YPos := YPos + Passo; end;
-    if Trim(C[3]) <> '' then begin AddLinha(C[3], 2.5, YPos, W - 5.0, FBody, False); YPos := YPos + Passo; end;
-    if Trim(C[4]) <> '' then begin AddLinha(C[4], 2.5, YPos, W - 5.0, FBody, False); YPos := YPos + Passo; end;
-    if Trim(C[5]) <> '' then begin AddLinha(C[5], 2.5, YPos, W - 5.0, FBody, True);  YPos := YPos + Passo; end;
-    if Trim(C[6]) <> '' then begin AddLinha(C[6], 2.5, YPos, W - 5.0, FBody, False); YPos := YPos + Passo; end;
+    YPos := YPos + Passo;
+    if YPos + Passo <= MaxTextY + 0.8 then
+    begin
+      AddLinha(C[0], 2.5, YPos, W - 5.0, FTitle + 1, True);
+      YPos := YPos + Passo;
+    end;
+    for K := 1 to 6 do
+    begin
+      if (Trim(C[K]) <> '') and (YPos + Passo <= MaxTextY + 0.5) then
+      begin
+        AddLinha(C[K], 2.5, YPos, W - 5.0, FBody, K in [2, 5]);
+        YPos := YPos + Passo;
+      end;
+    end;
 
     if Trim(C[7]) <> '' then
     begin
-      if YPos + AltBarra + 4.5 > H then
-        YPos := H - AltBarra - 4.5;
+      YPos := Max(YPos + 0.3, H - AltBarra - 3.8);
       AddBarras(C[7], 2.5, YPos, W - 5.0, AltBarra);
-      AddLinha(C[7], 2.5, YPos + AltBarra + 0.5, W - 5.0, FBody, False, True);
+      AddLinha(C[7], 2.5, YPos + AltBarra + 0.3, W - 5.0, FBody, False, True);
     end;
   except
     Result.Free;
@@ -743,6 +786,21 @@ begin
   seCopias.Value := 1;
   seCopias.SetBounds(28, 298, 100, 26);
 
+  lblTamanhoTubo := TLabel.Create(Self);
+  lblTamanhoTubo.Parent := tsPasso1;
+  lblTamanhoTubo.Caption := 'Tamanho da etiqueta (Tubo de Coleta):';
+  lblTamanhoTubo.Font.Style := [fsBold];
+  lblTamanhoTubo.SetBounds(464, 276, 420, 18);
+
+  cbTamanhoTubo := TComboBox.Create(Self);
+  cbTamanhoTubo.Parent := tsPasso1;
+  cbTamanhoTubo.Style := csDropDownList;
+  cbTamanhoTubo.SetBounds(464, 298, 420, 28);
+  cbTamanhoTubo.Items.Add('Padrão Vacutainer (51 x 25 mm)');
+  cbTamanhoTubo.Items.Add('Padrão SMS (50 x 30 mm · 3 mm entre etiquetas)');
+  cbTamanhoTubo.ItemIndex := 0;
+  cbTamanhoTubo.OnChange := @AtualizarInterface;
+
   { ================= PASSO 2: CRUD + Seleção de Itens ================= }
   pnlCrudTopo := TPanel.Create(Self);
   pnlCrudTopo.Parent := tsPasso2;
@@ -905,7 +963,8 @@ begin
   pcWizard.ActivePageIndex := 0;
   AtualizarInterface(nil);
   AtualizarWizardUI;
-  TraduzirFormulario(Self);
+  if IdiomaAtual <> 'pt' then
+    TraduzirFormulario(Self);
 end;
 
 procedure TfrmEtiquetasSetoriais.ObterValoresBanco(out Valores: TStringArray);
@@ -927,8 +986,13 @@ procedure TfrmEtiquetasSetoriais.PopularModelosCompativeis(
   AModo: TModoImpressoraEtiqueta; ModeloAlvo: TModeloEtiquetaSetorial);
 var
   M: TModeloEtiquetaSetorial;
-  Idx, AlvoIdx: Integer;
+  Idx, AlvoIdx, I: Integer;
+  Todos: TListaModelosEtiqueta;
+  NomeExibicao: string;
+  Cfg: TModeloEtiquetaConfig;
 begin
+  Todos := ListarModelosEtiqueta(GConexaoFinalidade, True);
+  SetLength(FModelosCustom, 0);
   cbModeloEtiqueta.Items.BeginUpdate;
   try
     cbModeloEtiqueta.Items.Clear;
@@ -937,9 +1001,29 @@ begin
     begin
       if ModeloCompativelComImpressora(AModo, M) then
       begin
-        Idx := cbModeloEtiqueta.Items.AddObject(NomesModelosSetoriais[M], TObject(PtrInt(Ord(M))));
+        NomeExibicao := NomesModelosSetoriais[M];
+        for I := 0 to High(Todos) do
+          if SameText(Todos[I].Codigo, 'setorial_' + IntToStr(Ord(M))) then
+          begin
+            NomeExibicao := Todos[I].Nome;
+            Break;
+          end;
+        Idx := cbModeloEtiqueta.Items.AddObject(NomeExibicao, TObject(PtrInt(Ord(M))));
         if M = ModeloAlvo then
           AlvoIdx := Idx;
+      end;
+    end;
+    for I := 0 to High(Todos) do
+    begin
+      Cfg := Todos[I];
+      if (not Cfg.Sistema) and ((Cfg.TipoImpressora = 3) or (Cfg.TipoImpressora = Ord(AModo))) then
+      begin
+        Idx := Length(FModelosCustom);
+        SetLength(FModelosCustom, Idx + 1);
+        FModelosCustom[Idx] := Cfg;
+        cbModeloEtiqueta.Items.AddObject(
+          Format('%s (%.0fx%.0f mm)', [Cfg.Nome, Cfg.LarguraMM, Cfg.AlturaMM]),
+          TObject(PtrInt(1000 + Idx)));
       end;
     end;
     if cbModeloEtiqueta.Items.Count > 0 then
@@ -964,6 +1048,8 @@ procedure TfrmEtiquetasSetoriais.AtualizarInterface(Sender: TObject);
 var
   W, H: Double;
   UsaCrud: Boolean;
+  ObjVal: PtrInt;
+  DetFimTxt: string;
 begin
   FModo := TModoImpressoraEtiqueta(cbModoImpressora.ItemIndex);
   if Sender = cbModoImpressora then
@@ -971,10 +1057,49 @@ begin
     PopularModelosCompativeis(FModo, FModelo);
     SelecionarProtocoloPadrao(FModo);
   end;
+  FModeloCustomAtivo := False;
+  FillChar(FModeloCustomConfig, SizeOf(FModeloCustomConfig), 0);
   if (cbModeloEtiqueta.ItemIndex >= 0) and (cbModeloEtiqueta.ItemIndex < cbModeloEtiqueta.Items.Count) then
-    FModelo := TModeloEtiquetaSetorial(PtrInt(cbModeloEtiqueta.Items.Objects[cbModeloEtiqueta.ItemIndex]));
+  begin
+    ObjVal := PtrInt(cbModeloEtiqueta.Items.Objects[cbModeloEtiqueta.ItemIndex]);
+    if ObjVal >= 1000 then
+    begin
+      FModeloCustomAtivo := True;
+      FModeloCustomConfig := FModelosCustom[ObjVal - 1000];
+      FModelo := msPadraoSMS;
+    end
+    else
+    begin
+      FModelo := TModeloEtiquetaSetorial(ObjVal);
+      ObterModeloEtiquetaPorCodigo(GConexaoFinalidade, 'setorial_' + IntToStr(Ord(FModelo)), FModeloCustomConfig);
+    end;
+  end;
+  lblTamanhoTubo.Visible := (not FModeloCustomAtivo) and (FModelo = msLabTuboColeta);
+  cbTamanhoTubo.Visible := lblTamanhoTubo.Visible;
   DimensoesPapelSetorial(FModo, FModelo, W, H);
-  lblDimensao.Caption := Format('Dimensão configurada: %.1f x %.1f mm | Motor: FortesReport + TAIPOSPrinter', [W, H]);
+  if FModeloCustomConfig.Id > 0 then
+  begin
+    W := FModeloCustomConfig.LarguraMM;
+    H := FModeloCustomConfig.AlturaMM;
+  end;
+  if (not FModeloCustomAtivo) and (FModelo = msLabTuboColeta) and (cbTamanhoTubo.ItemIndex = 1) then
+  begin
+    W := 50.0;
+    H := 30.0;
+  end;
+  if FModeloCustomConfig.Id > 0 then
+  begin
+    if FModeloCustomConfig.DeteccaoFimEtiqueta then DetFimTxt := 'Sim' else DetFimTxt := 'Não';
+    lblDimensao.Caption := Format(
+      'Dimensão: %.1f x %.1f mm | Margem: %.1f mm (%s) | Fim etq: %s | Picote: %s',
+      [W, H, FModeloCustomConfig.MargemEntreEtiquetasMM,
+       NomeTipoMargem(FModeloCustomConfig.TipoMargem), DetFimTxt,
+       NomeModoPicote(FModeloCustomConfig.ModoPicote)]);
+  end
+  else if (FModelo = msPadraoSMS) or ((FModelo = msLabTuboColeta) and (cbTamanhoTubo.ItemIndex = 1)) then
+    lblDimensao.Caption := Format('Dimensão configurada: %.1f x %.1f mm (gap 3 mm entre etiquetas) | Motor: FortesReport + TAIPOSPrinter', [W, H])
+  else
+    lblDimensao.Caption := Format('Dimensão configurada: %.1f x %.1f mm | Motor: FortesReport + TAIPOSPrinter', [W, H]);
 
   btnGerarEANBalanca.Visible := (FModelo = msSupBalancaPadaria);
   btnFotoCracha.Visible := (FModelo in [msCrachaVisitanteHosp, msCrachaFuncionario]);
@@ -1406,6 +1531,25 @@ begin
       edCampo[6].Text := 'Válido hoje';
       edCampo[7].Text := 'TCK0042';
     end;
+    msPadraoSMS:
+    begin
+      lblCampo[0].Caption := 'Nome do Paciente *';
+      lblCampo[1].Caption := 'Data de Nascimento / Idade / Sexo';
+      lblCampo[2].Caption := 'Exame / Material (ex.: Hemograma - Sangue EDTA) *';
+      lblCampo[3].Caption := 'Tubo / Tampa e Bancada (ex.: Tampa Roxa - Hematologia)';
+      lblCampo[4].Caption := 'Data e Hora da Coleta';
+      lblCampo[5].Caption := 'Unidade / Leito / Origem';
+      lblCampo[6].Caption := 'Observação Clínica (Jejum / Urgência)';
+      lblCampo[7].Caption := 'Nº da Amostra / Código de Barras *';
+      edCampo[0].Text := 'JOÃO CARLOS MENDES';
+      edCampo[1].Text := 'DN: 14/05/1982 (44a) - M';
+      edCampo[2].Text := 'HEMOGRAMA + GLICEMIA';
+      edCampo[3].Text := 'TUBO EDTA ROXO - BANCADA 01';
+      edCampo[4].Text := FormatDateTime('dd/mm/yyyy hh:nn', Now);
+      edCampo[5].Text := 'UTI ADULTO - LEITO 04';
+      edCampo[6].Text := 'PADRÃO SMS 50x30 (GAP 3mm)';
+      edCampo[7].Text := '2026111401';
+    end;
   end;
 end;
 
@@ -1442,8 +1586,27 @@ procedure TfrmEtiquetasSetoriais.ImprimirItemGrafico(AModelo: TModeloEtiquetaSet
   const C: TCamposSetoriais; const Foto: string; ApenasPrevia: Boolean);
 var
   R: TRLReport;
+  WC, HC, MC: Double;
+  CabC: string;
 begin
-  R := CriarRelatorioSetorial(Self, FModo, AModelo, C, Foto, chkFotoPB.Checked);
+  WC := 0;
+  HC := 0;
+  MC := 0;
+  CabC := '';
+  if FModeloCustomConfig.Id > 0 then
+  begin
+    WC := FModeloCustomConfig.LarguraMM;
+    HC := FModeloCustomConfig.AlturaMM;
+    MC := FModeloCustomConfig.MargemEntreEtiquetasMM;
+    CabC := FModeloCustomConfig.Cabecalho;
+  end;
+  if (not FModeloCustomAtivo) and (AModelo = msLabTuboColeta) and (cbTamanhoTubo.ItemIndex = 1) then
+  begin
+    WC := 50.0;
+    HC := 30.0;
+    MC := 3.0;
+  end;
+  R := CriarRelatorioSetorial(Self, FModo, AModelo, C, Foto, chkFotoPB.Checked, WC, HC, MC, CabC);
   try
     R.PrintDialog := False;
     if ApenasPrevia then
@@ -1501,11 +1664,17 @@ begin
     end;
 
     try
+      if (PosPrinter.Protocol = ppZpl) and (FModeloCustomConfig.Id > 0) then
+        PosPrinter.SendRawString(GerarComandoSetupZPL(FModeloCustomConfig));
+
       for I := 0 to TotalVol - 1 do
       begin
         PosPrinter.AlignCenter;
         PosPrinter.SetBold(True);
-        PosPrinter.PrintTextLine(NomesModelosSetoriais[AModelo]);
+        if FModeloCustomConfig.Id > 0 then
+          PosPrinter.PrintTextLine(FModeloCustomConfig.Nome)
+        else
+          PosPrinter.PrintTextLine(NomesModelosSetoriais[AModelo]);
         PosPrinter.SetBold(False);
         PosPrinter.AlignLeft;
         for J := 0 to 6 do
@@ -1529,7 +1698,15 @@ begin
           PosPrinter.PrintBarcode(Trim(Itens[I][7]), 65, 2, 2);
         end;
         PosPrinter.PrintTextLine('');
-        PosPrinter.CutPaper;
+        if FModeloCustomConfig.Id > 0 then
+        begin
+          case FModeloCustomConfig.ModoPicote of
+            mpPicotePorEtiqueta: PosPrinter.CutPaper;
+            mpPicoteFinalLote:   if I = TotalVol - 1 then PosPrinter.CutPaper;
+          end;
+        end
+        else
+          PosPrinter.CutPaper;
       end;
     finally
       PosPrinter.CloseConnection;
@@ -1980,27 +2157,195 @@ begin
   ImprimirItemGrafico(FModelo, Itens[0], Fotos[0], True);
 end;
 
+procedure TfrmEtiquetasSetoriais.ImprimirLoteWindowsMM(const Itens: TCamposSetoriaisArray);
+var
+  W, H, MargemMM, AreaDispMM, PassoMM, AltBarraMM, MaxTextYMM, YCurMM: Double;
+  Cabecalho: string;
+  XDPI, YDPI, LabelWpx, LabelHpx, GapHpx, PitchHpx, DrawWpx, MargXpx: Integer;
+  YOffset, I, K, LinhasAtivas, FontTitlePx, FontBodyPx: Integer;
+  BarTopPx, BarBotPx, TextWpx, TxtXpx: Integer;
+  BC: TBarcodeC128;
+
+  function PX(MMVal: Double; DPI: Integer): Integer;
+  begin
+    Result := Round(MMVal * DPI / 25.4);
+  end;
+
+  procedure DrawTextoLinha(const Txt: string; Xpx, Ypx, MaxWpx, FontPx: Integer; Bold, Center: Boolean);
+  var
+    S: string;
+    TW: Integer;
+  begin
+    S := Trim(Txt);
+    if S = '' then Exit;
+    Printer.Canvas.Font.Name := 'Arial';
+    Printer.Canvas.Font.Height := -Max(8, FontPx);
+    Printer.Canvas.Font.Color := clBlack;
+    if Bold then
+      Printer.Canvas.Font.Style := [fsBold]
+    else
+      Printer.Canvas.Font.Style := [];
+    while (Length(S) > 1) and (Printer.Canvas.TextWidth(S) > MaxWpx) do
+      Delete(S, Length(S), 1);
+    if Center then
+    begin
+      TW := Printer.Canvas.TextWidth(S);
+      Printer.Canvas.TextOut(Xpx + Max(0, (MaxWpx - TW) div 2), Ypx, S);
+    end
+    else
+      Printer.Canvas.TextOut(Xpx, Ypx, S);
+  end;
+
+begin
+  if Length(Itens) = 0 then Exit;
+
+  DimensoesPapelSetorial(FModo, FModelo, W, H);
+  MargemMM := 0.0;
+  Cabecalho := '';
+  if FModeloCustomConfig.Id > 0 then
+  begin
+    W := FModeloCustomConfig.LarguraMM;
+    H := FModeloCustomConfig.AlturaMM;
+    MargemMM := FModeloCustomConfig.MargemEntreEtiquetasMM;
+    Cabecalho := Trim(FModeloCustomConfig.Cabecalho);
+  end;
+  if (not FModeloCustomAtivo) and (FModelo = msLabTuboColeta) and (cbTamanhoTubo.ItemIndex = 1) then
+  begin
+    W := 50.0;
+    H := 30.0;
+    MargemMM := 3.0;
+  end;
+  if Cabecalho = '' then
+  begin
+    case FModelo of
+      msLabTuboColeta:        Cabecalho := 'LABORATÓRIO - AMOSTRA / TUBO';
+      msLabLaminaBiopsia:     Cabecalho := 'LABORATÓRIO - LÂMINA';
+      msLabBolsaSangue:       Cabecalho := 'HEMOTERAPIA - BOLSA DE SANGUE';
+      msLabTransporteBio:     Cabecalho := 'TRANSPORTE BIOLÓGICO UN 3373';
+      msMedAvulsoPosologia:   Cabecalho := 'FARMÁCIA - ORIENTAÇÃO E POSOLOGIA';
+      msMedFracionamento:     Cabecalho := 'DOSE UNITÁRIA / FRACIONAMENTO';
+      msMedSoroInfusao:       Cabecalho := 'CONTROLE DE SORO / INFUSÃO EV';
+      msSupGondolaKg:         Cabecalho := 'OFERTA / PREÇO DE GÔNDOLA';
+      msSupBalancaPadaria:    Cabecalho := 'PADARIA / AÇOUGUE / PERECÍVEIS';
+      msSupValidadeANVISA:    Cabecalho := 'VALIDADE ANVISA RDC 216';
+      msEnvioDespachoVolumes: Cabecalho := 'EXPEDIÇÃO E DESPACHO DE PRODUTOS';
+      msCrachaVisitanteHosp:  Cabecalho := 'CONTROLE DE ACESSO / VISITANTE';
+      msCrachaFuncionario:    Cabecalho := 'IDENTIFICAÇÃO FUNCIONAL';
+      msEnvioML150x100:       Cabecalho := 'ETIQUETA DE ENVIO - TIPO ML';
+      msRibbonPatrimonio:     Cabecalho := 'PATRIMÔNIO / ATIVO FIXO';
+      msPadraoSMS:            Cabecalho := 'AMOSTRA / TUBO - PADRÃO SMS';
+    else
+      Cabecalho := 'ETIQUETA';
+    end;
+  end;
+
+  XDPI := Max(72, Printer.XDPI);
+  YDPI := Max(72, Printer.YDPI);
+  LabelWpx := PX(W, XDPI);
+  LabelHpx := PX(H, YDPI);
+  GapHpx := PX(MargemMM, YDPI);
+  PitchHpx := LabelHpx + GapHpx;
+  DrawWpx := Min(LabelWpx, Printer.PageWidth);
+  MargXpx := PX(2.0, XDPI);
+  TextWpx := Max(20, DrawWpx - (MargXpx * 2));
+
+  if H <= 32.0 then AltBarraMM := 5.5
+  else if H <= 55.0 then AltBarraMM := 8.0
+  else AltBarraMM := 12.0;
+
+  BC := TBarcodeC128.Create(nil);
+  try
+    Printer.Title := 'Etiquetas (' + FormatFloat('0.#', W) + 'x' + FormatFloat('0.#', H) + ' mm)';
+    Printer.BeginDoc;
+    try
+      YOffset := 0;
+      for I := 0 to High(Itens) do
+      begin
+        if (I > 0) and (YOffset + LabelHpx > Printer.PageHeight) then
+        begin
+          Printer.NewPage;
+          YOffset := 0;
+        end;
+
+        LinhasAtivas := 2;
+        for K := 1 to 6 do
+          if Trim(Itens[I][K]) <> '' then Inc(LinhasAtivas);
+
+        AreaDispMM := H - 2.2;
+        MaxTextYMM := H - 1.2;
+        if Trim(Itens[I][7]) <> '' then
+        begin
+          AreaDispMM := AreaDispMM - (AltBarraMM + 3.8);
+          MaxTextYMM := H - AltBarraMM - 4.0;
+        end;
+        PassoMM := Max(2.2, Min(6.0, AreaDispMM / Max(1, LinhasAtivas)));
+        FontTitlePx := PX(PassoMM * 0.78, YDPI);
+        FontBodyPx := PX(PassoMM * 0.70, YDPI);
+
+        YCurMM := 1.2;
+        DrawTextoLinha(Cabecalho, MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontTitlePx, True, (FModo <> miZebraRolo));
+        YCurMM := YCurMM + PassoMM;
+        if YCurMM + PassoMM <= MaxTextYMM + 0.6 then
+        begin
+          DrawTextoLinha(Itens[I][0], MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontTitlePx + 2, True, False);
+          YCurMM := YCurMM + PassoMM;
+        end;
+        for K := 1 to 6 do
+        begin
+          if (Trim(Itens[I][K]) <> '') and (YCurMM + PassoMM <= MaxTextYMM + 0.4) then
+          begin
+            DrawTextoLinha(Itens[I][K], MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontBodyPx, K in [2, 5], False);
+            YCurMM := YCurMM + PassoMM;
+          end;
+        end;
+
+        if Trim(Itens[I][7]) <> '' then
+        begin
+          BarTopPx := YOffset + PX(Max(YCurMM + 0.3, H - AltBarraMM - 3.6), YDPI);
+          BarBotPx := BarTopPx + PX(AltBarraMM, YDPI);
+          BC.Text := Trim(Itens[I][7]);
+          BC.PaintOnCanvas(Printer.Canvas, Rect(MargXpx, BarTopPx, DrawWpx - MargXpx, BarBotPx));
+          TxtXpx := BarBotPx + PX(0.4, YDPI);
+          DrawTextoLinha(Itens[I][7], MargXpx, TxtXpx, TextWpx, FontBodyPx, False, True);
+        end;
+
+        YOffset := YOffset + PitchHpx;
+      end;
+      Printer.EndDoc;
+    except
+      on E: Exception do
+      begin
+        if Printer.Printing then Printer.Abort;
+        raise;
+      end;
+    end;
+  finally
+    BC.Free;
+  end;
+end;
+
 procedure TfrmEtiquetasSetoriais.ImprimirGraficoClick(Sender: TObject);
 var
   Itens: TCamposSetoriaisArray;
   Fotos: TStringArray;
-  I: Integer;
   Dlg: TPrintDialog;
 begin
   MontarLoteImpressao(Itens, Fotos);
   if Length(Itens) = 0 then Exit;
-  { No Padrão Windows, o diálogo já abre com a impressora escolhida no Passo 1. }
+  { No Padrão Windows, usa a impressora escolhida no Passo 1 com dimensões exatas em mm. }
   if pnlSaida.Protocolo = ppNative then
-    pnlSaida.AplicarImpressoraWindows;
-  Dlg := TPrintDialog.Create(Self);
-  try
-    if not Dlg.Execute then Exit;
-  finally
-    Dlg.Free;
+    pnlSaida.AplicarImpressoraWindows
+  else
+  begin
+    Dlg := TPrintDialog.Create(Self);
+    try
+      if not Dlg.Execute then Exit;
+    finally
+      Dlg.Free;
+    end;
   end;
   try
-    for I := 0 to High(Itens) do
-      ImprimirItemGrafico(FModelo, Itens[I], Fotos[I], False);
+    ImprimirLoteWindowsMM(Itens);
     ShowMessage(Format('%d etiqueta(s) enviada(s) para impressão.', [Length(Itens)]));
   except
     on E: Exception do
@@ -2013,6 +2358,11 @@ var
   Itens: TCamposSetoriaisArray;
   Fotos: TStringArray;
 begin
+  if pnlSaida.Protocolo = ppNative then
+  begin
+    ImprimirGraficoClick(Sender);
+    Exit;
+  end;
   MontarLoteImpressao(Itens, Fotos);
   if Length(Itens) = 0 then Exit;
   try

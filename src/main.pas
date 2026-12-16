@@ -9,10 +9,10 @@ uses
   ExtCtrls, ComCtrls, Buttons, setmain, dmbase, registro, config, gondola, import,
   maladireta, etqlab, pix, pulseira, etiquetasmedicas, etfarm,
   etiquetasnovas, etiquetaspimaco, inicio, qrmidia, mercadolivre, notarecibo, calendario,
-  certificado, sobre, uIdioma;
+  certificado, sobre, uIdioma, editormodelos;
 
 const
-  versao = '0133';
+  versao = '0138';
 
 type
 
@@ -111,6 +111,7 @@ type
     FlblBancoTopo: TLabel;
     FlblVersaoTopo: TLabel;
     FMenuIdioma: TMenuItem;
+    FMenuEditarModelos: TMenuItem;
     FMenuCadastros: TMenuItem;
     FMenuAjuda: TMenuItem;
     FMenuSobreNos: TMenuItem;
@@ -127,6 +128,7 @@ type
     procedure ConstruirBarraIdiomaTopo;
     procedure IdiomaTopoChange(Sender: TObject);
     procedure MenuIdiomaClick(Sender: TObject);
+    procedure MenuEditarModelosClick(Sender: TObject);
     procedure MenuSobreNosClick(Sender: TObject);
     procedure AtualizarCaptionsMenuCadastros;
   public
@@ -406,6 +408,8 @@ procedure TfrmMain.ConfigurarMenuEAbasPorImpressora;
       AddItemSetorial(MenuImp, 'Logística: Etiqueta Tipo ML (150 x 100 mm)', AModo, msEnvioML150x100);
     if ModeloCompativelComImpressora(AModo, msRibbonPatrimonio) then
       AddItemSetorial(MenuImp, 'Ribbon / Zebra: Patrimônio e Ativo Fixo (50 x 25 mm)', AModo, msRibbonPatrimonio);
+    if ModeloCompativelComImpressora(AModo, msPadraoSMS) then
+      AddItemSetorial(MenuImp, 'Zebra / Rolo: Etiqueta Padrão SMS (50 x 30 mm · 3 mm entre etiquetas)', AModo, msPadraoSMS);
     if ModeloCompativelComImpressora(AModo, msTerm80ComandaPedido) then
       AddItemSetorial(MenuImp, 'Térmica 80 col: Comanda / Pedido de Cozinha e Balcão', AModo, msTerm80ComandaPedido);
     if ModeloCompativelComImpressora(AModo, msTerm80SenhaAtendimento) then
@@ -487,6 +491,7 @@ begin
   CriarBotaoSetorial(TabSheet9, 'Crachá Funcionário c/ Foto IA (54x86)', 250, 112, 265, 36, miZebraRolo, msCrachaFuncionario);
   CriarBotaoSetorial(TabSheet9, 'Etiqueta Tipo ML (150 x 100 mm)', 250, 156, 265, 36, miZebraRolo, msEnvioML150x100);
   CriarBotaoSetorial(TabSheet9, 'Patrimônio / Ativo Fixo Ribbon (50x25)', 250, 200, 265, 36, miZebraRolo, msRibbonPatrimonio);
+  CriarBotaoSetorial(TabSheet9, 'Etiqueta Padrão SMS (50x30 · 3mm)', 250, 244, 265, 36, miZebraRolo, msPadraoSMS);
 
   // Adiciona os novos botões nas sub-abas de 2. Térmica 80 Colunas (tbThermal)
   TabSheet5.Caption := 'Supermercado 80 Col';
@@ -717,6 +722,11 @@ begin
   FInicio.Align := alClient;
   FInicio.SelecionarImpressora(0);
   ConstruirBarraIdiomaTopo;
+  FMenuEditarModelos := TMenuItem.Create(Self);
+  FMenuEditarModelos.Caption := 'Editar Modelos...';
+  FMenuEditarModelos.OnClick := @MenuEditarModelosClick;
+  miconfig.Add(FMenuEditarModelos);
+
   MenuLayout := TMenuItem.Create(Self);
   MenuLayout.Caption := 'Alternar início / tela clássica';
   MenuLayout.OnClick := @AlternarInicio;
@@ -822,6 +832,11 @@ begin
   Idx := TMenuItem(Sender).HelpContext - 9000;
   if (Idx >= Low(IDIOMAS_SUPORTADOS)) and (Idx <= High(IDIOMAS_SUPORTADOS)) then
     AplicarIdioma(IDIOMAS_SUPORTADOS[Idx].Codigo, True);
+end;
+
+procedure TfrmMain.MenuEditarModelosClick(Sender: TObject);
+begin
+  AbrirEditorModelos(Self);
 end;
 
 procedure TfrmMain.MenuSobreNosClick(Sender: TObject);

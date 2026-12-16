@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, EditBtn,
   Buttons, ComCtrls, ExtCtrls, setmain, fileutil,
   PrintersDlgs, uIdioma, ailistserialdevices, aiimagemodelcatalog,
-  aiimageproviders, aiunifiedimage;
+  aiimageproviders, aiunifiedimage, editormodelos;
 
 type
 
@@ -71,6 +71,12 @@ type
     FbtnIAValidar: TButton;
     FlblIAInfo: TLabel;
     FUltimaUrlCatalogo: string;
+    // Controles da aba Modelos de Etiquetas
+    FtsModelos: TTabSheet;
+    FbtnAbrirEditorModelos: TButton;
+    FlblInfoModelos: TLabel;
+    procedure GarantirAbaModelos;
+    procedure btnAbrirEditorModelosClick(Sender: TObject);
     procedure GarantirControleIdioma;
     procedure GarantirControlesSerial;
     procedure GarantirAbaIAImagem;
@@ -242,6 +248,37 @@ begin
   if Assigned(FcbSerial) then
     Atual := FcbSerial.Text;
   AtualizarPortasSeriais(Atual);
+end;
+
+procedure Tfrmconfig.GarantirAbaModelos;
+begin
+  if Assigned(FtsModelos) then
+    Exit;
+
+  FtsModelos := TTabSheet.Create(Self);
+  FtsModelos.PageControl := PageControl1;
+  FtsModelos.Caption := 'Modelos de Etiquetas';
+
+  FlblInfoModelos := TLabel.Create(Self);
+  FlblInfoModelos.Parent := FtsModelos;
+  FlblInfoModelos.AutoSize := False;
+  FlblInfoModelos.WordWrap := True;
+  FlblInfoModelos.SetBounds(16, 20, 480, 96);
+  FlblInfoModelos.Caption :=
+    'Edite modelos de etiquetas já cadastrados ou crie novos modelos personalizados.' + sLineBreak +
+    'Configure comprimento, altura, margem (gap/marca preta) entre etiquetas,' + sLineBreak +
+    'detecção de fim de etiqueta e opção de picote/corte da impressora.';
+
+  FbtnAbrirEditorModelos := TButton.Create(Self);
+  FbtnAbrirEditorModelos.Parent := FtsModelos;
+  FbtnAbrirEditorModelos.Caption := 'Editar Modelos de Etiquetas...';
+  FbtnAbrirEditorModelos.SetBounds(16, 128, 240, 34);
+  FbtnAbrirEditorModelos.OnClick := @btnAbrirEditorModelosClick;
+end;
+
+procedure Tfrmconfig.btnAbrirEditorModelosClick(Sender: TObject);
+begin
+  AbrirEditorModelos(Self);
 end;
 
 procedure Tfrmconfig.GarantirAbaIAImagem;
@@ -630,6 +667,7 @@ begin
   GarantirControleIdioma;
   GarantirControlesSerial;
   GarantirAbaIAImagem;
+  GarantirAbaModelos;
   // Carrega os valores dos campos a partir do FSetMain
   edDLL.Text     := FSetMain.SQLLITEDLL;
   edDB.Text      := FSetMain.db;

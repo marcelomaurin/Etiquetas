@@ -426,6 +426,7 @@ begin
       Modelo('Envio e despacho', S + Tr(' · volumes e destinatário (100×150 mm)'), 'Logística', 5, 10);
       Modelo('Etiqueta tipo ML (150 × 100 mm)', S + Tr(' · 150 mm comprimento × 100 mm altura'), 'Logística', 5, 13);
       Modelo('Patrimônio e ativo fixo', 'Exclusivo Ribbon · etiqueta durável (50×25 mm)', 'Identificação', 1, 14);
+      Modelo('Etiqueta padrão SMS', S + Tr(' · 50 × 30 mm (3 mm entre etiquetas · tubos de coleta)'), 'Saúde', 3, 21);
       Modelo('Crachá de visitante', S + Tr(' · visitante / acompanhante'), 'Identificação', 6, 11);
       Modelo('Crachá com foto', S + Tr(' · funcionário / operador'), 'Identificação', 6, 12);
       Modelo('Pulseiras de bebê', 'Exclusivo Ribbon/Zebra · neonatal 25 × 285 mm', 'Saúde', 6, 1001);
@@ -439,6 +440,7 @@ begin
       Modelo('Padaria e açougue', S + Tr(' · código EAN-13'), 'Varejo', 1, 8);
       Modelo('Validade de produtos', S + Tr(' · lote e conservação'), 'Varejo', 2, 9);
       Modelo('Tubos / comprovante coleta', S + Tr(' · identificação de amostras'), 'Saúde', 3, 0);
+      Modelo('Etiqueta padrão SMS', S + Tr(' · 50 × 30 mm (3 mm entre etiquetas · tubos de coleta)'), 'Saúde', 3, 21);
       Modelo('Transporte biológico', S + Tr(' · identificação UN 3373'), 'Saúde', 5, 3);
       Modelo('Medicamentos', S + Tr(' · posologia'), 'Saúde', 4, 4);
       Modelo('Dose unitária', S + Tr(' · fracionamento'), 'Saúde', 4, 5);
@@ -459,6 +461,7 @@ begin
       Modelo('Padaria e açougue', S + Tr(' · código EAN-13'), 'Varejo', 1, 8);
       Modelo('Validade de produtos', S + Tr(' · lote e conservação'), 'Varejo', 2, 9);
       Modelo('Coleta domiciliar', S + Tr(' · amostra portátil'), 'Saúde', 3, 0);
+      Modelo('Etiqueta padrão SMS', S + Tr(' · 50 × 30 mm (3 mm entre etiquetas · tubos de coleta)'), 'Saúde', 3, 21);
       Modelo('Medicamentos', S + Tr(' · posologia'), 'Saúde', 4, 4);
       Modelo('Dose unitária', S + Tr(' · beira-leito'), 'Saúde', 4, 5);
       Modelo('Soro e infusão', S + Tr(' · identificação hospitalar'), 'Saúde', 4, 6);
