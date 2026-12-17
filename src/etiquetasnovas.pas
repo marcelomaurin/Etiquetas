@@ -151,7 +151,7 @@ type
 
         procedure ImprimirItemGrafico(AModelo: TModeloEtiquetaSetorial;
       const C: TCamposSetoriais; const Foto: string; ApenasPrevia: Boolean);
-    procedure ImprimirLoteWindowsMM(const Itens: TCamposSetoriaisArray);
+    function ImprimirLoteWindowsMM(const Itens: TCamposSetoriaisArray): string;
     procedure ImprimirLotePOS(AModelo: TModeloEtiquetaSetorial;
       Modo: TModoImpressoraEtiqueta; const Itens: array of TCamposSetoriais);
     procedure ObterValoresBanco(out Valores: TStringArray);
@@ -180,6 +180,18 @@ function CriarRelatorioSetorial(AOwner: TComponent;
   const CabecalhoCustom: string = ''): TRLReport;
 
 implementation
+
+{$IFDEF WINDOWS}
+const
+  GDI_PHYSICALWIDTH   = 110;
+  GDI_PHYSICALHEIGHT  = 111;
+  GDI_PHYSICALOFFSETX = 112;
+  GDI_PHYSICALOFFSETY = 113;
+
+{ Declarada aqui para não trazer a unit Windows (conflita com TBitmap/Rect da LCL). }
+function GdiGetDeviceCaps(DC: HDC; Index: LongInt): LongInt; stdcall;
+  external 'gdi32.dll' name 'GetDeviceCaps';
+{$ENDIF}
 
 const
   NomesModelosSetoriais: array[TModeloEtiquetaSetorial] of string = (
@@ -2157,18 +2169,50 @@ begin
   ImprimirItemGrafico(FModelo, Itens[0], Fotos[0], True);
 end;
 
-procedure TfrmEtiquetasSetoriais.ImprimirLoteWindowsMM(const Itens: TCamposSetoriaisArray);
+{ Impressão de lote pelo driver do Windows.
+  O tamanho do papel do driver é substituído pelo tamanho da etiqueta do modelo
+  (DMPAPER_USER) e cada etiqueta vai numa página própria, para que o driver avance
+  exatamente uma etiqueta por página. Antes, o lote era empilhado dentro do papel
+  que estivesse configurado no Windows (ex.: 100x150 mm ou A4), o que fazia a
+  impressora pular etiquetas e desposicionar o conteúdo.
+  Retorna um aviso quando o driver não aceita o tamanho personalizado. }
+function TfrmEtiquetasSetoriais.ImprimirLoteWindowsMM(const Itens: TCamposSetoriaisArray): string;
 var
-  W, H, MargemMM, AreaDispMM, PassoMM, AltBarraMM, MaxTextYMM, YCurMM: Double;
-  Cabecalho: string;
-  XDPI, YDPI, LabelWpx, LabelHpx, GapHpx, PitchHpx, DrawWpx, MargXpx: Integer;
+  W, H, MargemMM, PapelHMM, AreaDispMM, PassoMM, AltBarraMM, MaxTextYMM, YCurMM: Double;
+  Cabecalho, PapelAnterior: string;
+  XDPI, YDPI, LabelWpx, DrawWpx, MargXpx, XBase: Integer;
   YOffset, I, K, LinhasAtivas, FontTitlePx, FontBodyPx: Integer;
   BarTopPx, BarBotPx, TextWpx, TxtXpx: Integer;
+  FisWpx, FisHpx, OffXpx, OffYpx: Integer;
+  PapelAlterado: Boolean;
   BC: TBarcodeC128;
 
   function PX(MMVal: Double; DPI: Integer): Integer;
   begin
     Result := Round(MMVal * DPI / 25.4);
+  end;
+
+  function PxParaMM(Px, DPI: Integer): Double;
+  begin
+    Result := Px * 25.4 / Max(1, DPI);
+  end;
+
+  { Força no driver o papel com o tamanho exato da etiqueta do modelo. }
+  function AplicarPapelDoModelo(LarguraMM, AlturaMM: Double): Boolean;
+  var
+    PR: TPaperRect;
+  begin
+    Result := False;
+    try
+      Printer.Orientation := poPortrait;
+      PR.PhysicalRect := Rect(0, 0, PX(LarguraMM, Max(72, Printer.XDPI)),
+        PX(AlturaMM, Max(72, Printer.YDPI)));
+      PR.WorkRect := PR.PhysicalRect;
+      Printer.PaperSize.PaperRect := PR;
+      Result := True;
+    except
+      Result := False;
+    end;
   end;
 
   procedure DrawTextoLinha(const Txt: string; Xpx, Ypx, MaxWpx, FontPx: Integer; Bold, Center: Boolean);
@@ -2197,6 +2241,7 @@ var
   end;
 
 begin
+  Result := '';
   if Length(Itens) = 0 then Exit;
 
   DimensoesPapelSetorial(FModo, FModelo, W, H);
@@ -2239,15 +2284,29 @@ begin
     end;
   end;
 
+  { Altura da página = altura da etiqueta. Com gap ou marca preta o sensor da
+    impressora sincroniza o espaço entre etiquetas (igual ao ^LL do ZPL); em papel
+    contínuo o espaço entre etiquetas faz parte da página. }
+  PapelHMM := H;
+  if (FModeloCustomConfig.Id > 0) and (FModeloCustomConfig.TipoMargem = tmeContinuo) then
+    PapelHMM := H + MargemMM;
+
+  PapelAnterior := '';
+  try
+    PapelAnterior := Printer.PaperSize.PaperName;
+  except
+    PapelAnterior := '';
+  end;
+  PapelAlterado := AplicarPapelDoModelo(W, PapelHMM);
+
   XDPI := Max(72, Printer.XDPI);
   YDPI := Max(72, Printer.YDPI);
   LabelWpx := PX(W, XDPI);
-  LabelHpx := PX(H, YDPI);
-  GapHpx := PX(MargemMM, YDPI);
-  PitchHpx := LabelHpx + GapHpx;
-  DrawWpx := Min(LabelWpx, Printer.PageWidth);
+  DrawWpx := LabelWpx;
   MargXpx := PX(2.0, XDPI);
   TextWpx := Max(20, DrawWpx - (MargXpx * 2));
+  OffXpx := 0;
+  OffYpx := 0;
 
   if H <= 32.0 then AltBarraMM := 5.5
   else if H <= 55.0 then AltBarraMM := 8.0
@@ -2258,14 +2317,29 @@ begin
     Printer.Title := 'Etiquetas (' + FormatFloat('0.#', W) + 'x' + FormatFloat('0.#', H) + ' mm)';
     Printer.BeginDoc;
     try
-      YOffset := 0;
+      { Confere o papel que o driver realmente usou e a margem física não
+        imprimível, para desenhar a partir da borda real da etiqueta. }
+      {$IFDEF WINDOWS}
+      FisWpx := GdiGetDeviceCaps(Printer.Canvas.Handle, GDI_PHYSICALWIDTH);
+      FisHpx := GdiGetDeviceCaps(Printer.Canvas.Handle, GDI_PHYSICALHEIGHT);
+      OffXpx := Max(0, GdiGetDeviceCaps(Printer.Canvas.Handle, GDI_PHYSICALOFFSETX));
+      OffYpx := Max(0, GdiGetDeviceCaps(Printer.Canvas.Handle, GDI_PHYSICALOFFSETY));
+      if (FisWpx > 0) and (FisHpx > 0) and
+         ((Abs(PxParaMM(FisWpx, XDPI) - W) > 2.0) or (Abs(PxParaMM(FisHpx, YDPI) - PapelHMM) > 2.0)) then
+        Result := Format('O driver da impressora não aceitou o tamanho do modelo (%s x %s mm) ' +
+          'e usou %s x %s mm. Cadastre esse tamanho de papel nas preferências da impressora ' +
+          '(Painel de Controle > Impressoras > Preferências de impressão > Papel/Estoque).',
+          [FormatFloat('0.#', W), FormatFloat('0.#', PapelHMM),
+           FormatFloat('0.#', PxParaMM(FisWpx, XDPI)), FormatFloat('0.#', PxParaMM(FisHpx, YDPI))]);
+      {$ENDIF}
+      XBase := -OffXpx;
+
       for I := 0 to High(Itens) do
       begin
-        if (I > 0) and (YOffset + LabelHpx > Printer.PageHeight) then
-        begin
+        { Uma etiqueta por página: o driver avança exatamente uma etiqueta. }
+        if I > 0 then
           Printer.NewPage;
-          YOffset := 0;
-        end;
+        YOffset := -OffYpx;
 
         LinhasAtivas := 2;
         for K := 1 to 6 do
@@ -2283,18 +2357,18 @@ begin
         FontBodyPx := PX(PassoMM * 0.70, YDPI);
 
         YCurMM := 1.2;
-        DrawTextoLinha(Cabecalho, MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontTitlePx, True, (FModo <> miZebraRolo));
+        DrawTextoLinha(Cabecalho, XBase + MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontTitlePx, True, (FModo <> miZebraRolo));
         YCurMM := YCurMM + PassoMM;
         if YCurMM + PassoMM <= MaxTextYMM + 0.6 then
         begin
-          DrawTextoLinha(Itens[I][0], MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontTitlePx + 2, True, False);
+          DrawTextoLinha(Itens[I][0], XBase + MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontTitlePx + 2, True, False);
           YCurMM := YCurMM + PassoMM;
         end;
         for K := 1 to 6 do
         begin
           if (Trim(Itens[I][K]) <> '') and (YCurMM + PassoMM <= MaxTextYMM + 0.4) then
           begin
-            DrawTextoLinha(Itens[I][K], MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontBodyPx, K in [2, 5], False);
+            DrawTextoLinha(Itens[I][K], XBase + MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontBodyPx, K in [2, 5], False);
             YCurMM := YCurMM + PassoMM;
           end;
         end;
@@ -2304,12 +2378,11 @@ begin
           BarTopPx := YOffset + PX(Max(YCurMM + 0.3, H - AltBarraMM - 3.6), YDPI);
           BarBotPx := BarTopPx + PX(AltBarraMM, YDPI);
           BC.Text := Trim(Itens[I][7]);
-          BC.PaintOnCanvas(Printer.Canvas, Rect(MargXpx, BarTopPx, DrawWpx - MargXpx, BarBotPx));
+          BC.PaintOnCanvas(Printer.Canvas, Rect(XBase + MargXpx, BarTopPx, XBase + DrawWpx - MargXpx, BarBotPx));
           TxtXpx := BarBotPx + PX(0.4, YDPI);
-          DrawTextoLinha(Itens[I][7], MargXpx, TxtXpx, TextWpx, FontBodyPx, False, True);
+          DrawTextoLinha(Itens[I][7], XBase + MargXpx, TxtXpx, TextWpx, FontBodyPx, False, True);
         end;
 
-        YOffset := YOffset + PitchHpx;
       end;
       Printer.EndDoc;
     except
@@ -2321,6 +2394,13 @@ begin
     end;
   finally
     BC.Free;
+    { Devolve ao driver o papel que estava selecionado antes do lote. }
+    if PapelAlterado and (PapelAnterior <> '') then
+      try
+        Printer.PaperSize.PaperName := PapelAnterior;
+      except
+        { mantém o papel atual se o driver recusar }
+      end;
   end;
 end;
 
@@ -2329,6 +2409,7 @@ var
   Itens: TCamposSetoriaisArray;
   Fotos: TStringArray;
   Dlg: TPrintDialog;
+  Aviso: string;
 begin
   MontarLoteImpressao(Itens, Fotos);
   if Length(Itens) = 0 then Exit;
@@ -2345,8 +2426,12 @@ begin
     end;
   end;
   try
-    ImprimirLoteWindowsMM(Itens);
-    ShowMessage(Format('%d etiqueta(s) enviada(s) para impressão.', [Length(Itens)]));
+    Aviso := ImprimirLoteWindowsMM(Itens);
+    if Aviso <> '' then
+      MessageDlg('Etiqueta Setorial', Format('%d etiqueta(s) enviada(s) para impressão.', [Length(Itens)]) +
+        sLineBreak + sLineBreak + Aviso, mtWarning, [mbOK], 0)
+    else
+      ShowMessage(Format('%d etiqueta(s) enviada(s) para impressão.', [Length(Itens)]));
   except
     on E: Exception do
       MessageDlg('Etiqueta Setorial', E.Message, mtError, [mbOK], 0);

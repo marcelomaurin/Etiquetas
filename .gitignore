@@ -81,3 +81,13 @@ src/libs/
 /tests/output/
 __pycache__/
 *.pyc
+
+# Lazarus / Free Pascal: saída de compilação, backups automáticos e sessão da IDE
+# (src/libs/ acima é a pasta de bibliotecas; a saída do compilador fica em src/lib/)
+src/lib/
+lib/
+backup/
+*.ppu
+*.compiled
+*.or
+*.lps
