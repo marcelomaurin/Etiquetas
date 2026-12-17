@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Graphics, Forms, Controls, Printers,
-  LazUTF8, RLReport, RLTypes, RLConsts;
+  LazUTF8, RLReport, RLTypes, RLConsts, RLUtils;
 
 type
   TModeloNota = record

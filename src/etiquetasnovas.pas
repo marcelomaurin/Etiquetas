@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, Math, Forms, Controls, StdCtrls, ExtCtrls, ComCtrls, Grids,
   Spin, Graphics, Dialogs, ExtDlgs, Printers, PrintersDlgs, LCLType,
-  RLReport, RLBarcode, RLConsts, RLTypes, ubarcodes,
+  RLReport, RLBarcode, RLConsts, RLUtils, RLTypes, ubarcodes,
   setmain, aiposprinter, imp_generico, aiserial, imagefilters,
   tabelafinalidade, crudfinalidade, wizardimpressao, saidaimpressora, uIdioma,
   modelosetiqueta;
@@ -2204,7 +2204,7 @@ var
   begin
     Result := False;
     try
-      Printer.Orientation := poPortrait;
+      Printer.Orientation := Printers.poPortrait;
       PR.PhysicalRect := Rect(0, 0, PX(LarguraMM, Max(72, Printer.XDPI)),
         PX(AlturaMM, Max(72, Printer.YDPI)));
       PR.WorkRect := PR.PhysicalRect;

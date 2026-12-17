@@ -5,7 +5,7 @@ unit etiquetasmedicas;
 interface
 
 uses Classes, SysUtils, Math, Forms, Controls, StdCtrls, Graphics, Dialogs,
-  Printers, PrintersDlgs, RLReport, RLBarcode, RLConsts, RLTypes,
+  Printers, PrintersDlgs, RLReport, RLBarcode, RLConsts, RLUtils, RLTypes,
   tabelafinalidade, crudfinalidade, wizardimpressao, uIdioma;
 
 type

@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Forms, Controls, StdCtrls, ExtCtrls, Spin, Graphics,
-  Dialogs, ExtDlgs, Printers, PrintersDlgs, DB, RLReport, RLBarcode, RLConsts, RLTypes,
+  Dialogs, ExtDlgs, Printers, PrintersDlgs, DB, RLReport, RLBarcode, RLConsts, RLUtils, RLTypes,
   dmbase, setmain, imagefilters, tabelafinalidade, crudfinalidade, wizardimpressao, uIdioma;
 
 type

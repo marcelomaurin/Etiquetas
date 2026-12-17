@@ -5,7 +5,7 @@ unit pulseira;
 interface
 
 uses Classes, SysUtils, Math, Forms, Controls, StdCtrls, Graphics, Dialogs,
-  Spin, Printers, PrintersDlgs, RLReport, RLBarcode, RLConsts, RLTypes,
+  Spin, Printers, PrintersDlgs, RLReport, RLBarcode, RLConsts, RLUtils, RLTypes,
   ExtCtrls, tabelafinalidade, crudfinalidade, wizardimpressao, uIdioma;
 
 type

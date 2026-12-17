@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
   ExtDlgs, Dialogs, Spin, Printers, PrintersDlgs, ubarcodes, URIParser, LCLIntf, LCLType,
   qrdesenho, tabelafinalidade, crudfinalidade, wizardimpressao,
-  RLReport, RLTypes, RLConsts, uIdioma;
+  RLReport, RLTypes, RLConsts, RLUtils, uIdioma;
 
 type
   TfrmQRMidia = class(TForm)
