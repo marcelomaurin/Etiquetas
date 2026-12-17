@@ -8,7 +8,9 @@ unit saidaimpressora;
     - ppNative ("Padrão Windows")  -> lista das impressoras instaladas;
     - ESC/POS, ZPL, EPL, TSPL      -> tipo de conexão (TPrinterInterface):
         piSerial   -> porta COM e velocidade;
-        piEthernet -> IP/host e porta TCP (padrão 9100). }
+        piEthernet -> IP/host e porta TCP (padrão 9100);
+        piUsb      -> porta USB de impressão (USB001, USB002...) com envio RAW
+                      direto ao dispositivo, sem driver (térmicas chinesas 58/80 mm). }
 
 {$mode objfpc}{$H+}
 
@@ -42,6 +44,10 @@ type
     sePortaTcp: TSpinEdit;
     lblImpressora: TLabel;
     cbImpressora: TComboBox;
+    lblPortaUsb: TLabel;
+    cbPortaUsb: TComboBox;
+    btnAtualizarUsb: TButton;
+    FPortasUsb: TUsbPrinterPortArray;
     function GetProtocolo: TPrinterProtocol;
     procedure SetProtocolo(AValue: TPrinterProtocol);
     function GetConexao: TPrinterInterface;
@@ -50,7 +56,9 @@ type
     function GetHost: string;
     function GetPortaTcp: Integer;
     function GetImpressoraWindows: string;
+    function GetPortaUsb: string;
     procedure CamposChange(Sender: TObject);
+    procedure AtualizarUsbClick(Sender: TObject);
     procedure Reorganizar;
     procedure Posicionar(ALabel: TLabel; AControl: TControl; var X: Integer);
     function CriarLabel(const ACaption: string): TLabel;
@@ -59,6 +67,8 @@ type
     { Define quais protocolos aparecem no combo (na ordem informada). }
     procedure DefinirProtocolos(const AProtocolos: array of TPrinterProtocol);
     procedure CarregarImpressorasWindows;
+    { Lista as portas USB de impressão (conectadas primeiro), mantendo a escolhida. }
+    procedure CarregarPortasUsb;
     { Valida os campos do protocolo escolhido; mostra a mensagem e foca o campo. }
     function Validar: Boolean;
     { Seleciona no objeto Printer (LCL) a impressora escolhida no Padrão Windows. }
@@ -74,6 +84,7 @@ type
     property Host: string read GetHost;
     property PortaTcp: Integer read GetPortaTcp;
     property ImpressoraWindows: string read GetImpressoraWindows;
+    property PortaUsb: string read GetPortaUsb;
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
   end;
 
@@ -152,6 +163,7 @@ begin
   cbConexao.Width := 150;
   cbConexao.Items.Add('Serial / USB-Serial');   // piSerial
   cbConexao.Items.Add('Rede TCP/IP');           // piEthernet
+  cbConexao.Items.Add('USB direto');            // piUsb
   cbConexao.ItemIndex := 0;
   cbConexao.OnChange := @CamposChange;
 
@@ -191,8 +203,24 @@ begin
   cbImpressora.Style := csDropDownList;
   cbImpressora.Width := 360;
 
+  lblPortaUsb := CriarLabel('Porta USB da impressora:');
+  cbPortaUsb := TComboBox.Create(Self);
+  cbPortaUsb.Parent := Self;
+  cbPortaUsb.Style := csDropDownList;
+  cbPortaUsb.Width := 320;
+  cbPortaUsb.OnChange := @CamposChange;
+
+  btnAtualizarUsb := TButton.Create(Self);
+  btnAtualizarUsb.Parent := Self;
+  btnAtualizarUsb.Caption := 'Atualizar';
+  btnAtualizarUsb.Width := 80;
+  btnAtualizarUsb.Hint := 'Procurar novamente as impressoras USB conectadas';
+  btnAtualizarUsb.ShowHint := True;
+  btnAtualizarUsb.OnClick := @AtualizarUsbClick;
+
   DefinirProtocolos([ppNative, ppEscPos, ppZpl, ppEpl, ppTspl]);
   CarregarImpressorasWindows;
+  CarregarPortasUsb;
   TraduzirControle(Self);
   Reorganizar;
 end;
@@ -253,6 +281,64 @@ begin
   cbImpressora.ItemIndex := Padrao;
 end;
 
+procedure TPainelSaidaImpressora.CarregarPortasUsb;
+var
+  Anterior, S: string;
+  I, Sel: Integer;
+begin
+  Anterior := GetPortaUsb;
+  try
+    FPortasUsb := TAIPOSPrinter.EnumUsbPrinterPorts;
+  except
+    FPortasUsb := nil;
+  end;
+  Sel := -1;
+  cbPortaUsb.Items.BeginUpdate;
+  try
+    cbPortaUsb.Items.Clear;
+    for I := 0 to High(FPortasUsb) do
+    begin
+      S := FPortasUsb[I].Port;
+      if FPortasUsb[I].Description <> '' then
+        S := S + ' - ' + FPortasUsb[I].Description;
+      if FPortasUsb[I].HardwareId <> '' then
+        S := S + ' [' + FPortasUsb[I].HardwareId + ']';
+      if not FPortasUsb[I].Connected then
+        S := S + ' ' + Tr('(desconectada)');
+      cbPortaUsb.Items.Add(S);
+      if (Sel < 0) and (Anterior <> '') and SameText(FPortasUsb[I].Port, Anterior) then
+        Sel := I;
+    end;
+  finally
+    cbPortaUsb.Items.EndUpdate;
+  end;
+  { Sem escolha anterior: a primeira da lista (as conectadas vêm primeiro). }
+  if (Sel < 0) and (cbPortaUsb.Items.Count > 0) then
+    Sel := 0;
+  cbPortaUsb.ItemIndex := Sel;
+end;
+
+procedure TPainelSaidaImpressora.AtualizarUsbClick(Sender: TObject);
+begin
+  CarregarPortasUsb;
+  if cbPortaUsb.Items.Count = 0 then
+    MessageDlg('Configuração de saída',
+      'Nenhuma impressora USB foi encontrada.' + sLineBreak +
+      'Conecte o cabo USB, ligue a impressora e clique em "Atualizar" novamente.',
+      mtInformation, [mbOK], 0);
+  if Assigned(FOnChange) then
+    FOnChange(Self);
+end;
+
+function TPainelSaidaImpressora.GetPortaUsb: string;
+begin
+  if Assigned(cbPortaUsb) and (cbPortaUsb.ItemIndex >= 0) and
+     (cbPortaUsb.ItemIndex <= High(FPortasUsb)) then
+    Result := FPortasUsb[cbPortaUsb.ItemIndex].Port
+  else
+    Result := '';
+end;
+
 function TPainelSaidaImpressora.GetProtocolo: TPrinterProtocol;
 begin
   if (cbProtocolo.ItemIndex >= 0) and (cbProtocolo.ItemIndex <= High(FProtocolos)) then
@@ -281,10 +367,12 @@ end;
 
 function TPainelSaidaImpressora.GetConexao: TPrinterInterface;
 begin
-  if cbConexao.ItemIndex = 1 then
-    Result := piEthernet
+  case cbConexao.ItemIndex of
+    1: Result := piEthernet;
+    2: Result := piUsb;
   else
     Result := piSerial;
+  end;
 end;
 
 function TPainelSaidaImpressora.GetPortaSerial: string;
@@ -347,6 +435,8 @@ begin
     lblHost.Visible := False;        edHost.Visible := False;
     lblPortaTcp.Visible := False;    sePortaTcp.Visible := False;
     lblImpressora.Visible := False;  cbImpressora.Visible := False;
+    lblPortaUsb.Visible := False;    cbPortaUsb.Visible := False;
+    btnAtualizarUsb.Visible := False;
 
     X := 0;
     Posicionar(lblProtocolo, cbProtocolo, X);
@@ -360,6 +450,15 @@ begin
       begin
         Posicionar(lblPortaSerial, cbPortaSerial, X);
         Posicionar(lblVelocidade, cbVelocidade, X);
+      end
+      else if GetConexao = piUsb then
+      begin
+        Posicionar(lblPortaUsb, cbPortaUsb, X);
+        { Botão ao lado da lista, alinhado ao combo. }
+        btnAtualizarUsb.Visible := True;
+        btnAtualizarUsb.SetBounds(X - ESPACO + 6, TOPO_CONTROLE, btnAtualizarUsb.Width,
+          cbPortaUsb.Height);
+        X := btnAtualizarUsb.Left + btnAtualizarUsb.Width + ESPACO;
       end
       else
       begin
@@ -403,6 +502,17 @@ begin
     if (Copy(P, 1, 3) = 'COM') and (StrToIntDef(Copy(P, 4, MaxInt), 0) <= 0) then
       Exit(Falha('Porta serial inválida: "' + P + '". Use o formato COM1, COM2...', cbPortaSerial));
   end
+  else if GetConexao = piUsb then
+  begin
+    if cbPortaUsb.Items.Count = 0 then
+      CarregarPortasUsb;
+    if (cbPortaUsb.ItemIndex < 0) or (cbPortaUsb.ItemIndex > High(FPortasUsb)) then
+      Exit(Falha('Nenhuma impressora USB foi encontrada.' + sLineBreak +
+        'Conecte o cabo USB, ligue a impressora e clique em "Atualizar".', cbPortaUsb));
+    if not FPortasUsb[cbPortaUsb.ItemIndex].Connected then
+      Exit(Falha('A impressora da porta ' + GetPortaUsb + ' está desconectada.' + sLineBreak +
+        'Verifique o cabo USB e se ela está ligada, depois clique em "Atualizar".', cbPortaUsb));
+  end
   else
   begin
     if GetHost = '' then
@@ -439,6 +549,8 @@ begin
     APos.DeviceName := TAISerialModem.NormalizeDeviceName(GetPortaSerial);
     APos.SerialBaud := GetVelocidade;
   end
+  else if GetConexao = piUsb then
+    APos.DeviceName := GetPortaUsb
   else
   begin
     APos.Host := GetHost;
@@ -453,6 +565,8 @@ begin
     Result := Result + ' · ' + GetImpressoraWindows
   else if GetConexao = piSerial then
     Result := Result + Format(' · serial %s a %d baud', [GetPortaSerial, GetVelocidade])
+  else if GetConexao = piUsb then
+    Result := Result + ' · USB ' + GetPortaUsb
   else
     Result := Result + Format(' · rede %s:%d', [GetHost, GetPortaTcp]);
 end;
