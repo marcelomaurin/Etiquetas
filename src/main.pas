@@ -12,7 +12,7 @@ uses
   certificado, sobre, uIdioma, editormodelos;
 
 const
-  versao = '0139';
+  versao = '0140';
 
 type
 
