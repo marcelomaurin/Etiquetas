@@ -1,5 +1,23 @@
 # Histórico de versões — Etiquetas
 
+## 0139 — 17/12/2026
+
+Instalador: `bin/setup_etiquetas_0139.exe`.
+
+- **Versão 0139 (1.39.0.0):** atualizada em `src/main.pas`, `src/etiquetas.lpi` e
+  `install/win/etiqueta.iss`.
+- **Impressão USB direta (ESC/POS):** no Passo 1 da emissão, a conexão ganhou a
+  opção **USB**, que lista as portas USB de impressão (USB001, USB002...) e envia
+  os comandos direto para a impressora, sem driver do Windows. É o caminho das
+  térmicas chinesas de 58 e 80 mm.
+- **Portas seriais separadas das USB:** a conexão **Serial (porta COM)** lista só
+  as portas COM presentes no computador. O botão **Atualizar** procura as portas
+  de novo. Uma porta USB digitada no campo serial leva para a conexão USB.
+- **Imprimir Gráfico (Windows):** o papel do driver é ajustado ao tamanho exato da
+  etiqueta, uma etiqueta por página, com aviso quando o driver recusa o tamanho.
+- **Compilação:** o projeto passa a compilar com o FortesReport CE atual, em que
+  `ScreenPPI` vem da unit `RLUtils`.
+
 ## 0133 — 12/12/2026
 
 Instalador: `bin/setup_etiquetas_0133.exe`.
