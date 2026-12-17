@@ -46,7 +46,7 @@ type
     cbImpressora: TComboBox;
     lblPortaUsb: TLabel;
     cbPortaUsb: TComboBox;
-    btnAtualizarUsb: TButton;
+    btnAtualizarPortas: TButton;
     FPortasUsb: TUsbPrinterPortArray;
     function GetProtocolo: TPrinterProtocol;
     procedure SetProtocolo(AValue: TPrinterProtocol);
@@ -58,7 +58,8 @@ type
     function GetImpressoraWindows: string;
     function GetPortaUsb: string;
     procedure CamposChange(Sender: TObject);
-    procedure AtualizarUsbClick(Sender: TObject);
+    procedure AtualizarPortasClick(Sender: TObject);
+    procedure PosicionarBotaoAtualizar(var X: Integer);
     procedure Reorganizar;
     procedure Posicionar(ALabel: TLabel; AControl: TControl; var X: Integer);
     function CriarLabel(const ACaption: string): TLabel;
@@ -67,6 +68,8 @@ type
     { Define quais protocolos aparecem no combo (na ordem informada). }
     procedure DefinirProtocolos(const AProtocolos: array of TPrinterProtocol);
     procedure CarregarImpressorasWindows;
+    { Lista as portas seriais (COM) presentes no computador, mantendo a escolhida. }
+    procedure CarregarPortasSeriais;
     { Lista as portas USB de impressão (conectadas primeiro), mantendo a escolhida. }
     procedure CarregarPortasUsb;
     { Valida os campos do protocolo escolhido; mostra a mensagem e foca o campo. }
@@ -92,6 +95,12 @@ function NomeProtocolo(AProtocolo: TPrinterProtocol): string;
 function EnderecoIPv4Valido(const AValor: string): Boolean;
 
 implementation
+
+uses
+  {$IFDEF MSWINDOWS}
+  Registry,
+  {$ENDIF}
+  StrUtils;
 
 const
   ALTURA_LABEL = 18;
@@ -140,8 +149,6 @@ end;
 { TPainelSaidaImpressora }
 
 constructor TPainelSaidaImpressora.Create(AOwner: TComponent);
-var
-  I: Integer;
 begin
   inherited Create(AOwner);
   BevelOuter := bvNone;
@@ -161,19 +168,18 @@ begin
   cbConexao.Parent := Self;
   cbConexao.Style := csDropDownList;
   cbConexao.Width := 150;
-  cbConexao.Items.Add('Serial / USB-Serial');   // piSerial
+  cbConexao.Items.Add('Serial (porta COM)');    // piSerial
   cbConexao.Items.Add('Rede TCP/IP');           // piEthernet
-  cbConexao.Items.Add('USB direto');            // piUsb
+  cbConexao.Items.Add('USB');                   // piUsb
   cbConexao.ItemIndex := 0;
   cbConexao.OnChange := @CamposChange;
 
   lblPortaSerial := CriarLabel('Porta COM:');
   cbPortaSerial := TComboBox.Create(Self);
   cbPortaSerial.Parent := Self;
-  cbPortaSerial.Width := 100;
-  for I := 1 to 20 do
-    cbPortaSerial.Items.Add('COM' + IntToStr(I));
-  cbPortaSerial.ItemIndex := 0;
+  cbPortaSerial.Width := 110;
+  cbPortaSerial.Hint := 'Portas seriais (COM) presentes no computador';
+  cbPortaSerial.ShowHint := True;
 
   lblVelocidade := CriarLabel('Velocidade (baud):');
   cbVelocidade := TComboBox.Create(Self);
@@ -210,16 +216,17 @@ begin
   cbPortaUsb.Width := 320;
   cbPortaUsb.OnChange := @CamposChange;
 
-  btnAtualizarUsb := TButton.Create(Self);
-  btnAtualizarUsb.Parent := Self;
-  btnAtualizarUsb.Caption := 'Atualizar';
-  btnAtualizarUsb.Width := 80;
-  btnAtualizarUsb.Hint := 'Procurar novamente as impressoras USB conectadas';
-  btnAtualizarUsb.ShowHint := True;
-  btnAtualizarUsb.OnClick := @AtualizarUsbClick;
+  btnAtualizarPortas := TButton.Create(Self);
+  btnAtualizarPortas.Parent := Self;
+  btnAtualizarPortas.Caption := 'Atualizar';
+  btnAtualizarPortas.Width := 80;
+  btnAtualizarPortas.Hint := 'Procurar novamente as portas conectadas';
+  btnAtualizarPortas.ShowHint := True;
+  btnAtualizarPortas.OnClick := @AtualizarPortasClick;
 
   DefinirProtocolos([ppNative, ppEscPos, ppZpl, ppEpl, ppTspl]);
   CarregarImpressorasWindows;
+  CarregarPortasSeriais;
   CarregarPortasUsb;
   TraduzirControle(Self);
   Reorganizar;
@@ -318,13 +325,105 @@ begin
   cbPortaUsb.ItemIndex := Sel;
 end;
 
-procedure TPainelSaidaImpressora.AtualizarUsbClick(Sender: TObject);
+function NumeroDaPortaCom(const S: string): Integer;
 begin
+  if SameText(Copy(S, 1, 3), 'COM') then
+    Result := StrToIntDef(Copy(S, 4, MaxInt), MaxInt)
+  else
+    Result := MaxInt;
+end;
+
+function OrdenarPortasCom(List: TStringList; Index1, Index2: Integer): Integer;
+begin
+  Result := CompareValue(NumeroDaPortaCom(List[Index1]), NumeroDaPortaCom(List[Index2]));
+  if Result = 0 then
+    Result := CompareText(List[Index1], List[Index2]);
+end;
+
+procedure TPainelSaidaImpressora.CarregarPortasSeriais;
+var
+  Lista, Nomes: TStringList;
+  Anterior, S: string;
+  I: Integer;
+  {$IFDEF MSWINDOWS}
+  Reg: TRegistry;
+  {$ELSE}
+  SR: TSearchRec;
+  Padrao: string;
+  {$ENDIF}
+begin
+  Anterior := GetPortaSerial;
+  Lista := TStringList.Create;
+  Nomes := TStringList.Create;
+  try
+    Lista.Duplicates := dupIgnore;
+    {$IFDEF MSWINDOWS}
+    { Portas COM presentes agora (USB-serial conectado, Bluetooth, placa-mãe). }
+    Reg := TRegistry.Create(KEY_READ);
+    try
+      Reg.RootKey := HKEY_LOCAL_MACHINE;
+      if Reg.OpenKeyReadOnly('HARDWARE\DEVICEMAP\SERIALCOMM') then
+      begin
+        Reg.GetValueNames(Nomes);
+        for I := 0 to Nomes.Count - 1 do
+        begin
+          S := UpperCase(Trim(Reg.ReadString(Nomes[I])));
+          if (S <> '') and (Lista.IndexOf(S) < 0) then
+            Lista.Add(S);
+        end;
+        Reg.CloseKey;
+      end;
+    except
+      { sem acesso ao registro: lista vazia }
+    end;
+    Reg.Free;
+    {$ELSE}
+    for Padrao in ['/dev/ttyUSB*', '/dev/ttyACM*', '/dev/ttyS*'] do
+      if FindFirst(Padrao, faAnyFile, SR) = 0 then
+      try
+        repeat
+          Lista.Add('/dev/' + SR.Name);
+        until FindNext(SR) <> 0;
+      finally
+        FindClose(SR);
+      end;
+    {$ENDIF}
+    Lista.CustomSort(@OrdenarPortasCom);
+    cbPortaSerial.Items.Assign(Lista);
+  finally
+    Nomes.Free;
+    Lista.Free;
+  end;
+  if (Anterior <> '') and (cbPortaSerial.Items.IndexOf(Anterior) >= 0) then
+    cbPortaSerial.ItemIndex := cbPortaSerial.Items.IndexOf(Anterior)
+  else if cbPortaSerial.Items.Count > 0 then
+    cbPortaSerial.ItemIndex := 0
+  else
+    cbPortaSerial.Text := '';
+end;
+
+procedure TPainelSaidaImpressora.PosicionarBotaoAtualizar(var X: Integer);
+begin
+  { Botão ao lado da lista de portas, alinhado ao combo. }
+  btnAtualizarPortas.Visible := True;
+  btnAtualizarPortas.SetBounds(X - ESPACO + 6, TOPO_CONTROLE, btnAtualizarPortas.Width,
+    cbPortaSerial.Height);
+  X := btnAtualizarPortas.Left + btnAtualizarPortas.Width + ESPACO;
+end;
+
+procedure TPainelSaidaImpressora.AtualizarPortasClick(Sender: TObject);
+begin
+  CarregarPortasSeriais;
   CarregarPortasUsb;
-  if cbPortaUsb.Items.Count = 0 then
+  if (GetConexao = piUsb) and (cbPortaUsb.Items.Count = 0) then
     MessageDlg('Configuração de saída',
       'Nenhuma impressora USB foi encontrada.' + sLineBreak +
       'Conecte o cabo USB, ligue a impressora e clique em "Atualizar" novamente.',
+      mtInformation, [mbOK], 0)
+  else if (GetConexao = piSerial) and (cbPortaSerial.Items.Count = 0) then
+    MessageDlg('Configuração de saída',
+      'Nenhuma porta serial (COM) foi encontrada neste computador.' + sLineBreak +
+      'Se a impressora é USB, escolha a conexão "USB".',
       mtInformation, [mbOK], 0);
   if Assigned(FOnChange) then
     FOnChange(Self);
@@ -436,7 +535,7 @@ begin
     lblPortaTcp.Visible := False;    sePortaTcp.Visible := False;
     lblImpressora.Visible := False;  cbImpressora.Visible := False;
     lblPortaUsb.Visible := False;    cbPortaUsb.Visible := False;
-    btnAtualizarUsb.Visible := False;
+    btnAtualizarPortas.Visible := False;
 
     X := 0;
     Posicionar(lblProtocolo, cbProtocolo, X);
@@ -449,16 +548,13 @@ begin
       if GetConexao = piSerial then
       begin
         Posicionar(lblPortaSerial, cbPortaSerial, X);
+        PosicionarBotaoAtualizar(X);
         Posicionar(lblVelocidade, cbVelocidade, X);
       end
       else if GetConexao = piUsb then
       begin
         Posicionar(lblPortaUsb, cbPortaUsb, X);
-        { Botão ao lado da lista, alinhado ao combo. }
-        btnAtualizarUsb.Visible := True;
-        btnAtualizarUsb.SetBounds(X - ESPACO + 6, TOPO_CONTROLE, btnAtualizarUsb.Width,
-          cbPortaUsb.Height);
-        X := btnAtualizarUsb.Left + btnAtualizarUsb.Width + ESPACO;
+        PosicionarBotaoAtualizar(X);
       end
       else
       begin
@@ -484,6 +580,7 @@ function TPainelSaidaImpressora.Validar: Boolean;
 
 var
   P: string;
+  I: Integer;
 begin
   Result := True;
   if GetProtocolo = ppNative then
@@ -497,10 +594,31 @@ begin
   if GetConexao = piSerial then
   begin
     P := GetPortaSerial;
+    { Porta USB digitada no campo serial: leva o usuário para a conexão USB. }
+    if Copy(P, 1, 3) = 'USB' then
+    begin
+      CarregarPortasUsb;
+      for I := 0 to High(FPortasUsb) do
+        if SameText(FPortasUsb[I].Port, P) then
+          cbPortaUsb.ItemIndex := I;
+      cbConexao.ItemIndex := 2; // piUsb
+      Reorganizar;
+      if Assigned(FOnChange) then
+        FOnChange(Self);
+      Exit(Falha('"' + P + '" é uma porta USB, não serial.' + sLineBreak +
+        'A conexão foi trocada para "USB". Confira a porta e tente de novo.', cbPortaUsb));
+    end;
     if P = '' then
-      Exit(Falha('Informe a porta serial da impressora (ex.: COM3).', cbPortaSerial));
+      Exit(Falha('Nenhuma porta serial selecionada.' + sLineBreak +
+        'Conecte a impressora e clique em "Atualizar". Se ela é USB, escolha a conexão "USB".',
+        cbPortaSerial));
     if (Copy(P, 1, 3) = 'COM') and (StrToIntDef(Copy(P, 4, MaxInt), 0) <= 0) then
       Exit(Falha('Porta serial inválida: "' + P + '". Use o formato COM1, COM2...', cbPortaSerial));
+    if (Copy(P, 1, 3) = 'COM') and (cbPortaSerial.Items.IndexOf(P) < 0) then
+      Exit(Falha('A porta ' + P + ' não existe neste computador agora.' + sLineBreak +
+        'Portas seriais encontradas: ' +
+        IfThen(cbPortaSerial.Items.Count > 0, cbPortaSerial.Items.CommaText, 'nenhuma') + '.',
+        cbPortaSerial));
   end
   else if GetConexao = piUsb then
   begin
