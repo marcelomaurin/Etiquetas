@@ -3,9 +3,9 @@ program etiquetas;
 {$mode objfpc}{$H+}
 
 uses
-  {$IFDEF UNIX}{$IFDEF UseCThreads}
+  {$IFDEF UNIX}
   cthreads,
-  {$ENDIF}{$ENDIF}
+  {$ENDIF}
   Interfaces, // this includes the LCL widgetset
   Forms, anchordockpkg, fortes324forlaz, lnetvisual, zcomponent,
   main, etiquetasnovas, etiquetaspimaco

@@ -1170,6 +1170,17 @@ begin
   if (FModo = miTermica40Col) and (cbBobina.ItemIndex = 1) and
      (not FModeloCustomAtivo) and (FModeloCustomConfig.TipoImpressora in [2,3]) and
      (FModeloCustomConfig.LarguraMM = 58) then FModeloCustomConfig.LarguraMM := 55;
+  if (FModo = miTermica40Col) and not FModeloCustomAtivo and
+     (FModelo in [msTerm55SacolaDelivery, msTerm55PrecoCorredor,
+       msTerm55ComandaCompacta, msTerm55SenhaPortatil]) then
+  begin
+    if cbBobina.ItemIndex = 0 then
+      FModeloCustomConfig.Cabecalho := StringReplace(FModeloCustomConfig.Cabecalho,
+        '(55 mm)', '(58 mm)', [rfReplaceAll])
+    else
+      FModeloCustomConfig.Cabecalho := StringReplace(FModeloCustomConfig.Cabecalho,
+        '(58 mm)', '(55 mm)', [rfReplaceAll]);
+  end;
   lblTamanhoTubo.Visible := (FModo = miZebraRolo) and (not FModeloCustomAtivo) and (FModelo = msLabTuboColeta);
   cbTamanhoTubo.Visible := lblTamanhoTubo.Visible;
   if not lblTamanhoTubo.Visible then cbTamanhoTubo.ItemIndex := 0;
