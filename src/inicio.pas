@@ -452,6 +452,7 @@ begin
     2:
     begin
       S := Tr('Bobina 55 / 58 mm');
+      Modelo('Pix com valor do produto', 'QR Code com preço de venda na POS-58', 'Varejo', 0, 1006);
       Modelo('Sacola e delivery 55 mm', 'Exclusivo 55/58 mm · entrega compacta', 'Logística', 5, 17);
       Modelo('Preço rápido corredor 55 mm', 'Exclusivo 55/58 mm · gôndola móvel', 'Varejo', 0, 18);
       Modelo('Comanda resumida 55 mm', 'Exclusivo 55/58 mm · pedido portátil', 'Varejo', 1, 19);

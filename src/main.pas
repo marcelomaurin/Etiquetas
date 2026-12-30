@@ -7,7 +7,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, StdCtrls,
   ExtCtrls, ComCtrls, Buttons, setmain, dmbase, registro, config, gondola, import,
-  maladireta, etqlab, pix, pulseira, etiquetasmedicas, etfarm,
+  maladireta, etqlab, pix, pixpos58, pulseira, etiquetasmedicas, etfarm,
   etiquetasnovas, etiquetaspimaco, inicio, qrmidia, mercadolivre, notarecibo, calendario,
   certificado, sobre, uIdioma, editormodelos;
 
@@ -300,6 +300,7 @@ begin
         QR := TfrmQRMidia.CreateParaImpressora(Self, FInicio.TipoImpressora);
         try QR.ShowModal; finally QR.Free; end;
       end;
+    1006: AbrirPix58(Self);
     1001: miPulseiraClick(Sender);
     1002:
       begin
