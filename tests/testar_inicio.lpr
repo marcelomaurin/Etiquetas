@@ -118,9 +118,9 @@ begin
         end;
       { Imagem de fundo (cobre a etiqueta inteira; QR sobre retângulo branco). }
       C := TComboBox(F.FindComponent('ImagemFundo'));
-      Check(Assigned(C) and (C.Items.Count = 11), 'Lista de imagens de fundo ' + IntToStr(I));
+      Check(Assigned(C) and (C.Items.Count = 16), 'Lista de imagens de fundo ' + IntToStr(I));
       Check(TComboBox(F.FindComponent('ImagemTopo')).Items[0] = 'Nenhuma', 'Imagem de topo aceita Nenhuma ' + IntToStr(I));
-      for K := 1 to 9 do
+      for K := 1 to 14 do
       begin
         C.ItemIndex := K;
         C.OnChange(C);
@@ -190,7 +190,14 @@ begin
         if F.Components[J] is TButton then
         begin
           B := TButton(F.Components[J]);
-          if B.Caption = 'Salvar imagem PNG' then Check(not B.Enabled, 'Link inválido bloqueia exportação ' + IntToStr(I));
+          if B.Caption = 'Salvar imagem PNG' then Check(B.Enabled, 'QR aceita texto livre ' + IntToStr(I));
+        end;
+      E.Text := '   ';
+      for J := 0 to F.ComponentCount - 1 do
+        if F.Components[J] is TButton then
+        begin
+          B := TButton(F.Components[J]);
+          if B.Caption = 'Salvar imagem PNG' then Check(not B.Enabled, 'QR vazio bloqueia exportação ' + IntToStr(I));
         end;
     finally F.Free; end;
   end;

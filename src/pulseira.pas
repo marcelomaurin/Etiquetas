@@ -249,6 +249,9 @@ begin
   if Length(Itens) = 0 then Exit;
 
   try
+    if MessageDlg('Pulseira neonatal',
+      'Confirma impressora de transferência térmica com ribbon e pulseira de 25 x 285 mm?',
+      mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
     if ApenasPrevia then
     begin
       Relatorio := CriarRelatorioPulseira(Self, Itens[0]);

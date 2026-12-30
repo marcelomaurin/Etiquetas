@@ -8,9 +8,9 @@ uses
   Classes, SysUtils, Math, Forms, Controls, StdCtrls, ExtCtrls, ComCtrls, Grids,
   Spin, Graphics, Dialogs, ExtDlgs, Printers, PrintersDlgs, LCLType,
   RLReport, RLBarcode, RLConsts, RLUtils, RLTypes, ubarcodes,
-  setmain, aiposprinter, imp_generico, aiserial, imagefilters,
+  setmain, aiposprinter, imp_generico, imp_elginl42dt, aiserial, imagefilters,
   tabelafinalidade, crudfinalidade, wizardimpressao, saidaimpressora, uIdioma,
-  modelosetiqueta;
+  modelosetiqueta, gestorimpressao, filalocal, fpjson;
 
 type
   TModoImpressoraEtiqueta = (
@@ -51,6 +51,15 @@ type
 
   TfrmEtiquetasSetoriais = class(TForm)
   private
+    FPlano: TPlanoLote;
+    FEnviando: Boolean;
+    seSequencia: TSpinEdit;
+    procedure HistoricoClick(Sender:TObject);
+    procedure ExecutarLote(const Retomar:string='');
+    procedure FilaClick(Sender:TObject);
+    procedure EstadoClick(Sender:TObject);
+    function ValidarDestino:Boolean;
+  private
     FModo: TModoImpressoraEtiqueta;
     FModelo: TModeloEtiquetaSetorial;
     FModeloCustomAtivo: Boolean;
@@ -85,7 +94,7 @@ type
     cbModoImpressora: TComboBox;
     cbModeloEtiqueta: TComboBox;
     lblTamanhoTubo: TLabel;
-    cbTamanhoTubo: TComboBox;
+    cbTamanhoTubo, cbMetodo, cbBobina: TComboBox;
     lblDimensao: TLabel;
     lblModoResumo: TLabel;
     pnlSaida: TPainelSaidaImpressora;   // protocolo + campos do TAIPOSPrinter
@@ -229,15 +238,20 @@ begin
         msTerm55ComandaCompacta, msTerm55SenhaPortatil]);
     miTermica80Col:
       Result := not (AModelo in [msLabLaminaBiopsia, msLabBolsaSangue,
-        msRibbonPatrimonio, msTerm55SacolaDelivery, msTerm55PrecoCorredor,
+        msLabTransporteBio, msRibbonPatrimonio, msTerm55SacolaDelivery, msTerm55PrecoCorredor,
         msTerm55ComandaCompacta, msTerm55SenhaPortatil]);
     miTermica40Col:
       Result := not (AModelo in [msLabLaminaBiopsia, msLabBolsaSangue,
         msLabTransporteBio, msEnvioML150x100, msRibbonPatrimonio,
         msTerm80ComandaPedido, msTerm80SenhaAtendimento]);
   else
-    Result := True;
+    Result := False;
   end;
+end;
+
+function ExigeRibbon(Modelo: TModeloEtiquetaSetorial): Boolean;
+begin
+  Result := Modelo in [msLabLaminaBiopsia, msLabBolsaSangue, msLabTransporteBio, msRibbonPatrimonio];
 end;
 
 function MM(V: Double): Integer;
@@ -742,7 +756,7 @@ begin
   cbModoImpressora.Parent := tsPasso1;
   cbModoImpressora.Style := csDropDownList;
   cbModoImpressora.SetBounds(28, 52, 410, 28);
-  cbModoImpressora.Items.Add('Impressora Zebra / Ribbon (Rolo Adesivo)');
+  cbModoImpressora.Items.Add('Rolo adesivo (transferência ou térmica direta)');
   cbModoImpressora.Items.Add('Impressora Térmica 80 Colunas (Bobina 80mm)');
   cbModoImpressora.Items.Add('Impressora Térmica 55 / 58 mm (40–55 col · Portátil)');
   cbModoImpressora.ItemIndex := Ord(AModo);
@@ -797,6 +811,27 @@ begin
   seCopias.MaxValue := 500;
   seCopias.Value := 1;
   seCopias.SetBounds(28, 298, 100, 26);
+  L := TLabel.Create(Self);
+  L.Parent := tsPasso1;
+  L.SetBounds(225,276,210,20);
+  L.Caption := 'Número inicial para {SEQ}';
+  seSequencia := TSpinEdit.Create(Self);
+  seSequencia.Parent := tsPasso1;
+  seSequencia.SetBounds(225,298,175,26);
+  seSequencia.MinValue := 0;
+  seSequencia.MaxValue := 999999999;
+  seSequencia.Value := 1;
+  with TButton.Create(Self) do
+  begin
+    Parent := tsPasso1;
+    SetBounds(464,345,260,28);
+    Caption := 'Exportar histórico do lote (Excel)';
+    OnClick := @HistoricoClick;
+  end;
+  L := TLabel.Create(Self);
+  L.Parent := tsPasso1;
+  L.SetBounds(28,388,830,22);
+  L.Caption := 'Para numerar por etiqueta, use {SEQ} no texto ou código de barras. Exemplo: PAT-{SEQ}.';
 
   lblTamanhoTubo := TLabel.Create(Self);
   lblTamanhoTubo.Parent := tsPasso1;
@@ -812,6 +847,38 @@ begin
   cbTamanhoTubo.Items.Add('Padrão SMS (50 x 30 mm · 3 mm entre etiquetas)');
   cbTamanhoTubo.ItemIndex := 0;
   cbTamanhoTubo.OnChange := @AtualizarInterface;
+
+  cbMetodo := TComboBox.Create(Self);
+  cbMetodo.Parent := tsPasso1;
+  cbMetodo.Style := csDropDownList;
+  cbMetodo.SetBounds(28, 345, 410, 28);
+  cbMetodo.Items.Add('Selecione o método da impressora de rolo');
+  cbMetodo.Items.Add('Transferência térmica com ribbon instalado');
+  cbMetodo.Items.Add('Térmica direta sem ribbon');
+  cbMetodo.ItemIndex := 0;
+  cbBobina := TComboBox.Create(Self);
+  cbBobina.Parent := tsPasso1;
+  cbBobina.Style := csDropDownList;
+  cbBobina.SetBounds(28, 345, 410, 28);
+  cbBobina.Items.Add('Bobina de 58 mm');
+  cbBobina.Items.Add('Bobina de 55 mm');
+  cbBobina.ItemIndex := 0;
+  cbBobina.OnChange := @AtualizarInterface;
+  with TButton.Create(Self) do
+  begin
+    Parent:=tsPasso1;
+    Caption:='Diagnosticar impressora';
+    SetBounds(28,425,235,32);
+    OnClick:=@EstadoClick;
+  end;
+  with TButton.Create(Self) do
+  begin
+    Parent:=tsPasso1;
+    Caption:='Lotes pendentes / retomar';
+    {$ifndef windows}Visible:=False;{$endif}
+    SetBounds(280,425,260,32);
+    OnClick:=@FilaClick;
+  end;
 
   { ================= PASSO 2: CRUD + Seleção de Itens ================= }
   pnlCrudTopo := TPanel.Create(Self);
@@ -885,7 +952,7 @@ begin
 
   btnCrudImportar := TButton.Create(Self);
   btnCrudImportar.Parent := pnlCrudBotoes;
-  btnCrudImportar.Caption := 'Importar CSV';
+  btnCrudImportar.Caption := 'CSV / XLSX';
   btnCrudImportar.SetBounds(12, 194, 100, 28);
   btnCrudImportar.OnClick := @CrudImportarClick;
 
@@ -1050,9 +1117,9 @@ begin
   if not Assigned(pnlSaida) then Exit;
   { Sugestão inicial; o usuário pode trocar o protocolo no combo. }
   case AModo of
-    miZebraRolo: pnlSaida.Protocolo := ppZpl;
+    miZebraRolo: pnlSaida.DefinirProtocolos([ppNative, ppZpl, ppEpl, ppTspl]);
   else
-    pnlSaida.Protocolo := ppEscPos;
+    pnlSaida.DefinirProtocolos([ppNative, ppEscPos]);
   end;
 end;
 
@@ -1064,13 +1131,16 @@ var
   DetFimTxt: string;
 begin
   FModo := TModoImpressoraEtiqueta(cbModoImpressora.ItemIndex);
+  cbMetodo.Visible := FModo = miZebraRolo;
+  cbBobina.Visible := FModo = miTermica40Col;
   if Sender = cbModoImpressora then
   begin
+    cbMetodo.ItemIndex := 0;
     PopularModelosCompativeis(FModo, FModelo);
     SelecionarProtocoloPadrao(FModo);
   end;
   FModeloCustomAtivo := False;
-  FillChar(FModeloCustomConfig, SizeOf(FModeloCustomConfig), 0);
+  FModeloCustomConfig := Default(TModeloEtiquetaConfig);
   if (cbModeloEtiqueta.ItemIndex >= 0) and (cbModeloEtiqueta.ItemIndex < cbModeloEtiqueta.Items.Count) then
   begin
     ObjVal := PtrInt(cbModeloEtiqueta.Items.Objects[cbModeloEtiqueta.ItemIndex]);
@@ -1084,10 +1154,25 @@ begin
     begin
       FModelo := TModeloEtiquetaSetorial(ObjVal);
       ObterModeloEtiquetaPorCodigo(GConexaoFinalidade, 'setorial_' + IntToStr(Ord(FModelo)), FModeloCustomConfig);
+      { O cadastro compartilhado descreve o rolo. Usar a variante da bobina. }
+      if (FModo <> miZebraRolo) and (FModeloCustomConfig.TipoImpressora = 3)
+        and (FModelo <> msPadraoSMS) then
+      begin
+        DimensoesPapelSetorial(FModo, FModelo, W, H);
+        FModeloCustomConfig.LarguraMM := W;
+        FModeloCustomConfig.AlturaMM := H;
+        FModeloCustomConfig.TipoMargem := tmeContinuo;
+        FModeloCustomConfig.MargemEntreEtiquetasMM := 0;
+        FModeloCustomConfig.DeteccaoFimEtiqueta := False;
+      end;
     end;
   end;
-  lblTamanhoTubo.Visible := (not FModeloCustomAtivo) and (FModelo = msLabTuboColeta);
+  if (FModo = miTermica40Col) and (cbBobina.ItemIndex = 1) and
+     (not FModeloCustomAtivo) and (FModeloCustomConfig.TipoImpressora in [2,3]) and
+     (FModeloCustomConfig.LarguraMM = 58) then FModeloCustomConfig.LarguraMM := 55;
+  lblTamanhoTubo.Visible := (FModo = miZebraRolo) and (not FModeloCustomAtivo) and (FModelo = msLabTuboColeta);
   cbTamanhoTubo.Visible := lblTamanhoTubo.Visible;
+  if not lblTamanhoTubo.Visible then cbTamanhoTubo.ItemIndex := 0;
   DimensoesPapelSetorial(FModo, FModelo, W, H);
   if FModeloCustomConfig.Id > 0 then
   begin
@@ -1630,12 +1715,78 @@ begin
   end;
 end;
 
+function ComandosRolo(Protocolo: TPrinterProtocol; const Cfg: TModeloEtiquetaConfig;
+  const Dados: TCamposSetoriais; Primeiro: Boolean; DPI: Integer = 203): string;
+var
+  D: TIMP_ELGINL42DT;
+  K: Integer;
+  Inicio, Titulo: string;
+  FS: TFormatSettings;
+
+  function Campo(const Valor: string): string;
+  var Ch: Char;
+  begin
+    Result := Trim(Valor);
+    for Ch in Result do
+      if (Ord(Ch) < 32) or ((Protocolo = ppZpl) and (Ch in ['^','~'])) or
+         ((Protocolo <> ppZpl) and (Ch = '"')) then
+        raise Exception.Create('Campo incompatível com o protocolo direto. Use o driver Windows.');
+  end;
+
+begin
+  FS := DefaultFormatSettings;
+  FS.DecimalSeparator := '.';
+  D := TIMP_ELGINL42DT.Create;
+  try
+    D.Protocol := Protocolo;
+    Inicio := D.InitPrint;
+    { OpenConnection já enviou o início da primeira etiqueta. }
+    if Primeiro then Result := '' else Result := Inicio;
+    if Protocolo = ppTspl then
+    begin
+      Result := 'SIZE ' + FloatToStr(Cfg.LarguraMM, FS) + ' mm,' +
+        FloatToStr(Cfg.AlturaMM, FS) + ' mm'#13#10;
+      case Cfg.TipoMargem of
+        tmeMarcaPreta: Result := Result + 'BLINE ' + FloatToStr(Cfg.MargemEntreEtiquetasMM, FS) + ' mm,0 mm';
+        tmeGap: Result := Result + 'GAP ' + FloatToStr(Cfg.MargemEntreEtiquetasMM, FS) + ' mm,0 mm';
+        else Result := Result + 'GAP 0,0';
+      end;
+      Result := Result + #13#10'CLS'#13#10;
+    end;
+    if Protocolo = ppZpl then
+    begin
+      Inicio := GerarComandoSetupZPL(Cfg,DPI);
+      Result := Result + Copy(Inicio, 4, Length(Inicio)-6);
+    end;
+    Titulo := Trim(Cfg.Cabecalho);
+    if Titulo = '' then Titulo := Cfg.Nome;
+    Result := Result + D.LineText(Campo(Titulo));
+    for K := 0 to 6 do
+      if Trim(Dados[K]) <> '' then Result := Result + D.LineText(Campo(Dados[K]));
+    if Trim(Dados[7]) <> '' then
+      Result := Result + D.Barra1D(Campo(Dados[7]), 65, 2, 2);
+    { Nestes protocolos Guilhotina fecha o formato mesmo sem corte físico. }
+    Result := Result + D.Guilhotina;
+  finally
+    D.Free;
+  end;
+end;
+
 procedure TfrmEtiquetasSetoriais.ImprimirLotePOS(AModelo: TModeloEtiquetaSetorial;
   Modo: TModoImpressoraEtiqueta; const Itens: array of TCamposSetoriais);
 var
   PosPrinter: TAIPOSPrinter;
   I, J, TotalVol: Integer;
   LinhaVol: string;
+  Cfg: TModeloEtiquetaConfig;
+
+  procedure Conferir(Ok: Boolean);
+  begin
+    if not Ok then
+      raise Exception.CreateFmt('Falha no item %d de %d. Confira a fila antes de repetir. %s',
+        [I+1, TotalVol, PosPrinter.LastError]);
+  end;
+
 begin
   TotalVol := Length(Itens);
   if TotalVol = 0 then Exit;
@@ -1662,70 +1813,86 @@ begin
 
     { Protocolo e parâmetros vêm do Passo 1 (painel de saída): serial, rede
       ou Padrão Windows (ppNative, impressora instalada escolhida). }
-    if not pnlSaida.Validar then Exit;
+    if not pnlSaida.Validar then raise Exception.Create('Confira os dados de conexão.');
     pnlSaida.ConfigurarPOS(PosPrinter);
 
+    Cfg := FModeloCustomConfig;
+    if Cfg.Id <= 0 then
+    begin
+      DimensoesPapelSetorial(Modo, AModelo, Cfg.LarguraMM, Cfg.AlturaMM);
+      Cfg.Nome := NomesModelosSetoriais[AModelo];
+    end;
+    if (not FModeloCustomAtivo) and (AModelo = msLabTuboColeta) and
+      (cbTamanhoTubo.ItemIndex = 1) then
+    begin
+      Cfg.LarguraMM := 50;
+      Cfg.AlturaMM := 30;
+    end;
+    if Modo = miZebraRolo then
+      for I := 0 to TotalVol - 1 do
+        ComandosRolo(PosPrinter.Protocol, Cfg, Itens[I], I = 0, FPlano.DPI)
+    else
+      for I:=0 to TotalVol-1 do
+        for J:=0 to 7 do
+          if (Pos(#27,Itens[I][J])>0) or (Pos(#29,Itens[I][J])>0) or (Pos(#0,Itens[I][J])>0) then
+            raise Exception.Create('Campo contém controle ESC/POS inválido.');
     if not PosPrinter.OpenConnection then
     begin
-      MessageDlg('Envio Direto TAIPOSPrinter',
-        'Não foi possível abrir comunicação direta com a impressora (' +
-        pnlSaida.Descricao + ': ' + PosPrinter.LastError + ').' + sLineBreak +
-        'Confira o protocolo e os dados de conexão no Passo 1.',
-        mtWarning, [mbOK], 0);
-      Exit;
+      raise Exception.Create('Conexão indisponível. ' + PosPrinter.LastError);
     end;
 
     try
-      if (PosPrinter.Protocol = ppZpl) and (FModeloCustomConfig.Id > 0) then
-        PosPrinter.SendRawString(GerarComandoSetupZPL(FModeloCustomConfig));
-
+      I := 0;
+      Conferir(PosPrinter.LastError = '');
       for I := 0 to TotalVol - 1 do
       begin
-        PosPrinter.AlignCenter;
-        PosPrinter.SetBold(True);
-        if FModeloCustomConfig.Id > 0 then
-          PosPrinter.PrintTextLine(FModeloCustomConfig.Nome)
+        if Modo = miZebraRolo then
+        begin
+          Conferir(PosPrinter.SendRawString(ComandosRolo(PosPrinter.Protocol,
+            Cfg, Itens[I], I = 0, FPlano.DPI)));
+          Continue;
+        end;
+        Conferir(PosPrinter.AlignCenter);
+        Conferir(PosPrinter.SetBold(True));
+        if Trim(Cfg.Cabecalho) <> '' then
+          Conferir(PosPrinter.PrintTextLine(Cfg.Cabecalho))
         else
-          PosPrinter.PrintTextLine(NomesModelosSetoriais[AModelo]);
-        PosPrinter.SetBold(False);
-        PosPrinter.AlignLeft;
+          Conferir(PosPrinter.PrintTextLine(NomesModelosSetoriais[AModelo]));
+        Conferir(PosPrinter.SetBold(False));
+        Conferir(PosPrinter.AlignLeft);
         for J := 0 to 6 do
         begin
           if Trim(Itens[I][J]) <> '' then
           begin
             if (AModelo = msEnvioDespachoVolumes) and (J = 5) and (TotalVol > 1) then
             begin
-              LinhaVol := Format('VOLUME: %d/%d', [I + 1, TotalVol]);
-              PosPrinter.SetBold(True);
-              PosPrinter.PrintTextLine(LinhaVol);
-              PosPrinter.SetBold(False);
+              LinhaVol := Trim(Itens[I][J]);
+              Conferir(PosPrinter.SetBold(True));
+              Conferir(PosPrinter.PrintTextLine(LinhaVol));
+              Conferir(PosPrinter.SetBold(False));
             end
             else
-              PosPrinter.PrintTextLine(Trim(Itens[I][J]));
+              Conferir(PosPrinter.PrintTextLine(Trim(Itens[I][J])));
           end;
         end;
         if Trim(Itens[I][7]) <> '' then
         begin
-          PosPrinter.AlignCenter;
-          PosPrinter.PrintBarcode(Trim(Itens[I][7]), 65, 2, 2);
+          Conferir(PosPrinter.AlignCenter);
+          Conferir(PosPrinter.PrintBarcode(Trim(Itens[I][7]), 65, 2, 2));
         end;
-        PosPrinter.PrintTextLine('');
+        Conferir(PosPrinter.PrintTextLine(''));
         if FModeloCustomConfig.Id > 0 then
         begin
           case FModeloCustomConfig.ModoPicote of
-            mpPicotePorEtiqueta: PosPrinter.CutPaper;
-            mpPicoteFinalLote:   if I = TotalVol - 1 then PosPrinter.CutPaper;
+            mpPicotePorEtiqueta: Conferir(PosPrinter.CutPaper);
+            mpPicoteFinalLote:   if I = TotalVol - 1 then Conferir(PosPrinter.CutPaper);
           end;
-        end
-        else
-          PosPrinter.CutPaper;
+        end;
       end;
     finally
       PosPrinter.CloseConnection;
     end;
 
-    ShowMessage(Format('Sucesso! %d etiqueta(s) enviada(s) via TAIPOSPrinter (%s).',
-      [TotalVol, pnlSaida.Descricao]));
   finally
     PosPrinter.Free;
   end;
@@ -1740,8 +1907,8 @@ begin
   btnVoltar.Enabled := Passo > 0;
   btnAvancar.Visible := Passo < 2;
   btnPreviaGrafica.Visible := Passo = 2;
-  btnImprimirGrafico.Visible := Passo = 2;
-  btnImprimirPOS.Visible := Passo = 2;
+  btnImprimirGrafico.Visible := (Passo = 2) and (pnlSaida.Protocolo = ppNative);
+  btnImprimirPOS.Visible := (Passo = 2) and (pnlSaida.Protocolo <> ppNative);
 
   case Passo of
     0:
@@ -1775,13 +1942,39 @@ begin
   end;
 end;
 
+function TfrmEtiquetasSetoriais.ValidarDestino:Boolean;
+begin
+  Result:=False;
+  if (FModo = miZebraRolo) then
+  begin
+    if cbMetodo.ItemIndex < 1 then
+    begin
+      ShowMessage('Informe se a impressora usa ribbon ou térmica direta.');
+      Exit;
+    end;
+    if ExigeRibbon(FModelo) and (cbMetodo.ItemIndex <> 1) then
+    begin
+      ShowMessage('Este modelo exige transferência térmica com ribbon instalado.');
+      Exit;
+    end;
+  end;
+  if (((FModo = miTermica40Col) and (FModeloCustomConfig.LarguraMM > 58 - 3 * cbBobina.ItemIndex)) or
+      ((FModo = miTermica80Col) and (FModeloCustomConfig.LarguraMM > 80))) then
+  begin
+    ShowMessage('Modelo mais largo que a bobina selecionada. Escolha outro modelo.');
+    Exit;
+  end;
+  if not pnlSaida.Validar then
+    Exit;
+
+  Result:=True;
+end;
+
 procedure TfrmEtiquetasSetoriais.AvancarClick(Sender: TObject);
 var
   I, Marcados: Integer;
 begin
-  if (pcWizard.ActivePageIndex = 0) and not pnlSaida.Validar then
-    Exit;
-
+  if (pcWizard.ActivePageIndex=0) and not ValidarDestino then Exit;
   if pcWizard.ActivePageIndex = 1 then
   begin
     if ModeloUsaCrudLista(FModelo) then
@@ -2120,6 +2313,10 @@ begin
       Fotos[K] := FCaminhoFoto;
     end;
   end;
+  for I:=0 to High(Itens) do
+    for J:=0 to 7 do
+      if Pos('{SEQ}',Itens[I][J])>0 then
+        Itens[I][J] := StringReplace(Itens[I][J],'{SEQ}',IntToStr(Int64(seSequencia.Value)+I),[rfReplaceAll]);
 end;
 
 procedure TfrmEtiquetasSetoriais.AtualizarResumoPrevia;
@@ -2131,12 +2328,25 @@ var
 begin
   MontarLoteImpressao(Itens, Fotos);
   DimensoesPapelSetorial(FModo, FModelo, W, H);
+  if FModeloCustomConfig.Id > 0 then
+  begin
+    W := FModeloCustomConfig.LarguraMM;
+    H := FModeloCustomConfig.AlturaMM;
+  end;
+  if cbTamanhoTubo.Visible and (cbTamanhoTubo.ItemIndex = 1) then
+  begin
+    W := 50;
+    H := 30;
+  end;
   mmoPrevia.Lines.BeginUpdate;
   try
     mmoPrevia.Lines.Clear;
     mmoPrevia.Lines.Add('====================================================================');
     mmoPrevia.Lines.Add('IMPRESSORA : ' + cbModoImpressora.Text);
-    mmoPrevia.Lines.Add('MODELO     : ' + NomesModelosSetoriais[FModelo]);
+    if FModo = miZebraRolo then mmoPrevia.Lines.Add(cbMetodo.Text);
+    if FModo = miTermica40Col then mmoPrevia.Lines.Add(cbBobina.Text);
+    mmoPrevia.Lines.Add('SAÍDA      : ' + pnlSaida.Descricao);
+    mmoPrevia.Lines.Add('MODELO     : ' + cbModeloEtiqueta.Text);
     mmoPrevia.Lines.Add(Format('DIMENSÃO   : %.1f x %.1f mm', [W, H]));
     mmoPrevia.Lines.Add(Format('CÓPIAS/ITEM: %d | TOTAL DE ETIQUETAS: %d', [seCopias.Value, Length(Itens)]));
     mmoPrevia.Lines.Add('====================================================================');
@@ -2229,8 +2439,11 @@ var
       Printer.Canvas.Font.Style := [fsBold]
     else
       Printer.Canvas.Font.Style := [];
-    while (Length(S) > 1) and (Printer.Canvas.TextWidth(S) > MaxWpx) do
-      Delete(S, Length(S), 1);
+    while (Abs(Printer.Canvas.Font.Height) > Max(8, Round(FontPx * 0.6))) and
+      (Printer.Canvas.TextWidth(S) > MaxWpx) do
+      Printer.Canvas.Font.Height := Printer.Canvas.Font.Height + 1;
+    if Printer.Canvas.TextWidth(S) > MaxWpx then
+      raise Exception.CreateFmt('Texto excede a largura do item %d. Revise o modelo.', [I+FPlano.Inicio]);
     if Center then
     begin
       TW := Printer.Canvas.TextWidth(S);
@@ -2332,14 +2545,15 @@ begin
           [FormatFloat('0.#', W), FormatFloat('0.#', PapelHMM),
            FormatFloat('0.#', PxParaMM(FisWpx, XDPI)), FormatFloat('0.#', PxParaMM(FisHpx, YDPI))]);
       {$ENDIF}
-      XBase := -OffXpx;
+      if Result <> '' then raise Exception.Create(Result);
+      XBase := -OffXpx + PX(FPlano.X10 / 10, XDPI);
 
       for I := 0 to High(Itens) do
       begin
         { Uma etiqueta por página: o driver avança exatamente uma etiqueta. }
         if I > 0 then
           Printer.NewPage;
-        YOffset := -OffYpx;
+        YOffset := -OffYpx + PX(FPlano.Y10 / 10, YDPI);
 
         LinhasAtivas := 2;
         for K := 1 to 6 do
@@ -2359,6 +2573,8 @@ begin
         YCurMM := 1.2;
         DrawTextoLinha(Cabecalho, XBase + MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontTitlePx, True, (FModo <> miZebraRolo));
         YCurMM := YCurMM + PassoMM;
+        if YCurMM + PassoMM > MaxTextYMM + 0.6 then
+          raise Exception.CreateFmt('Sem espaço para o campo principal no item %d.',[I+FPlano.Inicio]);
         if YCurMM + PassoMM <= MaxTextYMM + 0.6 then
         begin
           DrawTextoLinha(Itens[I][0], XBase + MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontTitlePx + 2, True, False);
@@ -2366,7 +2582,12 @@ begin
         end;
         for K := 1 to 6 do
         begin
-          if (Trim(Itens[I][K]) <> '') and (YCurMM + PassoMM <= MaxTextYMM + 0.4) then
+          if Trim(Itens[I][K]) <> '' then
+          begin
+            if YCurMM + PassoMM > MaxTextYMM + 0.4 then
+              raise Exception.CreateFmt('Altura insuficiente no item %d. Revise o modelo.', [I+FPlano.Inicio]);
+          end;
+          if Trim(Itens[I][K]) <> '' then
           begin
             DrawTextoLinha(Itens[I][K], XBase + MargXpx, YOffset + PX(YCurMM, YDPI), TextWpx, FontBodyPx, K in [2, 5], False);
             YCurMM := YCurMM + PassoMM;
@@ -2404,58 +2625,264 @@ begin
   end;
 end;
 
-procedure TfrmEtiquetasSetoriais.ImprimirGraficoClick(Sender: TObject);
-var
-  Itens: TCamposSetoriaisArray;
-  Fotos: TStringArray;
-  Dlg: TPrintDialog;
-  Aviso: string;
+procedure TfrmEtiquetasSetoriais.HistoricoClick(Sender:TObject);
 begin
-  MontarLoteImpressao(Itens, Fotos);
-  if Length(Itens) = 0 then Exit;
-  { No Padrão Windows, usa a impressora escolhida no Passo 1 com dimensões exatas em mm. }
-  if pnlSaida.Protocolo = ppNative then
-    pnlSaida.AplicarImpressoraWindows
-  else
-  begin
-    Dlg := TPrintDialog.Create(Self);
-    try
-      if not Dlg.Execute then Exit;
-    finally
-      Dlg.Free;
-    end;
-  end;
   try
-    Aviso := ImprimirLoteWindowsMM(Itens);
-    if Aviso <> '' then
-      MessageDlg('Etiqueta Setorial', Format('%d etiqueta(s) enviada(s) para impressão.', [Length(Itens)]) +
-        sLineBreak + sLineBreak + Aviso, mtWarning, [mbOK], 0)
-    else
-      ShowMessage(Format('%d etiqueta(s) enviada(s) para impressão.', [Length(Itens)]));
+    ExportarHistorico;
   except
-    on E: Exception do
-      MessageDlg('Etiqueta Setorial', E.Message, mtError, [mbOK], 0);
+    on E:Exception do ShowMessage(E.Message);
   end;
 end;
 
-procedure TfrmEtiquetasSetoriais.ImprimirPOSClick(Sender: TObject);
-var
-  Itens: TCamposSetoriaisArray;
-  Fotos: TStringArray;
+procedure TfrmEtiquetasSetoriais.EstadoClick(Sender:TObject);
+var S:string;
 begin
-  if pnlSaida.Protocolo = ppNative then
-  begin
-    ImprimirGraficoClick(Sender);
-    Exit;
-  end;
-  MontarLoteImpressao(Itens, Fotos);
-  if Length(Itens) = 0 then Exit;
+  if pnlSaida.Protocolo=ppNative then ConsultarFila(pnlSaida.ImpressoraWindows,S)
+  else if pnlSaida.Validar then S:='Parâmetros válidos. A saída direta não fornece estado de sensores pelo driver.'
+  else Exit;
+  ShowMessage(pnlSaida.Descricao+sLineBreak+S);
+end;
+
+procedure TfrmEtiquetasSetoriais.FilaClick(Sender:TObject);
+var D:TForm; L:TListBox; Arq:TStringList; R:TSearchRec; J:TJSONObject;
+    N,Info:string; Acao:Integer; Guarda:TFileStream;
+begin
+  if FEnviando then Exit;
+  Arq:=TStringList.Create;
+  D:=TForm.CreateNew(Self);
   try
-    ImprimirLotePOS(FModelo, FModo, Itens);
-  except
-    on E: Exception do
-      MessageDlg('Etiqueta Setorial', E.Message, mtError, [mbOK], 0);
+    D.Caption:='Fila local • selecione o mesmo modelo e destino no passo 1';
+    D.Position:=poScreenCenter;
+    D.ClientWidth:=810;
+    D.ClientHeight:=355;
+    L:=TListBox.Create(D);
+    L.Parent:=D;
+    L.SetBounds(12,12,786,278);
+    L.ScrollWidth:=1800;
+    if FindFirst(PastaFila+'*.lote',faAnyFile,R)=0 then
+    try
+      repeat
+        N:=PastaFila+R.Name;
+        try
+          J:=Recuperar(N);
+          try
+            Info:=J.Strings['titulo']+' | '+J.Strings['destino']+
+              Format(' | %d a %d',[J.Integers['prox'],J.Integers['fim']]);
+            if J.Integers['incerto']>0 then Info:=Info+' | conferir fila';
+          finally J.Free end;
+        except Info:='Falha de leitura. Confira a conta do Windows.' end;
+        Arq.Add(N);
+        L.Items.Add(Copy(R.Name,1,15)+' | '+Info);
+      until FindNext(R)<>0;
+    finally FindClose(R) end;
+    if Arq.Count=0 then begin ShowMessage('Nenhum lote pendente.');Exit end;
+    L.ItemIndex:=0;
+    with TButton.Create(D) do begin Parent:=D;SetBounds(12,303,180,32);Caption:='Retomar';ModalResult:=mrOK end;
+    with TButton.Create(D) do begin Parent:=D;SetBounds(204,303,180,32);Caption:='Descartar pendência';ModalResult:=mrIgnore end;
+    with TButton.Create(D) do begin Parent:=D;SetBounds(615,303,180,32);Caption:='Fechar';Cancel:=True;ModalResult:=mrCancel end;
+    Acao:=D.ShowModal;
+    if L.ItemIndex<0 then Exit;
+    N:=Arq[L.ItemIndex];
+    if Acao=mrOK then
+    begin
+      if ValidarDestino then ExecutarLote(N);
+    end
+    else if (Acao=mrIgnore) and (MessageDlg('Descartar somente a cópia local? Trabalhos da impressora não serão cancelados.',
+      mtConfirmation,[mbYes,mbNo],0)=mrYes) then
+    begin
+      try
+        Guarda:=TFileStream.Create(N+'.lock',fmCreate or fmShareExclusive);
+        try
+          if not SysUtils.DeleteFile(N) then ShowMessage('Não foi possível apagar o arquivo local.');
+        finally Guarda.Free; SysUtils.DeleteFile(N+'.lock') end;
+      except on E:Exception do ShowMessage('Lote em uso ou indisponível.') end;
+    end;
+  finally D.Free; Arq.Free end;
+end;
+
+procedure TfrmEtiquetasSetoriais.ExecutarLote(const Retomar:string);
+var
+  Itens, Parte: TCamposSetoriaisArray;
+  Fotos: TStringArray;
+  A, B, I, Enviados: Integer;
+  W,H: Double;
+  TemFoto: Boolean;
+  J:TJSONObject;
+  Rows,Row:TJSONArray;
+  K,Base,Escolha:Integer;
+  Nome,Estado,Perfil:string;
+  Lock:TFileStream;
+begin
+  if FEnviando then Exit;
+  FEnviando := True;
+  Lock:=nil;
+  J:=nil;
+  Nome:='';
+  try
+    try
+      Perfil:=Format('%d/%d/%d/%d/%d/%d/%d/%s/%s/%s/%d/%d/%d/%d/%d',
+        [Ord(FModo),Ord(FModelo),FModeloCustomConfig.Id,IfThen(FModo=miZebraRolo,cbMetodo.ItemIndex,0),
+         IfThen(FModo=miTermica40Col,cbBobina.ItemIndex,0),cbTamanhoTubo.ItemIndex,Ord(pnlSaida.Protocolo),
+         FModeloCustomConfig.Codigo,FModeloCustomConfig.Cabecalho,pnlSaida.Descricao,
+         Round(FModeloCustomConfig.LarguraMM*100),Round(FModeloCustomConfig.AlturaMM*100),
+         Round(FModeloCustomConfig.MargemEntreEtiquetasMM*100),Ord(FModeloCustomConfig.TipoMargem),
+         Ord(FModeloCustomConfig.ModoPicote)]);
+      Perfil:=Perfil+'/'+IntToStr(Ord(FModeloCustomConfig.DeteccaoFimEtiqueta));
+      if Retomar='' then
+      begin
+      MontarLoteImpressao(Itens,Fotos);
+      if Length(Itens)>1000000 then raise Exception.Create('Divida a impressão em lotes menores.');
+      if Length(Itens)=0 then Exit;
+      DimensoesPapelSetorial(FModo,FModelo,W,H);
+      if FModeloCustomConfig.Id>0 then
+        H := FModeloCustomConfig.AlturaMM + FModeloCustomConfig.MargemEntreEtiquetasMM;
+      if (FModelo=msLabTuboColeta) and (cbTamanhoTubo.ItemIndex=1) then H:=33;
+      if not ConfirmarLote(pnlSaida.Descricao,pnlSaida.Protocolo,Length(Itens),H,
+        (FModo=miZebraRolo) and (cbMetodo.ItemIndex=1),FPlano) then Exit;
+      Base:=FPlano.Inicio;
+      J:=TJSONObject.Create;
+      J.Add('perfil',Perfil);
+      J.Add('titulo',cbModeloEtiqueta.Text);
+      J.Add('destino',pnlSaida.Descricao);
+      J.Add('base',Base); J.Add('prox',Base); J.Add('fim',FPlano.Fim);
+      J.Add('bloco',FPlano.Bloco); J.Add('dpi',FPlano.DPI);
+      J.Add('x',FPlano.X10); J.Add('y',FPlano.Y10); J.Add('incerto',0);
+      J.Add('pb',chkFotoPB.Checked);
+      Rows:=TJSONArray.Create;
+      J.Add('dados',Rows);
+      for I:=Base-1 to FPlano.Fim-1 do
+      begin
+        Row:=TJSONArray.Create;
+        Rows.Add(Row);
+        for K:=0 to 7 do Row.Add(Itens[I][K]);
+        Row.Add(Fotos[I]);
+      end;
+      {$ifdef windows}Nome:=NovoArquivo;{$endif}
+      end
+      else
+      begin
+        Nome:=Retomar;
+        Lock:=TFileStream.Create(Nome+'.lock',fmCreate or fmShareExclusive);
+        J:=Recuperar(Nome);
+        if J.Strings['perfil']<>Perfil then
+          raise Exception.Create('Escolha o modelo, método, mídia e saída originais. Se o cadastro mudou, refaça o lote.');
+        Base:=J.Integers['base'];
+        FPlano.Inicio:=J.Integers['prox']; FPlano.Fim:=J.Integers['fim'];
+        FPlano.Bloco:=J.Integers['bloco']; FPlano.DPI:=J.Integers['dpi'];
+        FPlano.X10:=J.Integers['x']; FPlano.Y10:=J.Integers['y'];
+        Rows:=J.Arrays['dados'];
+        if (Base<1) or (FPlano.Inicio<Base) or (FPlano.Fim>1000000) or
+           (FPlano.Fim-Base+1<>Rows.Count) or (FPlano.Bloco<1) then
+          raise Exception.Create('Intervalo da fila inválido.');
+        if FPlano.Inicio>FPlano.Fim then
+          raise Exception.Create('Lote já enviado. Descarte a pendência local.');
+        if J.Integers['incerto']>0 then
+        begin
+          Escolha:=MessageDlg('Confira a saída antes de continuar',
+            Format('O bloco %d a %d pode ter saído parcialmente. Sim = reenviar o bloco. Não = marcar o bloco como enviado. Cancelar = não alterar.',
+              [FPlano.Inicio,J.Integers['incerto']]),mtWarning,[mbYes,mbNo,mbCancel],0);
+          if not (Escolha in [mrYes,mrNo]) then Exit;
+          if Escolha=mrNo then
+          begin
+            FPlano.Inicio:=J.Integers['incerto']+1;
+            J.Integers['prox']:=FPlano.Inicio;
+            J.Integers['incerto']:=0;
+            if Assigned(Lock) then Persistir(Nome,J);
+            if FPlano.Inicio>FPlano.Fim then begin SysUtils.DeleteFile(Nome);Exit end;
+          end;
+        end;
+        if MessageDlg(Format('Retomar os itens %d a %d em %s?',[FPlano.Inicio,FPlano.Fim,pnlSaida.Descricao]),
+          mtConfirmation,[mbYes,mbNo],0)<>mrYes then Exit;
+        SetLength(Itens,FPlano.Fim);
+        SetLength(Fotos,FPlano.Fim);
+        for I:=Base to FPlano.Fim do
+        begin
+          Row:=Rows.Arrays[I-Base];
+          for K:=0 to 7 do Itens[I-1][K]:=Row.Strings[K];
+          Fotos[I-1]:=Row.Strings[8];
+        end;
+        chkFotoPB.Checked:=J.Booleans['pb'];
+      end;
+      TemFoto := False;
+      for I:=FPlano.Inicio-1 to FPlano.Fim-1 do
+      begin
+        if Trim(Itens[I][0])='' then raise Exception.CreateFmt('Primeiro campo vazio no item %d.',[I+1]);
+        if (FModelo in [msCrachaFuncionario,msCrachaVisitanteHosp]) and (Fotos[I]<>'') then
+        begin
+          TemFoto := True;
+          if not FileExists(Fotos[I]) then raise Exception.CreateFmt('Foto ausente no item %d.',[I+1]);
+        end;
+      end;
+      if TemFoto and (pnlSaida.Protocolo<>ppNative) then
+        raise Exception.Create('Use o driver Windows para crachá com foto.');
+      if TemFoto and ((FPlano.X10<>0) or (FPlano.Y10<>0)) then
+        raise Exception.Create('Para o relatório com foto, zere os ajustes X e Y e calibre pelo driver.');
+      if Retomar='' then
+      begin
+        {$ifdef windows}
+        Lock:=TFileStream.Create(Nome+'.lock',fmCreate or fmShareExclusive);
+        if Assigned(Lock) then Persistir(Nome,J);
+        {$endif}
+      end;
+      A := FPlano.Inicio;
+      Enviados := 0;
+      while A<=FPlano.Fim do
+      begin
+        B := A + Min(FPlano.Bloco,FPlano.Fim-A+1)-1;
+        if (Enviados>0) and (MessageDlg('Lote pausado',
+          Format('%d enviado(s). Continuar do item %d ao %d?',[Enviados,A,B]),
+          mtConfirmation,[mbYes,mbNo],0)<>mrYes) then Exit;
+        if (pnlSaida.Protocolo=ppNative) and not pnlSaida.AplicarImpressoraWindows then
+          raise Exception.Create('Impressora indisponível. Confira a fila selecionada.');
+        {$ifdef windows}
+        if (pnlSaida.Protocolo=ppNative) and not ConsultarFila(pnlSaida.ImpressoraWindows,Estado) then
+          raise Exception.Create('Envio suspenso. '+Estado+'. Lote disponível no passo 1.');
+        {$endif}
+        Parte := Copy(Itens,A-1,B-A+1);
+        J.Integers['incerto']:=B;
+        if Assigned(Lock) then Persistir(Nome,J);
+        FPlano.Inicio := A;
+        try
+          if pnlSaida.Protocolo<>ppNative then ImprimirLotePOS(FModelo,FModo,Parte)
+          else if TemFoto then
+          begin
+            for I:=A-1 to B-1 do ImprimirItemGrafico(FModelo,Itens[I],Fotos[I],False);
+          end
+          else ImprimirLoteWindowsMM(Parte);
+        except
+          on E:Exception do
+          begin
+            RegistrarBloco(A,B,pnlSaida.Protocolo,False);
+            raise Exception.CreateFmt('Bloco %d a %d interrompido. Confira a fila antes de repetir. %s',[A,B,E.Message]);
+          end;
+        end;
+        J.Integers['prox']:=B+1;
+        J.Integers['incerto']:=0;
+        if Assigned(Lock) then Persistir(Nome,J);
+        RegistrarBloco(A,B,pnlSaida.Protocolo,True);
+        Inc(Enviados,Length(Parte));
+        A := B+1;
+      end;
+      if Assigned(Lock) and not SysUtils.DeleteFile(Nome) then ShowMessage('Lote enviado. Remova a cópia local pela fila.');
+      ShowMessage(Format('%d etiqueta(s) enviada(s).',[Enviados]));
+    except
+      on E:Exception do MessageDlg('Impressão',E.Message,mtError,[mbOK],0);
+    end;
+  finally
+    J.Free;
+    if Assigned(Lock) then begin Lock.Free; SysUtils.DeleteFile(Nome+'.lock') end;
+    FEnviando := False;
   end;
+end;
+
+procedure TfrmEtiquetasSetoriais.ImprimirGraficoClick(Sender: TObject);
+begin
+  ExecutarLote;
+end;
+
+procedure TfrmEtiquetasSetoriais.ImprimirPOSClick(Sender: TObject);
+begin
+  ExecutarLote;
 end;
 
 end.

@@ -52,6 +52,7 @@ type
     FIAImageModel: string;
     FIAImageEndpoint: string;
     FIAImageToken: string;
+    FTokenBloqueado: string;
     FIAImageWidth: integer;
     FIAImageHeight: integer;
     FIAImageQuality: string;
@@ -105,6 +106,8 @@ function EhBancoPadraoIdioma(const ACaminho: string): Boolean;
 function IdiomaInstaladorPadrao: string;
 
 implementation
+uses aiimagemodelcatalog, filalocal;
+
 
 function IdiomaInstaladorPadrao: string;
 var
@@ -224,7 +227,7 @@ begin
   FLabBaudRate := 9600;
   FIdioma := IdiomaInstaladorPadrao;
   FIAImageProvider := 'OpenAI';
-  FIAImageModel := 'gpt-image-1-mini';
+  FIAImageModel := GetAIImageDefaultModel('OpenAI');
   FIAImageEndpoint := 'https://api.openai.com/v1/images/generations';
   FIAImageToken := '';
   FIAImageWidth := 1024;
@@ -371,7 +374,15 @@ begin
   end;
 
   if BuscaChave(arquivo, 'IAIMG_TOKEN:', posicao) then
-    FIAImageToken := Trim(RetiraInfo(arquivo.Strings[posicao]));
+  begin
+    FTokenBloqueado := Trim(RetiraInfo(arquivo.Strings[posicao]));
+    try
+      FIAImageToken := AbrirProtegido(FTokenBloqueado);
+      FTokenBloqueado := '';
+    except
+      on E:Exception do FIAImageToken := '';
+    end;
+  end;
 
   if BuscaChave(arquivo, 'IAIMG_WIDTH:', posicao) then
     FIAImageWidth := StrToIntDef(RetiraInfo(arquivo.Strings[posicao]), FIAImageWidth);
@@ -444,7 +455,17 @@ begin
   arquivo.Append('IAIMG_PROVIDER:' + FIAImageProvider);
   arquivo.Append('IAIMG_MODEL:' + FIAImageModel);
   arquivo.Append('IAIMG_URL:' + FIAImageEndpoint);
-  arquivo.Append('IAIMG_TOKEN:' + FIAImageToken);
+  if (FTokenBloqueado<>'') and (FIAImageToken='') then
+    arquivo.Append('IAIMG_TOKEN:' + FTokenBloqueado)
+  else
+  begin
+    {$ifdef windows}
+    arquivo.Append('IAIMG_TOKEN:' + Proteger(FIAImageToken));
+    {$else}
+    arquivo.Append('IAIMG_TOKEN:' + FIAImageToken);
+    {$endif}
+    FTokenBloqueado:='';
+  end;
   arquivo.Append('IAIMG_WIDTH:' + IntToStr(FIAImageWidth));
   arquivo.Append('IAIMG_HEIGHT:' + IntToStr(FIAImageHeight));
   arquivo.Append('IAIMG_QUALITY:' + FIAImageQuality);

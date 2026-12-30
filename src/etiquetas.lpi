@@ -290,7 +290,7 @@
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir);..\..\CHATGPT\pacote\AI Output;..\..\CHATGPT\pacote\AI Input\AISerial;..\..\CHATGPT\pacote\AI Image;..\..\CHATGPT\pacote\AI"/>
-      <OtherUnitFiles Value="..\..\CHATGPT\pacote\AI Output;..\..\CHATGPT\pacote\AI Input\AISerial;..\..\CHATGPT\pacote\AI Image;..\..\CHATGPT\pacote\AI"/>
+      <OtherUnitFiles Value="..\..\CHATGPT\pacote\AI Output;..\..\CHATGPT\pacote\AI Input\AISerial;..\..\CHATGPT\pacote\AI Image;..\..\CHATGPT\pacote\AI;..\..\CHATGPT\pacote\AI Hardware;..\..\CHATGPT\pacote\AI Voice;..\..\CHATGPT\pacote\AI Video"/>
       <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
     <Linking>

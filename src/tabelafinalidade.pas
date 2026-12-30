@@ -79,6 +79,7 @@ procedure ImportarCSVTabela(Conn: TZConnection; const Spec: TTabelaFinalidade;
   const CaminhoCSV: string; out Importados, Erros: Integer);
 
 implementation
+uses leitorxlsx;
 
 var
   GRegistroTabelas: TTabelasFinalidade;
@@ -1129,14 +1130,27 @@ begin
 
   Arquivo := TStringList.Create;
   try
-    Arquivo.LoadFromFile(CaminhoCSV);
+    if SameText(ExtractFileExt(CaminhoCSV),'.xlsx') then
+    begin
+      LerXLSX(CaminhoCSV,Arquivo,Length(Spec.Campos));
+      if Arquivo.Count=0 then raise Exception.Create('Planilha vazia.');
+      Cols:=ParseLinhaCSV(Arquivo[0],';');
+      if Length(Cols)<>Length(Spec.Campos) then
+        raise Exception.Create('Use o cabeçalho completo do modelo CSV.');
+      for J:=0 to High(Cols) do
+        if not SameText(Trim(Cols[J]),Spec.Campos[J].Coluna) and
+           not SameText(Trim(Cols[J]),Spec.Campos[J].Rotulo) then
+          raise Exception.Create('Coluna esperada: '+Spec.Campos[J].Coluna);
+    end
+    else Arquivo.LoadFromFile(CaminhoCSV);
     if Arquivo.Count = 0 then
       Exit;
 
     LinhaTxt := Arquivo[0];
     if Copy(LinhaTxt, 1, 3) = #$EF#$BB#$BF then
       Delete(LinhaTxt, 1, 3);
-    Delim := DetectarDelimitadorCSV(LinhaTxt);
+    if SameText(ExtractFileExt(CaminhoCSV),'.xlsx') then Delim:=';'
+    else Delim := DetectarDelimitadorCSV(LinhaTxt);
 
     EmTransacao := not Conn.InTransaction;
     if EmTransacao then

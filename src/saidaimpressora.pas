@@ -21,6 +21,14 @@ uses
   aiposprinter, imp_generico, aiserial, uIdioma;
 
 type
+  {$if declared(piUsb) and declared(TUsbPrinterPortArray)}
+  {$define POS_USB}
+  {$else}
+  TUsbPrinterPortArray = array of record
+    Port, Description, HardwareId: string;
+    Connected: Boolean;
+  end;
+  {$endif}
   TArrayProtocolos = array of TPrinterProtocol;
 
   { TPainelSaidaImpressora }
@@ -100,7 +108,7 @@ uses
   {$IFDEF MSWINDOWS}
   Registry,
   {$ENDIF}
-  StrUtils;
+  StrUtils, ailistprinters;
 
 const
   ALTURA_LABEL = 18;
@@ -170,7 +178,9 @@ begin
   cbConexao.Width := 150;
   cbConexao.Items.Add('Serial (porta COM)');    // piSerial
   cbConexao.Items.Add('Rede TCP/IP');           // piEthernet
+  {$IFDEF POS_USB}
   cbConexao.Items.Add('USB');                   // piUsb
+  {$ENDIF}
   cbConexao.ItemIndex := 0;
   cbConexao.OnChange := @CamposChange;
 
@@ -277,15 +287,24 @@ end;
 
 procedure TPainelSaidaImpressora.CarregarImpressorasWindows;
 var
-  Padrao: Integer;
+  Anterior: string;
+  Lista: TAIListPrinters;
 begin
+  Anterior := GetImpressoraWindows;
   cbImpressora.Items.Clear;
-  Padrao := -1;
-  TAIPOSPrinter.ListInstalledPrinters(cbImpressora.Items);
-  Padrao := cbImpressora.Items.IndexOf(TAIPOSPrinter.DefaultPrinterName);
-  if (Padrao < 0) or (Padrao >= cbImpressora.Items.Count) then
-    Padrao := Ord(cbImpressora.Items.Count > 0) - 1;
-  cbImpressora.ItemIndex := Padrao;
+  try
+    Lista := TAIListPrinters.Create(nil);
+    try
+      cbImpressora.Items.Assign(Lista.Printers);
+      if Anterior = '' then Anterior := Lista.DefaultPrinter;
+      cbImpressora.ItemIndex := cbImpressora.Items.IndexOf(Anterior);
+    finally
+      Lista.Free;
+    end;
+  except
+    on E: Exception do
+      MessageDlg('Impressoras', E.Message, mtWarning, [mbOK], 0);
+  end;
 end;
 
 procedure TPainelSaidaImpressora.CarregarPortasUsb;
@@ -295,7 +314,9 @@ var
 begin
   Anterior := GetPortaUsb;
   try
+  {$IFDEF POS_USB}
     FPortasUsb := TAIPOSPrinter.EnumUsbPrinterPorts;
+  {$ENDIF}
   except
     FPortasUsb := nil;
   end;
@@ -413,17 +434,28 @@ end;
 
 procedure TPainelSaidaImpressora.AtualizarPortasClick(Sender: TObject);
 begin
+  if GetProtocolo = ppNative then
+  begin
+    Printer.Refresh;
+    CarregarImpressorasWindows;
+    CamposChange(Sender);
+    Exit;
+  end;
   CarregarPortasSeriais;
   CarregarPortasUsb;
+  {$IFDEF POS_USB}
   if (GetConexao = piUsb) and (cbPortaUsb.Items.Count = 0) then
     MessageDlg('Configuração de saída',
       'Nenhuma impressora USB foi encontrada.' + sLineBreak +
       'Conecte o cabo USB, ligue a impressora e clique em "Atualizar" novamente.',
       mtInformation, [mbOK], 0)
   else if (GetConexao = piSerial) and (cbPortaSerial.Items.Count = 0) then
+  {$ELSE}
+  if (GetConexao = piSerial) and (cbPortaSerial.Items.Count = 0) then
+  {$ENDIF}
     MessageDlg('Configuração de saída',
       'Nenhuma porta serial (COM) foi encontrada neste computador.' + sLineBreak +
-      'Se a impressora é USB, escolha a conexão "USB".',
+      'Para USB, selecione o driver Windows ou USB direto se disponível.',
       mtInformation, [mbOK], 0);
   if Assigned(FOnChange) then
     FOnChange(Self);
@@ -468,7 +500,9 @@ function TPainelSaidaImpressora.GetConexao: TPrinterInterface;
 begin
   case cbConexao.ItemIndex of
     1: Result := piEthernet;
+  {$IFDEF POS_USB}
     2: Result := piUsb;
+  {$ENDIF}
   else
     Result := piSerial;
   end;
@@ -541,7 +575,10 @@ begin
     Posicionar(lblProtocolo, cbProtocolo, X);
     Nativo := GetProtocolo = ppNative;
     if Nativo then
-      Posicionar(lblImpressora, cbImpressora, X)
+    begin
+      Posicionar(lblImpressora, cbImpressora, X);
+      PosicionarBotaoAtualizar(X);
+    end
     else
     begin
       Posicionar(lblConexao, cbConexao, X);
@@ -551,11 +588,13 @@ begin
         PosicionarBotaoAtualizar(X);
         Posicionar(lblVelocidade, cbVelocidade, X);
       end
+  {$IFDEF POS_USB}
       else if GetConexao = piUsb then
       begin
         Posicionar(lblPortaUsb, cbPortaUsb, X);
         PosicionarBotaoAtualizar(X);
       end
+  {$ENDIF}
       else
       begin
         Posicionar(lblHost, edHost, X);
@@ -597,6 +636,7 @@ begin
     { Porta USB digitada no campo serial: leva o usuário para a conexão USB. }
     if Copy(P, 1, 3) = 'USB' then
     begin
+  {$IFDEF POS_USB}
       CarregarPortasUsb;
       for I := 0 to High(FPortasUsb) do
         if SameText(FPortasUsb[I].Port, P) then
@@ -607,6 +647,9 @@ begin
         FOnChange(Self);
       Exit(Falha('"' + P + '" é uma porta USB, não serial.' + sLineBreak +
         'A conexão foi trocada para "USB". Confira a porta e tente de novo.', cbPortaUsb));
+  {$ELSE}
+      Exit(Falha('Use o driver Windows para USB nesta versão da biblioteca.', cbProtocolo));
+  {$ENDIF}
     end;
     if P = '' then
       Exit(Falha('Nenhuma porta serial selecionada.' + sLineBreak +
@@ -620,6 +663,7 @@ begin
         IfThen(cbPortaSerial.Items.Count > 0, cbPortaSerial.Items.CommaText, 'nenhuma') + '.',
         cbPortaSerial));
   end
+  {$IFDEF POS_USB}
   else if GetConexao = piUsb then
   begin
     if cbPortaUsb.Items.Count = 0 then
@@ -631,6 +675,7 @@ begin
       Exit(Falha('A impressora da porta ' + GetPortaUsb + ' está desconectada.' + sLineBreak +
         'Verifique o cabo USB e se ela está ligada, depois clique em "Atualizar".', cbPortaUsb));
   end
+  {$ENDIF}
   else
   begin
     if GetHost = '' then
@@ -641,12 +686,15 @@ begin
 end;
 
 function TPainelSaidaImpressora.AplicarImpressoraWindows: Boolean;
+var Idx: Integer;
 begin
   Result := False;
   if cbImpressora.ItemIndex < 0 then Exit;
   try
-    Printer.PrinterIndex := Printer.Printers.IndexOf(GetImpressoraWindows);
-    Result := Printer.PrinterIndex >= 0;
+    Idx := Printer.Printers.IndexOf(GetImpressoraWindows);
+    if Idx < 0 then Exit;
+    Printer.PrinterIndex := Idx;
+    Result := (Printer.PrinterIndex = Idx) and SameText(Printer.Printers[Idx], GetImpressoraWindows);
   except
     Result := False;
   end;
@@ -667,8 +715,10 @@ begin
     APos.DeviceName := TAISerialModem.NormalizeDeviceName(GetPortaSerial);
     APos.SerialBaud := GetVelocidade;
   end
+  {$IFDEF POS_USB}
   else if GetConexao = piUsb then
     APos.DeviceName := GetPortaUsb
+  {$ENDIF}
   else
   begin
     APos.Host := GetHost;
@@ -683,8 +733,10 @@ begin
     Result := Result + ' · ' + GetImpressoraWindows
   else if GetConexao = piSerial then
     Result := Result + Format(' · serial %s a %d baud', [GetPortaSerial, GetVelocidade])
+  {$IFDEF POS_USB}
   else if GetConexao = piUsb then
     Result := Result + ' · USB ' + GetPortaUsb
+  {$ENDIF}
   else
     Result := Result + Format(' · rede %s:%d', [GetHost, GetPortaTcp]);
 end;

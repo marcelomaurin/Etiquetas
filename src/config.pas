@@ -70,11 +70,14 @@ type
     FchkIAMostrarToken: TCheckBox;
     FbtnIAValidar: TButton;
     FlblIAInfo: TLabel;
-    FUltimaUrlCatalogo: string;
+    FUltimaUrlCatalogo, FProvedorAtual: string;
+    FModelosSessao, FUrlsSessao, FChavesSessao: array[TAIImageProviderKind] of string;
     // Controles da aba Modelos de Etiquetas
     FtsModelos: TTabSheet;
     FbtnAbrirEditorModelos: TButton;
     FlblInfoModelos: TLabel;
+    procedure TesteConexaoClick(Sender:TObject);
+    procedure CatalogoClick(Sender: TObject);
     procedure GarantirAbaModelos;
     procedure btnAbrirEditorModelosClick(Sender: TObject);
     procedure GarantirControleIdioma;
@@ -106,7 +109,7 @@ var
 
 implementation
 
-uses dmbase;
+uses dmbase, conexaoia, aillmmodelcatalog, aisoundmodelcatalog, aivideomodelcatalog;
 
 {$R *.lfm}
 
@@ -305,7 +308,21 @@ begin
   FcbIAProvedor.Width := 220;
   FcbIAProvedor.OnChange := @cbIAProvedorChange;
   GetAIImageProviders(FcbIAProvedor.Items);
+  with TButton.Create(Self) do
+  begin
+    Parent := FtsIAImagem;
+    SetBounds(182, 214, 182, 26);
+    Caption := 'Catálogo de provedores';
+    OnClick := @CatalogoClick;
+  end;
 
+  with TButton.Create(Self) do
+  begin
+    Parent:=FtsIAImagem;
+    SetBounds(366,214,126,26);
+    Caption:='Testar conexão';
+    OnClick:=@TesteConexaoClick;
+  end;
   FlblIAQualidade := TLabel.Create(Self);
   FlblIAQualidade.Parent := FtsIAImagem;
   FlblIAQualidade.Left := 244;
@@ -425,6 +442,64 @@ begin
   FlblIAInfo.Height := 46;
 end;
 
+procedure Tfrmconfig.TesteConexaoClick(Sender:TObject);
+var K:TAIImageProviderKind; S:string;
+begin
+  K:=TAIImageProviderFactory.KindFromName(FcbIAProvedor.Text);
+  if not SameText(AIImageProviderKindName(K),FcbIAProvedor.Text) then
+  begin ShowMessage('Escolha um provedor reconhecido.');Exit end;
+  Screen.Cursor:=crHourGlass;
+  try
+    S:=TestarIA(K,FedIAUrl.Text,Trim(FedIAToken.Text));
+  finally Screen.Cursor:=crDefault end;
+  ShowMessage(S);
+end;
+
+procedure Tfrmconfig.CatalogoClick(Sender: TObject);
+var D: TForm; L: TListBox; P, M: TStringList; I, J: Integer; Grupo: string;
+begin
+  D := TForm.CreateNew(Self);
+  P := TStringList.Create;
+  M := TStringList.Create;
+  try
+    D.Caption := 'Catálogo CHATGPT • modelos sugeridos por componente';
+    D.Position := poScreenCenter;
+    D.SetBounds(0,0,690,490);
+    L := TListBox.Create(D);
+    L.Parent := D;
+    L.Align := alClient;
+    L.ScrollWidth := 1200;
+    for I := 0 to 3 do
+    begin
+      case I of
+        0: begin Grupo := 'Imagem'; GetAIImageProviders(P); end;
+        1: begin Grupo := 'Texto'; GetAILLMProviders(P); end;
+        2: begin Grupo := 'Voz e áudio'; GetAISoundProviders(P); end;
+        3: begin Grupo := 'Vídeo'; GetAIVideoProviders(P); end;
+      end;
+      P.Sort;
+      L.Items.Add(Format('%s (%d)',[Grupo,P.Count]));
+      for J := 0 to P.Count-1 do
+      begin
+        case I of
+          0: GetAIImageModelsForProvider(P[J],M);
+          1: GetAILLMModelsForProvider(P[J],M);
+          2: GetAISoundModelsForProvider(P[J],M);
+          3: GetAIVideoModelsForProvider(P[J],M);
+        end;
+        L.Items.Add('    ' + P[J] + '   •   ' + IntToStr(M.Count) + ' modelo(s)');
+        L.Items.AddStrings(M);
+      end;
+      L.Items.Add('');
+    end;
+    D.ShowModal;
+  finally
+    M.Free;
+    P.Free;
+    D.Free;
+  end;
+end;
+
 function Tfrmconfig.ObterUrlPadrao(const AProvedor, AModelo: string): string;
 var
   Info: TAIImageModelInfo;
@@ -463,6 +538,7 @@ begin
     else
       Flags := Tr('Servidor local / sem API Key obrigatória');
 
+    if Info.IsLegacy then Flags := 'Legado • ' + Flags;
     if Info.RunsOnCPUWithoutGPU then
       Flags := Flags + ' | CPU OK';
 
@@ -484,7 +560,7 @@ begin
   if not Assigned(FcbIAModelo) then
     Exit;
 
-  GetAIImageModelsForProvider(AProvedor, FcbIAModelo.Items, True);
+  GetAIImageModelsForProvider(AProvedor, FcbIAModelo.Items, False);
 
   AlvoModelo := Trim(AModeloPreferido);
   if AlvoModelo = '' then
@@ -512,17 +588,33 @@ end;
 procedure Tfrmconfig.CarregarConfigIAImagem;
 var
   Idx, W, H: Integer;
+  K: TAIImageProviderKind;
   Provedor, DimTxt: string;
 begin
   GarantirAbaIAImagem;
 
+  for K:=Low(TAIImageProviderKind) to High(TAIImageProviderKind) do
+  begin
+    FChavesSessao[K] := '';
+    FUrlsSessao[K] := '';
+    FModelosSessao[K] := '';
+  end;
+  GetAIImageProviders(FcbIAProvedor.Items);
   Provedor := Trim(FSetMain.IAImageProvider);
   if Provedor = '' then
     Provedor := 'OpenAI';
 
   Idx := FcbIAProvedor.Items.IndexOf(Provedor);
   if Idx < 0 then
-    Idx := 0;
+  begin
+    if SameText(Provedor, 'BFL') or SameText(Provedor,'Black Forest Labs') then
+      Idx := FcbIAProvedor.Items.IndexOf('BlackForestLabs')
+    else if SameText(Provedor, 'Forge') or SameText(Provedor,'A1111') then
+      Idx := FcbIAProvedor.Items.IndexOf('Automatic1111')
+    else
+      Idx := FcbIAProvedor.Items.Add(Provedor);
+  end;
+  FProvedorAtual := FcbIAProvedor.Items[Idx];
   if (Idx >= 0) and (Idx < FcbIAProvedor.Items.Count) then
     FcbIAProvedor.ItemIndex := Idx;
 
@@ -534,7 +626,10 @@ begin
 
   PopularModelosPorProvedor(FcbIAProvedor.Text, FSetMain.IAImageModel, False);
 
+  if SameText(FedIAUrl.Text,'https://api.bfl.ml/v1/flux-pro-1.1') and
+     SameText(FProvedorAtual,'BlackForestLabs') then FedIAUrl.Text := FUltimaUrlCatalogo;
   FedIAToken.Text := FSetMain.IAImageToken;
+  FchkIAMostrarToken.Checked := False;
   if FSetMain.IAImageQuality <> '' then
     FcbIAQualidade.Text := FSetMain.IAImageQuality
   else
@@ -569,9 +664,33 @@ begin
 end;
 
 procedure Tfrmconfig.cbIAProvedorChange(Sender: TObject);
+var K: TAIImageProviderKind;
 begin
-  if Assigned(FcbIAProvedor) then
-    PopularModelosPorProvedor(FcbIAProvedor.Text, '', True);
+  if not Assigned(FedIAToken) or SameText(FProvedorAtual,FcbIAProvedor.Text) then Exit;
+  K := TAIImageProviderFactory.KindFromName(FProvedorAtual);
+  if SameText(AIImageProviderKindName(K), FProvedorAtual) then
+  begin
+    FChavesSessao[K] := FedIAToken.Text;
+    FUrlsSessao[K] := FedIAUrl.Text;
+    FModelosSessao[K] := FcbIAModelo.Text;
+  end;
+  FProvedorAtual := FcbIAProvedor.Text;
+  K := TAIImageProviderFactory.KindFromName(FProvedorAtual);
+  FchkIAMostrarToken.Checked := False;
+  FedIAToken.Clear;
+  FedIAUrl.Clear;
+  if SameText(AIImageProviderKindName(K), FProvedorAtual) then
+  begin
+    PopularModelosPorProvedor(FProvedorAtual, FModelosSessao[K], True);
+    if FUrlsSessao[K] <> '' then FedIAUrl.Text := FUrlsSessao[K];
+    FedIAToken.Text := FChavesSessao[K];
+  end
+  else
+  begin
+    PopularModelosPorProvedor(FProvedorAtual, FSetMain.IAImageModel, False);
+    FedIAUrl.Text := FSetMain.IAImageEndpoint;
+    FedIAToken.Text := FSetMain.IAImageToken;
+  end;
 end;
 
 procedure Tfrmconfig.cbIAModeloChange(Sender: TObject);
@@ -624,6 +743,11 @@ begin
   Img := TAIUnifiedImage.Create(nil);
   try
     Img.ProviderKind := TAIImageProviderFactory.KindFromName(FcbIAProvedor.Text);
+    if not SameText(AIImageProviderKindName(Img.ProviderKind), FcbIAProvedor.Text) then
+    begin
+      ShowMessage('Provedor antigo ou desconhecido. Escolha um provedor disponível.');
+      Exit;
+    end;
     Img.Model := Trim(FcbIAModelo.Text);
     Img.Endpoint := Trim(FedIAUrl.Text);
     Img.Token := Trim(FedIAToken.Text);
@@ -644,14 +768,14 @@ begin
       Exit;
     end;
 
-    if FindAIImageModel(FcbIAProvedor.Text, Img.Model, Info) and
-       Info.RequiresAPIKey and (Img.Token = '') then
+    if (Img.ProviderKind in [imgOpenAI,imgGemini,imgStability,imgBlackForestLabs,imgHuggingFace])
+       and (Img.Token = '') then
     begin
       ShowMessage(TrFmt('O provedor %s exige Token / Chave API.', [FcbIAProvedor.Text]));
       Exit;
     end;
 
-    ShowMessage(TrFmt('Configuração de IA de Imagem válida (%s / %s).',
+    ShowMessage(TrFmt('Campos conferidos (%s / %s). Conexão e chave não foram testadas.',
       [AIImageProviderKindName(Img.ProviderKind), Img.Model]));
   finally
     Img.Free;

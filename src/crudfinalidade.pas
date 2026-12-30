@@ -215,8 +215,8 @@ begin
 
   Dlg := TOpenDialog.Create(OwnerForm);
   try
-    Dlg.Title := 'Importar CSV — ' + Spec.Titulo;
-    Dlg.Filter := 'Arquivos CSV (*.csv)|*.csv|Todos os arquivos (*.*)|*.*';
+    Dlg.Title := 'Importar CSV ou XLSX - ' + Spec.Titulo;
+    Dlg.Filter := 'Dados (*.csv, *.xlsx)|*.csv;*.xlsx|Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv';
     if Dlg.Execute then
     begin
       try
@@ -457,7 +457,7 @@ begin
   btnMais.OnClick := @MaisClick;
 
   FMenuMais := TPopupMenu.Create(Self);
-  CriarItemMenu(Self, FMenuMais, 'Importar CSV...', @ImportarClick);
+  CriarItemMenu(Self, FMenuMais, 'Importar CSV / XLSX...', @ImportarClick);
   CriarItemMenu(Self, FMenuMais, 'Exportar CSV...', @ExportarClick);
   CriarItemMenu(Self, FMenuMais, 'Salvar modelo CSV...', @ModeloCSVClick);
   CriarItemMenu(Self, FMenuMais, '-', nil);
@@ -1186,7 +1186,7 @@ begin
 
   btnImportar := TButton.Create(Self);
   btnImportar.Parent := Direita;
-  btnImportar.Caption := 'Importar CSV...';
+  btnImportar.Caption := 'Importar CSV / XLSX...';
   btnImportar.SetBounds(14, 178, 146, 30);
   btnImportar.OnClick := @ImportarClick;
 
@@ -1452,7 +1452,7 @@ begin
   btnMais.OnClick := @MaisClick;
 
   FMenuMais := TPopupMenu.Create(Self);
-  CriarItemMenu(Self, FMenuMais, 'Importar CSV...', @ImportarClick);
+  CriarItemMenu(Self, FMenuMais, 'Importar CSV / XLSX...', @ImportarClick);
   CriarItemMenu(Self, FMenuMais, 'Exportar CSV...', @ExportarClick);
   CriarItemMenu(Self, FMenuMais, '-', nil);
   CriarItemMenu(Self, FMenuMais, 'Limpar tabela (apagar todos)...', @LimparClick);

@@ -12,11 +12,13 @@ type
   TArquivoEnvio = class
   private
     FSaida: TMemoryStream;
+    procedure ExtrairParte(const Caminho, EntradaZIP: string; Destino: TStream);
     procedure CriarStream(Sender: TObject; var Stream: TStream; Item: TFullZipFileEntry);
     procedure FecharStream(Sender: TObject; var Stream: TStream; Item: TFullZipFileEntry);
   public
     class function Aceito(const Nome: string): Boolean;
     class procedure ListarZIP(const Caminho: string; Lista: TStrings);
+    procedure LerParteXLSX(const Caminho, EntradaZIP: string; Destino: TStream);
     procedure Carregar(const Caminho, EntradaZIP: string; Destino: TStream);
     class function Formato(Dados: TStream): string;
   end;
@@ -73,14 +75,9 @@ begin
   Stream := nil; // owned by Carregar, including when decompression fails
 end;
 
-procedure TArquivoEnvio.Carregar(const Caminho, EntradaZIP: string; Destino: TStream);
-var Z: TUnZipper; F: TFileStream; L: TStringList;
+procedure TArquivoEnvio.ExtrairParte(const Caminho, EntradaZIP: string; Destino: TStream);
+var Z:TUnZipper; L:TStringList;
 begin
-  Destino.Size := 0;
-  Destino.Position := 0;
-  if LowerCase(ExtractFileExt(Caminho)) = '.zip' then
-  begin
-    if not Aceito(EntradaZIP) then raise Exception.Create('Selecione um PDF ou arquivo ZPL do ZIP.');
     Z := TUnZipper.Create;
     L := TStringList.Create;
     FSaida := nil;
@@ -99,6 +96,28 @@ begin
       L.Free;
       Z.Free;
     end;
+end;
+
+procedure TArquivoEnvio.LerParteXLSX(const Caminho, EntradaZIP: string; Destino: TStream);
+begin
+  if not SameText(ExtractFileExt(Caminho),'.xlsx') or
+    ((EntradaZIP<>'xl/worksheets/sheet1.xml') and (EntradaZIP<>'xl/sharedStrings.xml')) then
+    raise Exception.Create('Entrada de planilha inválida.');
+  Destino.Size:=0;
+  Destino.Position:=0;
+    ExtrairParte(Caminho,EntradaZIP,Destino);
+  Destino.Position:=0;
+end;
+
+procedure TArquivoEnvio.Carregar(const Caminho, EntradaZIP: string; Destino: TStream);
+var F: TFileStream;
+begin
+  Destino.Size := 0;
+  Destino.Position := 0;
+  if LowerCase(ExtractFileExt(Caminho)) = '.zip' then
+  begin
+    if not Aceito(EntradaZIP) then raise Exception.Create('Selecione um PDF ou arquivo ZPL do ZIP.');
+    ExtrairParte(Caminho,EntradaZIP,Destino);
   end
   else
   begin

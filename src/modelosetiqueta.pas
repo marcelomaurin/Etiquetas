@@ -48,7 +48,7 @@ function ProximoCodigoModeloCustom(Conn: TZConnection): string;
 function NomeTipoMargem(T: TTipoMargemEtiqueta): string;
 function NomeModoPicote(P: TModoPicoteEtiqueta): string;
 function NomeTipoImpressoraModelo(Tipo: Integer): string;
-function GerarComandoSetupZPL(const M: TModeloEtiquetaConfig): string;
+function GerarComandoSetupZPL(const M: TModeloEtiquetaConfig; DPI: Integer = 203): string;
 
 implementation
 
@@ -105,13 +105,17 @@ begin
   end;
 end;
 
-function GerarComandoSetupZPL(const M: TModeloEtiquetaConfig): string;
+function GerarComandoSetupZPL(const M: TModeloEtiquetaConfig; DPI: Integer): string;
 var
   DotsW, DotsH: Integer;
   MediaCmd, TrackCmd, ModeCmd: string;
 begin
-  DotsW := Max(80, Round(M.LarguraMM * 8));
-  DotsH := Max(80, Round(M.AlturaMM * 8));
+  case DPI of
+    203, 300, 600: ;
+    else raise Exception.Create('Resolução ZPL inválida');
+  end;
+  DotsW := Max(1, Round(M.LarguraMM * DPI / 25.4));
+  DotsH := Max(1, Round(M.AlturaMM * DPI / 25.4));
   case M.TipoMargem of
     tmeGap:        MediaCmd := '^MNY';
     tmeMarcaPreta: MediaCmd := '^MNM';
@@ -199,7 +203,7 @@ begin
   InserirSeedSeNaoExiste(Conn, 'setorial_0',  'Laboratório: Tubo de Coleta / Vacutainer (51 x 25 mm)', 'LABORATÓRIO - AMOSTRA / TUBO', 3, 51.0, 25.0, 3.0, tmeGap, True, mpSemPicote);
   InserirSeedSeNaoExiste(Conn, 'setorial_1',  'Laboratório: Lâmina de Biópsia / Patologia (25 x 15 mm)', 'LABORATÓRIO - LÂMINA', 0, 25.0, 15.0, 2.0, tmeGap, True, mpSemPicote);
   InserirSeedSeNaoExiste(Conn, 'setorial_2',  'Laboratório / Hemoterapia: Bolsa de Sangue (100 x 70 mm)', 'HEMOTERAPIA - BOLSA DE SANGUE', 0, 100.0, 70.0, 3.0, tmeGap, True, mpSemPicote);
-  InserirSeedSeNaoExiste(Conn, 'setorial_3',  'Laboratório: Transporte Material Biológico UN 3373 (100 x 100 mm)', 'TRANSPORTE BIOLÓGICO UN 3373', 3, 100.0, 100.0, 3.0, tmeGap, True, mpSemPicote);
+  InserirSeedSeNaoExiste(Conn, 'setorial_3',  'Laboratório: Transporte Material Biológico UN 3373 (100 x 100 mm)', 'TRANSPORTE BIOLÓGICO UN 3373', 0, 100.0, 100.0, 3.0, tmeGap, True, mpSemPicote);
   InserirSeedSeNaoExiste(Conn, 'setorial_4',  'Farmácia: Medicamento Avulso / Posologia (60 x 40 mm)', 'FARMÁCIA - ORIENTAÇÃO E POSOLOGIA', 3, 60.0, 40.0, 3.0, tmeGap, True, mpSemPicote);
   InserirSeedSeNaoExiste(Conn, 'setorial_5',  'Farmácia Hospitalar: Unitarização / Dose Unitária (40 x 30 mm)', 'DOSE UNITÁRIA / FRACIONAMENTO', 3, 40.0, 30.0, 3.0, tmeGap, True, mpSemPicote);
   InserirSeedSeNaoExiste(Conn, 'setorial_6',  'Hospitalar: Rótulo de Soro / Infusão EV (80 x 50 mm)', 'CONTROLE DE SORO / INFUSÃO EV', 3, 80.0, 50.0, 3.0, tmeGap, True, mpSemPicote);
@@ -242,7 +246,7 @@ var
   Q: TZQuery;
   Idx: Integer;
 begin
-  SetLength(Result, 0);
+  Result := nil;
   if (Conn = nil) or (not Conn.Connected) then
     Exit;
   GarantirTabelaModelosEtiqueta(Conn);

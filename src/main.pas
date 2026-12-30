@@ -509,10 +509,9 @@ begin
   CriarBotaoSetorial(TabSheet4, 'Tubo / Comprovante Exame Lab 80mm', 248, 206, 260, 34, miTermica80Col, msLabTuboColeta);
 
   CriarBotaoSetorial(TabSheet6, 'Despacho / Expedição 80 Colunas', 20, 24, 245, 36, miTermica80Col, msEnvioDespachoVolumes);
-  CriarBotaoSetorial(TabSheet6, 'Transporte Biológico UN 3373 (80mm)', 275, 24, 245, 36, miTermica80Col, msLabTransporteBio);
   CriarBotaoSetorial(TabSheet6, 'Crachá Visitante / Acompanhante 80mm', 20, 68, 245, 36, miTermica80Col, msCrachaVisitanteHosp);
   CriarBotaoSetorial(TabSheet6, 'Crachá Funcionário / Operador 80mm', 275, 68, 245, 36, miTermica80Col, msCrachaFuncionario);
-  CriarBotaoSetorial(TabSheet6, 'Etiqueta Tipo ML (150x100mm) 80mm', 20, 112, 245, 36, miTermica80Col, msEnvioML150x100);
+  CriarBotaoSetorial(TabSheet6, 'Resumo de envio ML em bobina 80 mm', 20, 112, 245, 36, miTermica80Col, msEnvioML150x100);
   CriarBotaoSetorial(TabSheet6, 'Senha / Ficha de Atendimento 80mm', 275, 112, 245, 36, miTermica80Col, msTerm80SenhaAtendimento);
 
   // Adiciona os novos botões nas sub-abas de 4. Laser / Jato de Tinta - Pimaco (tsPrinter)

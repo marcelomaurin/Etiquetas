@@ -441,7 +441,6 @@ begin
       Modelo('Validade de produtos', S + Tr(' · lote e conservação'), 'Varejo', 2, 9);
       Modelo('Tubos / comprovante coleta', S + Tr(' · identificação de amostras'), 'Saúde', 3, 0);
       Modelo('Etiqueta padrão SMS', S + Tr(' · 50 × 30 mm (3 mm entre etiquetas · tubos de coleta)'), 'Saúde', 3, 21);
-      Modelo('Transporte biológico', S + Tr(' · identificação UN 3373'), 'Saúde', 5, 3);
       Modelo('Medicamentos', S + Tr(' · posologia'), 'Saúde', 4, 4);
       Modelo('Dose unitária', S + Tr(' · fracionamento'), 'Saúde', 4, 5);
       Modelo('Soro e infusão', S + Tr(' · identificação hospitalar'), 'Saúde', 4, 6);
