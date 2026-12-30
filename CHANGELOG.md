@@ -1,5 +1,13 @@
 # Histórico de versões — Etiquetas
 
+## 0141 — 30/12/2026
+
+Instalador: `bin/setup_etiquetas_0141.exe`.
+
+- **Versão 0141 (1.41.0.0):** atualizada em `src/main.pas`, `src/etiquetas.lpi` e
+  `install/win/etiqueta.iss`, com recompilação em `bin/etiquetas.exe` e geração do
+  instalador `bin/setup_etiquetas_0141.exe`.
+
 ## 0140 — 17/12/2026
 
 Instalador: `bin/setup_etiquetas_0140.exe`.
