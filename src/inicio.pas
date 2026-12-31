@@ -407,6 +407,7 @@ begin
     TObject(FModelos[0]).Free;
     FModelos.Delete(0);
   end;
+  Modelo('Pix - pagamento', 'QR Code com valor fixo ou livre e Pix Copia e Cola', 'Pagamento', 0, 1007);
   Modelo('Manuais e vídeos · QR Code', 'Link, título, texto e imagem em uma etiqueta', 'Conteúdo digital', 7, 1000);
   case FTipo of
     0:
@@ -474,7 +475,7 @@ begin
       { Codes: purpose * 100 + sheet model, matching etiquetaspimaco enums (Exclusivo Papel A4 / Carta). }
       Modelo('Gerador de Recibos e Modelos', 'Gerador de recibos, receitas e dispensas médicas em A4', 'Varejo', 6, 1003);
       Modelo('Calendário Empresarial A4', 'Calendário mensal com eventos, logo da empresa e background', 'Identificação', 6, 1004);
-      Modelo('Certificado Personalizado A4', 'Editor visual de certificados com blocos móveis, temas, cores, selos e fontes', 'Identificação', 6, 1005);
+      Modelo('Certificado Personalizado A4', 'Exclusivo A4. Impressão individual ou em lote pelo banco de dados', 'Identificação', 6, 1005);
       Modelo('Mercado Livre · PDF A4', 'Importar etiqueta original PDF em folha A4', 'Logística', 5, 1002);
       Modelo('Etiqueta tipo ML em A4 (150 × 100 mm)', 'Exclusivo Papel A4 · 2 por folha (150 × 100 mm)', 'Logística', 5, 410);
       Modelo('Aviso / identificação A4', 'Exclusivo Papel A4 · folha A4 inteira para caixa/setor', 'Logística', 5, 609);

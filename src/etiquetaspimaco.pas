@@ -93,6 +93,8 @@ function CriarRelatorioPimaco(AOwner: TComponent; const D: TDadosPimaco): TRLRep
 
 implementation
 
+uses imagemia;
+
 const
   SpecsPimaco: array[TModeloPimaco] of TSpecPimaco = (
     (Nome: 'Pimaco A4248 (A4 - 96 etq: 31,0 x 17,0 mm - 6x16 - Micro-tubos/Lâminas/Preços)';
@@ -960,7 +962,7 @@ var
 begin
   Dlg := TOpenPictureDialog.Create(Self);
   try
-    if Dlg.Execute then
+    if EscolherImagem(Dlg) then
     begin
       FCaminhoFoto := Dlg.FileName;
       ProcessarFotoPreview;

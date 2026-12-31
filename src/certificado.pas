@@ -237,6 +237,8 @@ type
     { Etapa 3: Impressão em lote e validação }
     FLblEtapa3Resumo: TLabel;
     FChkApenasMarcados: TCheckBox;
+    FSelecionadosA4: specialize TArray<TCertLoteItem>;
+    FModoA4: Integer;
     FComboModoFrenteVerso: TComboBox;
     FLblPastaValidacao: TLabel;
     FBtnEtapa3Voltar: TButton;
@@ -349,6 +351,8 @@ type
     procedure BtnGerarValidacaoClick(Sender: TObject);
     procedure BtnPreviaLoteClick(Sender: TObject);
     procedure BtnImprimirLoteClick(Sender: TObject);
+    procedure ExecutarLoteA4(Previa: Boolean);
+    function PaginaLoteA4(Indice: Integer): TBitmap;
     procedure BtnExportarLotePNGClick(Sender: TObject);
   public
     constructor Create(AOwner: TComponent); override;
@@ -357,9 +361,26 @@ type
     function RenderizarBitmapParaItem(EmVerso: Boolean; const Item: TCertLoteItem; UsarItem: Boolean): TBitmap;
   end;
 
+function LerLoteCertificado(Conn: TZConnection; ModeloId: Int64): specialize TArray<TCertLoteItem>;
+procedure MapearPaginaA4(Modo,Total,Indice: Integer; out Item: Integer; out Verso: Boolean);
 function SHA256Hex(const S: RawByteString): string;
 
 implementation
+
+uses imagemia;
+
+procedure MapearPaginaA4(Modo,Total,Indice: Integer; out Item: Integer; out Verso: Boolean);
+begin
+  if not (Modo in [0..3]) or (Total<=0) or (Indice<0) or
+    (Indice>=Total*IfThen(Modo in [0,1],2,1)) then
+    raise ERangeError.Create('Página de certificado inválida.');
+  case Modo of
+    0: begin Item:=Indice div 2; Verso:=Odd(Indice) end;
+    1: begin Item:=Indice mod Total; Verso:=Indice>=Total end;
+    else begin Item:=Indice; Verso:=Modo=3 end;
+  end;
+end;
+
 
 const
   A4_LARG_H = 1754;
@@ -1939,6 +1960,16 @@ begin
   Rodape.BevelOuter := bvNone;
   Rodape.Color := $00EFEFEF;
 
+  with TButton.Create(Rodape) do
+  begin
+    Parent := Rodape;
+    Align := alLeft;
+    Width := 245;
+    BorderSpacing.Around := 6;
+    Caption := Tr('Imprimir lote do banco (A4)...');
+    Tag := 2;
+    OnClick := @BtnIrEtapaClick;
+  end;
   FBtnEtapa1Avancar := TButton.Create(Rodape);
   FBtnEtapa1Avancar.Parent := Rodape;
   FBtnEtapa1Avancar.Align := alRight;
@@ -3022,7 +3053,7 @@ begin
   FComboModoFrenteVerso.Items.Add(Tr('Frente e Verso separados (Todas Frentes, depois todos Versos)'));
   FComboModoFrenteVerso.Items.Add(Tr('Somente Frente'));
   FComboModoFrenteVerso.Items.Add(Tr('Somente Verso (Hash + QR Code de Validação)'));
-  FComboModoFrenteVerso.ItemIndex := 0;
+  FComboModoFrenteVerso.ItemIndex := 2;
   Inc(Y, 48);
 
   Btn := TButton.Create(Pnl); Btn.Parent := Pnl;
@@ -4065,7 +4096,7 @@ begin
   Dlg := TOpenPictureDialog.Create(Self);
   try
     Dlg.Title := Tr('Selecionar imagem / logotipo');
-    if Dlg.Execute then
+    if EscolherImagem(Dlg) then
     begin
       E := ObterElementoAtivo(FSelecionadoIdx);
       E.ImagemPath := Dlg.FileName;
@@ -4125,7 +4156,7 @@ begin
   Dlg := TOpenPictureDialog.Create(Self);
   try
     Dlg.Title := Tr('Selecionar pano de fundo customizado');
-    if Dlg.Execute then
+    if EscolherImagem(Dlg) then
     begin
       if FEditandoVerso then
       begin
@@ -4677,22 +4708,16 @@ begin
     Result := Tpl + HashStr;
 end;
 
-procedure TfrmCertificado.CarregarLote;
-var
-  Conn: TZConnection;
-  Q: TZQuery;
-  N: Integer;
-  Item: TCertLoteItem;
+function LerLoteCertificado(Conn: TZConnection; ModeloId: Int64): specialize TArray<TCertLoteItem>;
+var Q: TZQuery; N: Integer; Item: TCertLoteItem;
 begin
-  SetLength(FLote, 0);
-  Conn := Conexao;
-  if (not Assigned(Conn)) or (FCert.Id <= 0) then Exit;
-
+  Result := nil;
+  if (Conn=nil) or (ModeloId<=0) then Exit;
   Q := TZQuery.Create(nil);
   try
     Q.Connection := Conn;
     Q.SQL.Text := 'SELECT * FROM certificados_lote WHERE certificado_id = :cid ORDER BY id';
-    Q.ParamByName('cid').AsLargeInt := FCert.Id;
+    Q.ParamByName('cid').AsLargeInt := ModeloId;
     Q.Open;
     while not Q.EOF do
     begin
@@ -4707,15 +4732,20 @@ begin
       Item.HashSha256 := Q.FieldByName('hash_sha256').AsString;
       Item.UrlValidacao := Q.FieldByName('url_validacao').AsString;
       Item.DtCad := Q.FieldByName('dtcad').AsString;
-      N := Length(FLote);
-      SetLength(FLote, N + 1);
-      FLote[N] := Item;
+      N := Length(Result);
+      SetLength(Result, N + 1);
+      Result[N] := Item;
       Q.Next;
     end;
   finally
     Q.Free;
   end;
 
+end;
+
+procedure TfrmCertificado.CarregarLote;
+begin
+  FLote := LerLoteCertificado(Conexao, FCert.Id);
   PopularGridLote;
   if Length(FLote) > 0 then
     PreencherFormLote(FLote[0])
@@ -5208,7 +5238,10 @@ begin
   if FPaginas.ActivePage = FTabEtapa2 then
     CarregarLote
   else if FPaginas.ActivePage = FTabEtapa3 then
+  begin
+    CarregarLote;
     AtualizarResumoEtapa3;
+  end;
 end;
 
 procedure TfrmCertificado.BtnIrEtapaClick(Sender: TObject);
@@ -5332,102 +5365,43 @@ begin
   end;
 end;
 
-procedure TfrmCertificado.BtnPreviaLoteClick(Sender: TObject);
-var
-  Lista: specialize TArray<TCertLoteItem>;
-  Paginas: TFPList;
-  I, Modo: Integer;
+function TfrmCertificado.PaginaLoteA4(Indice: Integer): TBitmap;
+var Item: Integer; Verso: Boolean;
 begin
-  AtualizarHashesLote;
-  Lista := ObterItensParaImpressao;
-  if Length(Lista) = 0 then
+  MapearPaginaA4(FModoA4, Length(FSelecionadosA4), Indice, Item, Verso);
+  Result := RenderizarBitmapParaItem(Verso, FSelecionadosA4[Item], True);
+end;
+
+procedure TfrmCertificado.ExecutarLoteA4(Previa: Boolean);
+var Total: Integer;
+begin
+  if Length(FSelecionadosA4) <> 0 then Exit;
+  CarregarLote;
+  if Length(ObterItensParaImpressao) = 0 then
   begin
-    ShowMessage(Tr('Nenhum registro selecionado na Etapa 2.'));
+    ShowMessage(Tr('Nenhum registro selecionado. Cadastre ou marque os participantes na Etapa 2.'));
     Exit;
   end;
-
-  Modo := FComboModoFrenteVerso.ItemIndex;
-  Paginas := TFPList.Create;
+  AtualizarHashesLote;
+  FSelecionadosA4 := ObterItensParaImpressao;
   try
-    if Modo = 0 then
-    begin
-      for I := 0 to High(Lista) do
-      begin
-        Paginas.Add(RenderizarBitmapParaItem(False, Lista[I], True));
-        Paginas.Add(RenderizarBitmapParaItem(True, Lista[I], True));
-      end;
-    end
-    else if Modo = 1 then
-    begin
-      for I := 0 to High(Lista) do
-        Paginas.Add(RenderizarBitmapParaItem(False, Lista[I], True));
-      for I := 0 to High(Lista) do
-        Paginas.Add(RenderizarBitmapParaItem(True, Lista[I], True));
-    end
-    else if Modo = 2 then
-    begin
-      for I := 0 to High(Lista) do
-        Paginas.Add(RenderizarBitmapParaItem(False, Lista[I], True));
-    end
-    else
-    begin
-      for I := 0 to High(Lista) do
-        Paginas.Add(RenderizarBitmapParaItem(True, Lista[I], True));
-    end;
+    FModoA4 := FComboModoFrenteVerso.ItemIndex;
+    Total := Length(FSelecionadosA4);
+    if FModoA4 in [0,1] then Total := 2*Total;
+    if not Previa and (MessageDlg(Format(Tr('Imprimir %d certificado(s) em %d página(s) A4?'),
+      [Length(FSelecionadosA4),Total]),mtConfirmation,[mbYes,mbNo],0) <> mrYes) then Exit;
+    ImprimirLoteA4(Self,Total,@PaginaLoteA4,FCert.Nome+' (Lote A4)',Previa,OrientacaoPaisagem);
+  finally FSelecionadosA4 := nil end;
+end;
 
-    ImprimirPaginasFortes(Self, Paginas, FCert.Nome + ' (Lote)', True, OrientacaoPaisagem);
-  finally
-    LiberarPaginasBitmap(Paginas);
-  end;
+procedure TfrmCertificado.BtnPreviaLoteClick(Sender: TObject);
+begin
+  ExecutarLoteA4(True);
 end;
 
 procedure TfrmCertificado.BtnImprimirLoteClick(Sender: TObject);
-var
-  Lista: specialize TArray<TCertLoteItem>;
-  Paginas: TFPList;
-  I, Modo: Integer;
 begin
-  AtualizarHashesLote;
-  Lista := ObterItensParaImpressao;
-  if Length(Lista) = 0 then
-  begin
-    ShowMessage(Tr('Nenhum registro selecionado na Etapa 2.'));
-    Exit;
-  end;
-
-  Modo := FComboModoFrenteVerso.ItemIndex;
-  Paginas := TFPList.Create;
-  try
-    if Modo = 0 then
-    begin
-      for I := 0 to High(Lista) do
-      begin
-        Paginas.Add(RenderizarBitmapParaItem(False, Lista[I], True));
-        Paginas.Add(RenderizarBitmapParaItem(True, Lista[I], True));
-      end;
-    end
-    else if Modo = 1 then
-    begin
-      for I := 0 to High(Lista) do
-        Paginas.Add(RenderizarBitmapParaItem(False, Lista[I], True));
-      for I := 0 to High(Lista) do
-        Paginas.Add(RenderizarBitmapParaItem(True, Lista[I], True));
-    end
-    else if Modo = 2 then
-    begin
-      for I := 0 to High(Lista) do
-        Paginas.Add(RenderizarBitmapParaItem(False, Lista[I], True));
-    end
-    else
-    begin
-      for I := 0 to High(Lista) do
-        Paginas.Add(RenderizarBitmapParaItem(True, Lista[I], True));
-    end;
-
-    ImprimirPaginasFortes(Self, Paginas, FCert.Nome + ' (Lote)', False, OrientacaoPaisagem);
-  finally
-    LiberarPaginasBitmap(Paginas);
-  end;
+  ExecutarLoteA4(False);
 end;
 
 procedure TfrmCertificado.BtnExportarLotePNGClick(Sender: TObject);

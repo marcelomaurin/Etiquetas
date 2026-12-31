@@ -4,6 +4,8 @@ interface
 uses {$ifdef windows}Windows,{$endif} Types, Classes, SysUtils, Graphics, Forms, Controls, StdCtrls, ExtCtrls, tabelafinalidade;
 procedure AbrirPix58(AOwner:TComponent);
 function ImagemPix58(const Produto,Preco,Chave,Nome,Cidade,Tx:string; out Payload:string):Graphics.TBitmap;
+function DesenharPix(const Produto,V,Nome,Payload:string):Graphics.TBitmap;
+procedure ImprimirPixDriver(B:Graphics.TBitmap; LarguraMM:Integer);
 function Raster58(B:Graphics.TBitmap):RawByteString;
 {$ifdef windows}
 procedure EnviarUSB58(const Dados:RawByteString);
@@ -13,7 +15,16 @@ uses Dialogs, Printers, PrintersDlgs, Clipbrd,
   qrdesenho, pixbrcode;
 
 function ImagemPix58(const Produto,Preco,Chave,Nome,Cidade,Tx:string; out Payload:string):Graphics.TBitmap;
-var Q:TQRCodeImpressao; V:string;
+var V:string;
+begin
+  if Trim(Produto)='' then raise Exception.Create('Informe o produto.');
+  V:=ValorPix(Preco);
+  Payload:=PixProdutoBR(Chave,Nome,Cidade,V,Tx);
+  Result:=DesenharPix(Produto,V,Nome,Payload);
+end;
+
+function DesenharPix(const Produto,V,Nome,Payload:string):Graphics.TBitmap;
+var Q:TQRCodeImpressao;
   procedure Linha(const S:string; Y,Tam:integer);
   begin
     with Result.Canvas do begin
@@ -24,9 +35,6 @@ var Q:TQRCodeImpressao; V:string;
     end;
   end;
 begin
-  if Trim(Produto)='' then raise Exception.Create('Informe o produto.');
-  V:=ValorPix(Preco);
-  Payload:=PixProdutoBR(Chave,Nome,Cidade,V,Tx);
   Result:=Graphics.TBitmap.Create;
   try
     Result.SetSize(384,500);
@@ -36,7 +44,8 @@ begin
     Result.Canvas.Font.Name:='Arial';
     Result.Canvas.Font.Style:=[fsBold];
     Linha(Trim(Produto),6,26);
-    Linha('PIX   R$ '+StringReplace(V,'.',',',[]),39,36);
+    if V='' then Linha('PIX - VALOR LIVRE',39,32)
+    else Linha('PIX   R$ '+StringReplace(V,'.',',',[]),39,36);
     Q:=TQRCodeImpressao.Create(nil);
     try
       Q.Text:=Payload;
@@ -174,7 +183,6 @@ begin
 end;
 
 procedure TPagamento58.Executar(Sender:TObject);
-var D:TPrintDialog; W,H,X:integer;
 begin
   if Payload='' then Exit;
   if Sender=Copiar then begin Clipboard.AsText:=Payload; Exit end;
@@ -183,18 +191,29 @@ begin
   {$ifdef windows}
   if Saida.ItemIndex=1 then begin EnviarUSB58(Raster58(Imagem.Picture.Bitmap)); Exit end;
   {$endif}
-  D:=TPrintDialog.Create(Self);
+  ImprimirPixDriver(Imagem.Picture.Bitmap,48);
+end;
+
+procedure ImprimirPixDriver(B:Graphics.TBitmap; LarguraMM:Integer);
+var D:TPrintDialog; W,H,X:integer;
+begin
+  D:=TPrintDialog.Create(nil);
   try if not D.Execute then Exit finally D.Free end;
-  Printer.Title:='Pix POS-58';
+  Printer.Title:='Pagamento Pix';
   Printer.BeginDoc;
   try
-    W:=Round(48*Printer.XDPI/25.4);
+    W:=Round(LarguraMM*Printer.XDPI/25.4);
     if W>Printer.PageWidth then W:=Printer.PageWidth;
     H:=Round(W*500/384*Printer.YDPI/Printer.XDPI);
+    if (H>Printer.PageHeight) and (LarguraMM>48) then
+    begin
+      W:=Trunc(Printer.PageHeight*384/500*Printer.XDPI/Printer.YDPI);
+      H:=Round(W*500/384*Printer.YDPI/Printer.XDPI);
+    end;
     if (W<320) or (H>Printer.PageHeight) then
-      raise Exception.Create('Configure uma bobina de 58 mm com pelo menos 65 mm de altura útil.');
+      raise Exception.Create('Escolha uma etiqueta ou bobina maior nas preferências da impressora.');
     X:=(Printer.PageWidth-W) div 2;
-    Printer.Canvas.StretchDraw(Types.Rect(X,0,X+W,H),Imagem.Picture.Bitmap);
+    Printer.Canvas.StretchDraw(Types.Rect(X,0,X+W,H),B);
   except Printer.Abort; raise end;
   Printer.EndDoc;
 end;

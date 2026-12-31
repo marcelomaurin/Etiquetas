@@ -96,6 +96,8 @@ type
 
 implementation
 
+uses imagemia;
+
 const
   NomesMeses: array[1..12] of string = (
     'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -969,7 +971,7 @@ begin
     try
       D.Title := 'Escolher imagem de fundo';
       D.Filter := 'Imagens (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|Todos os arquivos|*.*';
-      if not D.Execute then
+      if not EscolherImagem(D) then
       begin
         FCbFundo.OnChange := nil;
         FCbFundo.ItemIndex := FFundoIdxAnterior;
@@ -998,7 +1000,7 @@ begin
   try
     D.Title := 'Escolher logo da empresa';
     D.Filter := 'Imagens (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|Todos os arquivos|*.*';
-    if D.Execute then
+    if EscolherImagem(D) then
     begin
       FLogo.LoadFromFile(D.FileName);
       FLblLogoInfo.Caption := ExtractFileName(D.FileName);

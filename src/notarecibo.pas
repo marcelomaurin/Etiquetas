@@ -204,6 +204,8 @@ type
 
 implementation
 
+uses imagemia;
+
 const
   { 150 DPI A4: 1240 x 1754 px (boa qualidade e rápida prévia/impressão) }
   A4_LARGURA_PX = 1240;
@@ -1610,7 +1612,7 @@ begin
   Dlg := TOpenPictureDialog.Create(nil);
   try
     Dlg.Title := 'Selecionar imagem local';
-    if Dlg.Execute then
+    if EscolherImagem(Dlg) then
       EdtSrc.Text := Dlg.FileName;
   finally
     Dlg.Free;

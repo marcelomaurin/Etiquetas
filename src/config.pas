@@ -99,6 +99,7 @@ type
     procedure chkIAMostrarTokenClick(Sender: TObject);
     procedure btnIAValidarClick(Sender: TObject);
   public
+    AbrirNaIA: Boolean;
     procedure CreateDB(local: String; destino : String);
     procedure DropDB(destino: string);
 
@@ -109,7 +110,7 @@ var
 
 implementation
 
-uses dmbase, conexaoia, aillmmodelcatalog, aisoundmodelcatalog, aivideomodelcatalog;
+uses imagemia, dmbase, conexaoia, aillmmodelcatalog, aisoundmodelcatalog, aivideomodelcatalog;
 
 {$R *.lfm}
 
@@ -291,6 +292,7 @@ begin
 
   FtsIAImagem := TTabSheet.Create(Self);
   FtsIAImagem.PageControl := PageControl1;
+  FtsIAImagem.Name := 'ConfigImagemIA';
   FtsIAImagem.Caption := 'IA de Imagem';
 
   FlblIAProvedor := TLabel.Create(Self);
@@ -301,13 +303,14 @@ begin
 
   FcbIAProvedor := TComboBox.Create(Self);
   FcbIAProvedor.Parent := FtsIAImagem;
+  FcbIAProvedor.Name := 'ProvedorImagem';
   FcbIAProvedor.Tag := -999;
   FcbIAProvedor.Style := csDropDownList;
   FcbIAProvedor.Left := 10;
   FcbIAProvedor.Top := 28;
   FcbIAProvedor.Width := 220;
   FcbIAProvedor.OnChange := @cbIAProvedorChange;
-  GetAIImageProviders(FcbIAProvedor.Items);
+  ProvedoresImagem(FcbIAProvedor.Items);
   with TButton.Create(Self) do
   begin
     Parent := FtsIAImagem;
@@ -446,7 +449,7 @@ procedure Tfrmconfig.TesteConexaoClick(Sender:TObject);
 var K:TAIImageProviderKind; S:string;
 begin
   K:=TAIImageProviderFactory.KindFromName(FcbIAProvedor.Text);
-  if not SameText(AIImageProviderKindName(K),FcbIAProvedor.Text) then
+  if not ProvedorValido(FcbIAProvedor.Text) then
   begin ShowMessage('Escolha um provedor reconhecido.');Exit end;
   Screen.Cursor:=crHourGlass;
   try
@@ -472,7 +475,7 @@ begin
     for I := 0 to 3 do
     begin
       case I of
-        0: begin Grupo := 'Imagem'; GetAIImageProviders(P); end;
+        0: begin Grupo := 'Imagem'; ProvedoresImagem(P); end;
         1: begin Grupo := 'Texto'; GetAILLMProviders(P); end;
         2: begin Grupo := 'Voz e áudio'; GetAISoundProviders(P); end;
         3: begin Grupo := 'Vídeo'; GetAIVideoProviders(P); end;
@@ -482,7 +485,7 @@ begin
       for J := 0 to P.Count-1 do
       begin
         case I of
-          0: GetAIImageModelsForProvider(P[J],M);
+          0: ModelosImagem(P[J],M);
           1: GetAILLMModelsForProvider(P[J],M);
           2: GetAISoundModelsForProvider(P[J],M);
           3: GetAIVideoModelsForProvider(P[J],M);
@@ -507,10 +510,11 @@ var
   Prov: IAIImageProvider;
 begin
   Result := '';
+  if PerfilLocal(AProvedor) then Exit(URLPerfil(AProvedor));
   if FindAIImageModel(AProvedor, AModelo, Info) then
     Exit(Info.DefaultEndpoint);
 
-  if FindAIImageModel(AProvedor, GetAIImageDefaultModel(AProvedor), Info) then
+  if FindAIImageModel(AProvedor, ModeloPerfil(AProvedor), Info) then
     Exit(Info.DefaultEndpoint);
 
   Kind := TAIImageProviderFactory.KindFromName(AProvedor);
@@ -560,11 +564,11 @@ begin
   if not Assigned(FcbIAModelo) then
     Exit;
 
-  GetAIImageModelsForProvider(AProvedor, FcbIAModelo.Items, False);
+  ModelosImagem(AProvedor, FcbIAModelo.Items);
 
   AlvoModelo := Trim(AModeloPreferido);
   if AlvoModelo = '' then
-    AlvoModelo := GetAIImageDefaultModel(AProvedor);
+    AlvoModelo := ModeloPerfil(AProvedor);
 
   if (AlvoModelo <> '') and (FcbIAModelo.Items.IndexOf(AlvoModelo) < 0) then
     FcbIAModelo.Items.Add(AlvoModelo);
@@ -599,7 +603,7 @@ begin
     FUrlsSessao[K] := '';
     FModelosSessao[K] := '';
   end;
-  GetAIImageProviders(FcbIAProvedor.Items);
+  ProvedoresImagem(FcbIAProvedor.Items);
   Provedor := Trim(FSetMain.IAImageProvider);
   if Provedor = '' then
     Provedor := 'OpenAI';
@@ -679,7 +683,9 @@ begin
   FchkIAMostrarToken.Checked := False;
   FedIAToken.Clear;
   FedIAUrl.Clear;
-  if SameText(AIImageProviderKindName(K), FProvedorAtual) then
+  if PerfilLocal(FProvedorAtual) then
+    PopularModelosPorProvedor(FProvedorAtual, ModeloPerfil(FProvedorAtual), True)
+  else if SameText(AIImageProviderKindName(K), FProvedorAtual) then
   begin
     PopularModelosPorProvedor(FProvedorAtual, FModelosSessao[K], True);
     if FUrlsSessao[K] <> '' then FedIAUrl.Text := FUrlsSessao[K];
@@ -743,7 +749,7 @@ begin
   Img := TAIUnifiedImage.Create(nil);
   try
     Img.ProviderKind := TAIImageProviderFactory.KindFromName(FcbIAProvedor.Text);
-    if not SameText(AIImageProviderKindName(Img.ProviderKind), FcbIAProvedor.Text) then
+    if not ProvedorValido(FcbIAProvedor.Text) then
     begin
       ShowMessage('Provedor antigo ou desconhecido. Escolha um provedor disponível.');
       Exit;
@@ -804,6 +810,7 @@ begin
   TraduzirFormulario(Self);
   AtualizarInfoSerial;
   AtualizarInfoIAImagem;
+  if AbrirNaIA then PageControl1.ActivePage := FtsIAImagem;
 end;
 
 procedure Tfrmconfig.CreateDB(local: String; destino: String);

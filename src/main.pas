@@ -12,7 +12,7 @@ uses
   certificado, sobre, uIdioma, editormodelos;
 
 const
-  versao = '0.41';
+  versao = '0142';
 
 type
 
@@ -134,7 +134,8 @@ type
   public
     aplicacao : string;
     procedure AplicarIdioma(const ACodigo: string; TrocarBanco: Boolean = True);
-    procedure Config();
+    procedure Config(IA: Boolean = False);
+    procedure ConfigurarIA(Sender: TObject);
     procedure PesquisaMalaDireta();
     procedure PesquisaEtqLaboratorio();
     procedure PIXBRAZIL();
@@ -301,6 +302,7 @@ begin
         try QR.ShowModal; finally QR.Free; end;
       end;
     1006: AbrirPix58(Self);
+    1007: PIXBRAZIL();
     1001: miPulseiraClick(Sender);
     1002:
       begin
@@ -317,6 +319,8 @@ begin
       end;
     1005:
       begin
+        if FInicio.TipoImpressora <> 3 then
+          raise Exception.Create('Selecione a impressora de folhas A4 para certificados.');
         TfrmCertificado.Create(Application).Show;
       end;
   else
@@ -698,6 +702,10 @@ begin
   MainMenu1.Items.Insert(1, MenuImpressoras);
   MenuFerramentas := TMenuItem.Create(Self);
   MenuFerramentas.Caption := 'Ferramentas';
+  Item := TMenuItem.Create(Self);
+  Item.Caption := 'Configurar IA...';
+  Item.OnClick := @ConfigurarIA;
+  MenuFerramentas.Add(Item);
   MainMenu1.Items.Remove(miCadFarm);
   MenuFerramentas.Add(miCadFarm);
   MainMenu1.Items.Remove(miPulseira);
@@ -1021,12 +1029,18 @@ begin
   config();
 end;
 
-procedure TfrmMain.Config();
+procedure TfrmMain.ConfigurarIA(Sender: TObject);
+begin
+  Config(True);
+end;
+
+procedure TfrmMain.Config(IA: Boolean);
 var
   IdiomaAntes: string;
 begin
   IdiomaAntes := FSetMain.Idioma;
   frmconfig := Tfrmconfig.create(self);
+  frmconfig.AbrirNaIA := IA;
   frmconfig.showmodal();
   frmconfig.free;
   frmconfig := nil;
@@ -1060,9 +1074,12 @@ end;
 procedure TfrmMain.PIXBRAZIL();
 begin
   frmPIX := TfrmPIX.create(self);
-  frmPIX.showmodal();
-  frmPIX.free;
-  frmPIX := nil;
+  try
+    if Assigned(FInicio) then frmPIX.SelecionarPapel(FInicio.TipoImpressora);
+    frmPIX.ShowModal;
+  finally
+    FreeAndNil(frmPIX);
+  end;
 end;
 
 end.

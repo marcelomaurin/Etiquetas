@@ -190,6 +190,8 @@ function CriarRelatorioSetorial(AOwner: TComponent;
 
 implementation
 
+uses imagemia;
+
 {$IFDEF WINDOWS}
 const
   GDI_PHYSICALWIDTH   = 110;
@@ -1680,7 +1682,7 @@ var
 begin
   Dlg := TOpenPictureDialog.Create(Self);
   try
-    if Dlg.Execute then
+    if EscolherImagem(Dlg) then
     begin
       FCaminhoFoto := Dlg.FileName;
       ShowMessage('Foto selecionada para o crachá: ' + ExtractFileName(FCaminhoFoto));

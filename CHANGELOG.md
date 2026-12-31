@@ -1,5 +1,22 @@
 # Histórico de versões — Etiquetas
 
+## 0142 - 31/12/2026
+
+- Pagamento Pix estático com valor fixo ou livre e Pix Copia e Cola editável para POS-58, POS-80 e ribbon.
+- QR Codes de Wi-Fi, WhatsApp, vCard e avaliação sem listagem. Manuais e vídeos usam os dados do editor.
+- Ferramentas > Configurar IA e geração de imagens nos seletores de arquivo.
+- Certificados exclusivos A4 com leitura do lote do banco, seleção e impressão página a página.
+
+Instalador: `bin/setup_etiquetas_0142.exe` (1.42.0.0).
+
+## 0141 - 30/12/2026
+
+Instalador: `bin/setup_etiquetas_0141.exe`.
+
+- **Versão 0141 (1.41.0.0):** atualizada em `src/main.pas`, `src/etiquetas.lpi` e
+  `install/win/etiqueta.iss`, com recompilação em `bin/etiquetas.exe` e geração do
+  instalador `bin/setup_etiquetas_0141.exe`.
+
 ## 0140 — 17/12/2026
 
 Instalador: `bin/setup_etiquetas_0140.exe`.

@@ -7,13 +7,16 @@ interface
 uses
   Classes, SysUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls,
   ExtDlgs, Dialogs, Spin, Printers, PrintersDlgs, ubarcodes, URIParser, LCLIntf, LCLType,
-  qrdesenho, tabelafinalidade, crudfinalidade, wizardimpressao,
+  qrdesenho,
   RLReport, RLTypes, RLConsts, RLUtils, uIdioma;
 
 type
   TfrmQRMidia = class(TForm)
   private
     FTipo: Integer;
+    FRede, FSenha: TEdit;
+    FRotuloLink, FRotuloRede, FRotuloSenha: TLabel;
+    FVerLink: TButton;
     FLink, FTitulo, FChamada: TEdit;
     FTexto: TMemo;
     FFinalidade, FFundo, FFundoImg, FFormato: TComboBox;
@@ -32,9 +35,10 @@ type
     FFundoIdxAnterior: Integer;
     FTopoValor: string;
     FTopoIdxAnterior: Integer;
-    FPainelBanco: TPainelBancoFinalidade;
-    { Relatório Windows (FortesReport): uma página por etiqueta renderizada. }
-    FPaginasRel: TList;
+    FContato: TCheckBox;
+    FTelefone, FDetalhe: TEdit;
+    FTelLabel, FDetalheLabel: TLabel;
+    FDestino: TEdit;
     FIndiceRel: Integer;
     FImagemRel: TRLImage;
     procedure RelatorioNeedData(Sender: TObject; var MoreData: Boolean);
@@ -45,11 +49,6 @@ type
     procedure FundoImgChange(Sender: TObject);
     procedure AplicarFundoValor(const Valor: string);
     procedure AplicarTopoValor(const Valor: string);
-    procedure ExecutarWizardQR(const OpcaoPapel: TOpcaoPapelWizard;
-      Modo: TModoImpressaoWizard; Repeticoes: Integer;
-      const Registros: TListaLinhasTabela; ApenasPrevia: Boolean);
-    procedure CarregarValoresBanco(const Valores: array of string);
-    procedure ObterValoresBanco(out Valores: TStringArray);
     procedure Atualizar(Sender: TObject);
     procedure FinalidadeChange(Sender: TObject);
     procedure FormatoChange(Sender: TObject);
@@ -60,6 +59,9 @@ type
     procedure Salvar(Sender: TObject);
     procedure AbrirLink(Sender: TObject);
     procedure Desenhar(B: TBitmap);
+    function WifiAtivo: Boolean;
+    function ConteudoQR: string;
+    procedure AjustarCampos;
     procedure Validar;
   public
     constructor CreateParaImpressora(AOwner: TComponent; Tipo: Integer);
@@ -68,6 +70,8 @@ type
   end;
 
 implementation
+
+uses imagemia;
 
 const
   PontosMM = 8; // 203 dpi: native resolution of common thermal printers.
@@ -92,19 +96,23 @@ const
   );
   IdxFundoEscolher = 15;
   IdxTopoEscolher = 11;
+  IndiceWifi = 4;
+  IndiceWhats = 5;
+  IndiceSite = 6;
 
 constructor TfrmQRMidia.CreateParaImpressora(AOwner: TComponent; Tipo: Integer);
 var
   Campos: TScrollBox;
   Direita, Rodape: TPanel;
   Y, Y2: Integer;
-  procedure Legenda(const S: string);
+  function Legenda(const S: string): TLabel;
   var L: TLabel;
   begin
     L := TLabel.Create(Self);
     L.Parent := Campos;
     L.SetBounds(20, Y, 350, 22);
     L.Caption := S;
+    Result := L;
     Inc(Y, 24);
   end;
   function Entrada: TEdit;
@@ -162,18 +170,19 @@ begin
   Rodape := TPanel.Create(Self);
   Rodape.Parent := Self;
   Rodape.Align := alBottom;
-  Rodape.Height := 178;
+  Rodape.Height := 140;
   Rodape.BevelOuter := bvNone;
-  FPainelBanco := TPainelBancoFinalidade.Create(Self);
-  FPainelBanco.Parent := Rodape;
-  FPainelBanco.Align := alBottom;
-  FPainelBanco.BorderSpacing.Left := 20;
-  FPainelBanco.BorderSpacing.Right := 20;
-  FPainelBanco.BorderSpacing.Bottom := 8;
-  FPainelBanco.Height := 72;
-  FPainelBanco.OnCarregarValores := @CarregarValoresBanco;
-  FPainelBanco.OnObterValores := @ObterValoresBanco;
-  FPainelBanco.DefinirFinalidade('qr_midia');
+  FDestino := TEdit.Create(Self);
+  FDestino.Parent := Rodape;
+  FDestino.SetBounds(20,96,730,28);
+  FDestino.ReadOnly := True;
+  FDestino.Name := 'DestinoWhatsApp';
+  FContato := TCheckBox.Create(Self);
+  FContato.Parent := Rodape;
+  FContato.SetBounds(610,50,330,32);
+  FContato.Name := 'SalvarContato';
+  FContato.Caption := 'Gerar cartão de contato (vCard)';
+  FContato.OnChange := @Atualizar;
   Direita := TPanel.Create(Self);
   Direita.Parent := Self;
   Direita.Align := alClient;
@@ -189,7 +198,7 @@ begin
   FPreview.Name := 'PreviaEtiqueta';
   FImprimir := Botao(Rodape, 'Escolher impressora e imprimir', 20, 50, 245, @Imprimir);
   FSalvar := Botao(Rodape, 'Salvar imagem PNG', 277, 50, 160, @Salvar);
-  Botao(Rodape, 'Visualizar link', 449, 50, 140, @AbrirLink);
+  FVerLink := Botao(Rodape, 'Visualizar link', 449, 50, 140, @AbrirLink);
   FAviso := TLabel.Create(Self);
   FAviso.Parent := Rodape;
   FAviso.SetBounds(20, 4, 930, 42);
@@ -199,6 +208,7 @@ begin
   Y := 20;
   Legenda('Conteúdo do QR Code');
   FFinalidade := Lista;
+  FFinalidade.Name := 'FinalidadeQR';
   FFinalidade.Items.AddStrings([
     'Manual / instruções',
     'Vídeo / tutorial',
@@ -211,12 +221,40 @@ begin
   ]);
   FFinalidade.ItemIndex := 0;
   FFinalidade.OnChange := @FinalidadeChange;
-  Legenda('Conteúdo do QR Code (link, texto, código, Wi-Fi...)');
+  FRotuloLink := Legenda('Conteúdo do QR Code (link, texto, código, Wi-Fi...)');
   FLink := Entrada;
   FLink.Name := 'LinkConteudo';
   FLink.Text := '';
   FLink.TextHint := 'https://... ou qualquer texto';
   FLink.MaxLength := 1200;
+  { O mesmo espaço recebe os dois campos de rede, fora do cadastro. }
+  Dec(Y, 68);
+  FRotuloRede := Legenda('Nome da rede (SSID)');
+  FRede := Entrada;
+  FRede.Name := 'RedeWifi';
+  FRede.Width := 170;
+  Dec(Y, 68);
+  FRotuloSenha := Legenda('Senha do Wi-Fi');
+  FRotuloSenha.Left := 200;
+  FSenha := Entrada;
+  FSenha.Name := 'SenhaWifi';
+  FSenha.SetBounds(200, FRede.Top, 170, FRede.Height);
+  FSenha.PasswordChar := '*';
+  FSenha.MaxLength := 64;
+  Dec(Y,68);
+  FTelLabel := Legenda('Telefone com DDD');
+  FTelefone := Entrada;
+  FTelefone.Name := 'TelefoneWhatsApp';
+  FTelefone.Width := 170;
+  FTelefone.TextHint := '+55 (DD) 99999-9999';
+  Dec(Y,68);
+  FDetalheLabel := Legenda('Mensagem opcional');
+  FDetalheLabel.Left := 200;
+  FDetalhe := Entrada;
+  FDetalhe.SetBounds(200,FTelefone.Top,170,FTelefone.Height);
+  FDetalhe.Name := 'DetalheWhatsApp';
+  FDetalhe.MaxLength := 240;
+  AjustarCampos;
   Legenda('Título');
   FTitulo := Entrada;
   FTitulo.MaxLength := 120;
@@ -371,7 +409,7 @@ begin
     try
       D.Title := 'Escolher imagem de fundo';
       D.Filter := 'Imagens (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|Todos os arquivos|*.*';
-      if not D.Execute then
+      if not EscolherImagem(D) then
       begin
         FFundoImg.OnChange := nil;
         FFundoImg.ItemIndex := FFundoIdxAnterior;
@@ -398,12 +436,143 @@ begin
   Atualizar(Self);
 end;
 
+function TfrmQRMidia.WifiAtivo: Boolean;
+begin
+  Result := FFinalidade.ItemIndex = IndiceWifi;
+end;
+
+procedure TfrmQRMidia.AjustarCampos;
+var Ativo, Whats: Boolean;
+begin
+  Ativo := WifiAtivo;
+  Whats := FFinalidade.ItemIndex = IndiceWhats;
+  FRotuloLink.Visible := not (Ativo or Whats);
+  FLink.Visible := FRotuloLink.Visible;
+  FVerLink.Visible := not Ativo;
+  FTelefone.Visible := Whats;
+  FTelLabel.Visible := Whats;
+  FDetalhe.Visible := Whats;
+  FDetalheLabel.Visible := Whats;
+  FContato.Visible := Whats;
+  FDestino.Visible := Whats;
+  if FFinalidade.ItemIndex = IndiceSite then
+  begin
+    FRotuloLink.Caption := 'Link do site de avaliação';
+    FLink.TextHint := 'https://...';
+  end
+  else begin
+    FRotuloLink.Caption := 'Conteúdo do QR Code';
+    FLink.TextHint := 'https://... ou qualquer texto';
+  end;
+  FRotuloRede.Visible := Ativo;
+  FRede.Visible := Ativo;
+  FRotuloSenha.Visible := Ativo;
+  FSenha.Visible := Ativo;
+  if not Ativo then
+  begin
+    FSenha.Clear;
+    FRede.Clear;
+  end;
+end;
+
+function NumeroWhats(const Entrada: string): string;
+var S: string; I: Integer;
+begin
+  S := Trim(Entrada);
+  Result := '';
+  if S = '' then Exit;
+  for I := 1 to Length(S) do
+    case S[I] of
+      '0'..'9': Result := Result + S[I];
+      ' ', '(', ')', '-', '.': ;
+      '+': if I <> 1 then Exit('');
+      else Exit('');
+    end;
+  if (S[1] <> '+') and (Length(Result) in [10,11]) then Result := '55' + Result;
+  if (Length(Result)<8) or (Length(Result)>15) or (Result[1]='0') then Exit('');
+  if (Copy(Result,1,2)='55') and
+    (not (Length(Result) in [12,13]) or (Result[3]='0')) then Exit('');
+end;
+
+function MensagemURL(const S: string): string;
+var I: Integer;
+begin
+  Result := '';
+  for I := 1 to Length(S) do
+    if S[I] in ['a'..'z','A'..'Z','0'..'9','-','.','_','~'] then
+      Result := Result + S[I]
+    else Result := Result + '%' + IntToHex(Ord(S[I]),2);
+end;
+
+function SiteValido(const S: string): Boolean;
+var U: TURI; I: Integer;
+begin
+  Result := False;
+  for I:=1 to Length(S) do if (S[I]<=' ') or (S[I]='\') then Exit;
+  if (Pos('https://',LowerCase(S))<>1) and (Pos('http://',LowerCase(S))<>1) then Exit;
+  try
+    U := ParseURI(S);
+    Result := (U.Host <> '') and (U.Username='') and (U.Password='');
+  except
+    Result := False;
+  end;
+end;
+
+function TfrmQRMidia.ConteudoQR: string;
+var Numero, Nome: string;
+  function Escapar(const S: string): string;
+  var I: Integer;
+  begin
+    Result := '';
+    for I := 1 to Length(S) do
+    begin
+      if S[I] in ['\', ';', ',', ':', '"'] then Result := Result + '\';
+      Result := Result + S[I];
+    end;
+  end;
+begin
+  if FFinalidade.ItemIndex = IndiceWhats then
+  begin
+    Numero := NumeroWhats(FTelefone.Text);
+    if Numero = '' then Exit('');
+    if FContato.Checked then
+    begin
+      Nome := Trim(FDetalhe.Text);
+      if Nome = '' then Exit('');
+      Nome := StringReplace(Nome,'\','\\',[rfReplaceAll]);
+      Nome := StringReplace(Nome,',','\,',[rfReplaceAll]);
+      Nome := StringReplace(Nome,';','\;',[rfReplaceAll]);
+      Exit('BEGIN:VCARD'#13#10'VERSION:3.0'#13#10'N:' + Nome + ';;;;'#13#10 +
+        'FN:' + Nome + #13#10'TEL;TYPE=CELL:+' + Numero + #13#10'END:VCARD'#13#10);
+    end;
+    Result := 'https://wa.me/' + Numero;
+    if FDetalhe.Text <> '' then Result := Result + '?text=' + MensagemURL(FDetalhe.Text);
+    Exit;
+  end;
+  if not WifiAtivo then Exit(Trim(FLink.Text));
+  if (Trim(FRede.Text) = '') or (Length(FRede.Text) > 32) or
+     (FSenha.Text = '') then Exit('');
+  Result := 'WIFI:T:WPA;S:' + Escapar(FRede.Text) + ';P:' + Escapar(FSenha.Text) + ';;';
+end;
+
 procedure TfrmQRMidia.Validar;
 var S: string;
 begin
   FErro := '';
-  S := Trim(FLink.Text);
-  if S = '' then
+  S := ConteudoQR;
+  if WifiAtivo then
+  begin
+    if Trim(FRede.Text) = '' then FErro := 'Informe o nome da rede Wi-Fi.'
+    else if Length(FRede.Text) > 32 then FErro := 'O nome da rede deve ter até 32 bytes.'
+    else if FSenha.Text = '' then FErro := 'Informe a senha do Wi-Fi.'
+    else if Trim(FTitulo.Text) = '' then FErro := 'Informe um título para a etiqueta.';
+    Exit;
+  end;
+  if (FFinalidade.ItemIndex = IndiceSite) and not SiteValido(S) then
+    FErro := 'Informe o endereço completo da avaliação com https:// ou http://.'
+  else if (FFinalidade.ItemIndex = IndiceWhats) and (S = '') then
+    FErro := 'Informe o telefone com DDD e, para o cartão de contato, o nome.'
+  else if S = '' then
     FErro := 'Informe o conteúdo do QR Code (link, texto, código, Wi-Fi, etc.).';
   if Trim(FTitulo.Text) = '' then FErro := 'Informe um título para a etiqueta.';
 end;
@@ -496,9 +665,9 @@ begin
     FErro := 'Espaço insuficiente para o QR Code. Aumente a altura, remova a imagem ou reduza o texto.';
     Exit;
   end;
-  if Trim(FLink.Text) <> '' then
+  if (FErro = '') and (ConteudoQR <> '') then
   begin
-    FQR.Text := Trim(FLink.Text);
+    FQR.Text := ConteudoQR;
     QX := (W-Lado) div 2;
     FQR.DesenharLegivel(B.Canvas, Rect(QX, Y, QX+Lado, Y+Lado));
   end;
@@ -510,7 +679,21 @@ procedure TfrmQRMidia.Atualizar(Sender: TObject);
 var B: TBitmap;
 begin
   if FAtualizando then Exit;
+  if Sender = FContato then
+  begin
+    FAtualizando := True;
+    FDetalhe.Clear;
+    if FContato.Checked then FChamada.Text := 'Aponte a câmera e salve o contato'
+    else FChamada.Text := 'Aponte a câmera e inicie a conversa';
+    if FContato.Checked then FDetalheLabel.Caption := 'Nome do contato'
+    else FDetalheLabel.Caption := 'Mensagem opcional';
+    FAtualizando := False;
+  end;
   Validar;
+  if FDestino.Visible then FDestino.Text := ConteudoQR else FDestino.Clear;
+  FVerLink.Visible := not WifiAtivo and not (FContato.Visible and FContato.Checked);
+  FVerLink.Enabled := FErro = '';
+  FPreview.Picture.Clear;
   B := TBitmap.Create;
   try
     try
@@ -530,6 +713,12 @@ begin
     FAviso.Caption := FErro;
     FAviso.Font.Color := clMaroon;
   end
+  else if FContato.Visible and FContato.Checked then
+    FAviso.Caption := 'Ao ler o QR, salve o contato na agenda do celular.'
+  else if FContato.Visible then
+    FAviso.Caption := 'O QR abre a conversa no WhatsApp. A mensagem só será enviada após confirmação.'
+  else if WifiAtivo then
+    FAviso.Caption := 'Wi-Fi WPA. Quem tiver acesso ao QR Code poderá ler a senha da rede.'
   else
     FAviso.Caption := 'Prévia · ' + IntToStr(FLargura.Value) + ' x ' + IntToStr(FAltura.Value)
       + ' mm. O QR abre o link informado; o arquivo ou vídeo deve estar disponível nesse endereço.';
@@ -561,8 +750,10 @@ begin
   if (FFinalidade.ItemIndex < Low(Titulos)) or (FFinalidade.ItemIndex > High(Titulos)) then
     Exit;
   FAtualizando := True;
+  AjustarCampos;
   FTitulo.Text := Titulos[FFinalidade.ItemIndex];
   FChamada.Text := Chamadas[FFinalidade.ItemIndex];
+  if FContato.Visible and FContato.Checked then FChamada.Text := 'Aponte a câmera e salve o contato';
   FAtualizando := False;
   TraduzirFormulario(Self);
   Atualizar(Self);
@@ -649,7 +840,7 @@ begin
     try
       D.Title := 'Escolher imagem de topo';
       D.Filter := 'Imagens (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|Todos os arquivos|*.*';
-      if not D.Execute then
+      if not EscolherImagem(D) then
       begin
         FFundo.OnChange := nil;
         FFundo.ItemIndex := FTopoIdxAnterior;
@@ -681,7 +872,7 @@ var D: TOpenPictureDialog;
 begin
   D := TOpenPictureDialog.Create(Self);
   try
-    if not D.Execute then Exit;
+    if not EscolherImagem(D) then Exit;
     try
       CarregarImagemArquivo(D.FileName);
     except
@@ -706,81 +897,18 @@ begin
   Atualizar(Self);
 end;
 
-procedure TfrmQRMidia.CarregarValoresBanco(const Valores: array of string);
-var
-  Idx: Integer;
-begin
-  FAtualizando := True;
-  try
-    if Length(Valores) > 0 then
-    begin
-      Idx := StrToIntDef(Valores[0], -1);
-      if (Idx >= 0) and (Idx < FFinalidade.Items.Count) then
-        FFinalidade.ItemIndex := Idx;
-    end;
-    if Length(Valores) > 1 then FLink.Text := Valores[1];
-    if Length(Valores) > 2 then FTitulo.Text := Valores[2];
-    if Length(Valores) > 3 then FTexto.Text := Valores[3];
-    if Length(Valores) > 4 then FChamada.Text := Valores[4];
-    if Length(Valores) > 5 then
-      AplicarTopoValor(Valores[5])
-    else
-      AplicarTopoValor('');
-    if Length(Valores) > 6 then
-    begin
-      Idx := StrToIntDef(Valores[6], 0);
-      if (Idx >= 0) and (Idx < FFormato.Items.Count) then
-        FFormato.ItemIndex := Idx;
-    end;
-    if (Length(Valores) > 7) and (StrToIntDef(Valores[7], 0) > 0) then
-      FLargura.Value := StrToIntDef(Valores[7], FLargura.Value);
-    if (Length(Valores) > 8) and (StrToIntDef(Valores[8], 0) > 0) then
-      FAltura.Value := StrToIntDef(Valores[8], FAltura.Value);
-    if (Length(Valores) > 9) and (Trim(Valores[9]) <> '') and FileExists(Valores[9]) then
-    begin
-      FImagem.LoadFromFile(Valores[9]);
-      FCaminhoImagem := Valores[9];
-    end
-    else
-    begin
-      FImagem.Clear;
-      FCaminhoImagem := '';
-    end;
-    if Length(Valores) > 10 then AplicarFundoValor(Valores[10])
-    else AplicarFundoValor('');
-  finally
-    FAtualizando := False;
-  end;
-  Atualizar(Self);
-end;
-
-procedure TfrmQRMidia.ObterValoresBanco(out Valores: TStringArray);
-begin
-  SetLength(Valores, 11);
-  Valores[0] := IntToStr(FFinalidade.ItemIndex);
-  Valores[1] := Trim(FLink.Text);
-  Valores[2] := Trim(FTitulo.Text);
-  Valores[3] := Trim(FTexto.Text);
-  Valores[4] := Trim(FChamada.Text);
-  Valores[5] := FTopoValor;
-  Valores[6] := IntToStr(FFormato.ItemIndex);
-  Valores[7] := IntToStr(FLargura.Value);
-  Valores[8] := IntToStr(FAltura.Value);
-  Valores[9] := FCaminhoImagem;
-  Valores[10] := FFundoValor;
-end;
-
 procedure TfrmQRMidia.AbrirLink(Sender: TObject);
 var
   S: string;
 begin
+  if WifiAtivo then Exit;
   Validar;
   if FErro <> '' then
   begin
     ShowMessage(FErro);
     Exit;
   end;
-  S := Trim(FLink.Text);
+  S := ConteudoQR;
   if (Pos('http://', LowerCase(S)) = 1) or (Pos('https://', LowerCase(S)) = 1) then
     OpenURL(S)
   else
@@ -797,7 +925,7 @@ begin
   try
     D.Filter := 'Imagem PNG|*.png';
     D.DefaultExt := 'png';
-    D.FileName := 'manual-qrcode.png';
+    if WifiAtivo then D.FileName := 'wifi.png' else D.FileName := 'manual-qrcode.png';
     D.Options := D.Options + [ofOverwritePrompt];
     if D.Execute then
     begin
@@ -818,14 +946,14 @@ end;
 procedure TfrmQRMidia.RelatorioNeedData(Sender: TObject; var MoreData: Boolean);
 begin
   Inc(FIndiceRel);
-  MoreData := Assigned(FPaginasRel) and (FIndiceRel < FPaginasRel.Count);
+  MoreData := FIndiceRel = 0;
 end;
 
 procedure TfrmQRMidia.BandaBeforePrint(Sender: TObject; var PrintIt: Boolean);
 begin
-  PrintIt := (FIndiceRel >= 0) and (FIndiceRel < FPaginasRel.Count);
+  PrintIt := FIndiceRel = 0;
   if PrintIt then
-    FImagemRel.Picture.Assign(TBitmap(FPaginasRel[FIndiceRel]));
+    FImagemRel.Picture.Assign(FPreview.Picture.Bitmap);
 end;
 
 { Impressão pelo Windows no formato relatório (FortesReport), igual ao
@@ -838,7 +966,7 @@ var
   Banda: TRLBand;
   W, H: Integer;
 begin
-  if (FPaginasRel = nil) or (FPaginasRel.Count = 0) then Exit;
+  if FPreview.Picture.Bitmap.Empty then Exit;
   W := FLargura.Value;
   H := FAltura.Value;
   R := TRLReport.Create(Self);
@@ -884,66 +1012,10 @@ begin
   end;
 end;
 
-procedure TfrmQRMidia.ExecutarWizardQR(const OpcaoPapel: TOpcaoPapelWizard;
-  Modo: TModoImpressaoWizard; Repeticoes: Integer;
-  const Registros: TListaLinhasTabela; ApenasPrevia: Boolean);
-var
-  I, Qtd: Integer;
-  Itens: TListaLinhasTabela;
-  B: TBitmap;
-begin
-  if Modo = miwUmRegistroNVezes then
-  begin
-    Qtd := Max(1, Repeticoes);
-    SetLength(Itens, Qtd);
-    for I := 0 to Qtd - 1 do Itens[I] := Registros[0];
-  end
-  else
-    Itens := Registros;
-
-  if Length(Itens) = 0 then Exit;
-
-  { Renderiza cada etiqueta igual à prévia (fundo, imagem, título, texto,
-    QR Code e chamada) e entrega as páginas ao relatório. }
-  FPaginasRel := TList.Create;
-  try
-    for I := 0 to High(Itens) do
-    begin
-      CarregarValoresBanco(Itens[I].Valores);
-      if FErro <> '' then
-        raise Exception.Create(FErro);
-      B := TBitmap.Create;
-      FPaginasRel.Add(B);
-      B.Assign(FPreview.Picture.Bitmap);
-    end;
-    ImprimirRelatorio(ApenasPrevia);
-  finally
-    for I := 0 to FPaginasRel.Count - 1 do
-      TBitmap(FPaginasRel[I]).Free;
-    FreeAndNil(FPaginasRel);
-  end;
-end;
-
 procedure TfrmQRMidia.Imprimir(Sender: TObject);
-var
-  Opcoes: TOpcoesPapelWizard;
-  ValoresAtuais: TStringArray;
-  Wiz: TfrmWizardImpressao;
 begin
-  SetLength(Opcoes, 1);
-  Opcoes[0].Codigo := 'qr_midia';
-  Opcoes[0].Descricao := Format('QR Code (%d x %d mm)', [FLargura.Value, FAltura.Value]);
-  Opcoes[0].ChaveFinalidade := 'qr_midia';
-  ObterValoresBanco(ValoresAtuais);
-  Wiz := TfrmWizardImpressao.CreateWizard(Self, 'qr_midia', Opcoes, 0, ValoresAtuais, 1);
-  try
-    Wiz.OnExecutarImpressao := @ExecutarWizardQR;
-    Wiz.ShowModal;
-  finally
-    Wiz.Free;
-  end;
-  if Assigned(FPainelBanco) then
-    FPainelBanco.AtualizarLista;
+  Atualizar(Self);
+  if FErro = '' then ImprimirRelatorio(True);
 end;
 
 end.

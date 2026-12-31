@@ -4,7 +4,7 @@ program testar_inicio;
 
 uses
   Interfaces, Forms, Classes, SysUtils, Graphics, Controls, StdCtrls,
-  ExtCtrls, inicio, qrmidia, enviosarquivo, zipper, mercadolivre,
+  ExtCtrls, inicio, certificado, imagemia, base64, pix, qrmidia, enviosarquivo, zipper, mercadolivre,
   ZConnection, tabelafinalidade, crudfinalidade, wizardimpressao, etiquetasnovas,
   sobre, uIdioma;
 
@@ -56,7 +56,10 @@ begin
         if (D.Components[J] is TCartaoInicio) then
         begin
           C := TCartaoInicio(D.Components[J]);
-          if not C.Impressora then Inc(N);
+          if not C.Impressora then begin
+            if C.Tag=1005 then Check(I=3,'Certificado exclusivo A4');
+            Inc(N);
+          end;
         end;
       Check(N >= 15, 'Catálogo completo da impressora ' + IntToStr(I));
     end;
@@ -75,10 +78,161 @@ begin
       if D.Components[J] is TCartaoInicio then
       begin
         C := TCartaoInicio(D.Components[J]);
-        if not C.Impressora and C.Visible then Inc(N);
+        if not C.Impressora and C.Visible then
+        begin
+          Check((C.Tag=1000) or (C.Tag=1007), 'Busca encontra somente QR e Pix');
+          Inc(N);
+        end;
       end;
-    Check(N = 1, 'Busca sem diferenciar maiúsculas e minúsculas');
+    Check(N = 2, 'Busca sem diferenciar maiúsculas e minúsculas');
   finally F.Free; end;
+end;
+
+procedure TestarCertificados;
+var Conn: TZConnection; Lista: specialize TArray<TCertLoteItem>;
+    I,J: Integer; Verso: Boolean;
+begin
+  Conn:=TZConnection.Create(nil);
+  try
+    Conn.Protocol:='sqlite';
+    Conn.Database:=':memory:';
+    {$ifdef windows}
+    Conn.LibraryLocation:=ExpandFileName(ExtractFilePath(ParamStr(0))+'../src/sqlite3.dll');
+    {$endif}
+    Conn.Connect;
+    Conn.ExecuteDirect('CREATE TABLE certificados_lote(id INTEGER, certificado_id INTEGER, marcado INTEGER, nome TEXT, documento TEXT, curso TEXT, carga_horaria TEXT, data_conclusao TEXT, hash_sha256 TEXT, url_validacao TEXT, dtcad TEXT)');
+    Conn.ExecuteDirect('INSERT INTO certificados_lote(id,certificado_id,marcado,nome) VALUES(2,1,0,''B''),(1,1,1,''A''),(3,2,1,''C'')');
+    Lista:=LerLoteCertificado(Conn,1);
+    Check((Length(Lista)=2) and (Lista[0].Nome='A') and Lista[0].Marcado and not Lista[1].Marcado,'Lote SQLite por modelo e ordem');
+    for I:=0 to 3 do
+    begin
+      MapearPaginaA4(0,2,I,J,Verso);
+      Check((J=I div 2) and (Verso=Odd(I)),'Ordem intercalada');
+      MapearPaginaA4(1,2,I,J,Verso);
+      Check((J=I mod 2) and (Verso=(I>=2)),'Ordem separada');
+    end;
+    MapearPaginaA4(2,2,1,J,Verso);
+    Check((J=1) and not Verso,'Somente frente A4');
+    MapearPaginaA4(3,2,1,J,Verso);
+    Check((J=1) and Verso,'Somente verso A4');
+  finally Conn.Free end;
+end;
+
+procedure TestarProvedores;
+var P,M: TStringList; I: Integer;
+begin
+  P:=TStringList.Create;
+  M:=TStringList.Create;
+  try
+    {$ifdef windows}
+    Check(SalvarRetornoIA('{"data":[{"b64_json":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="}]}',
+      Saida+'ia-resposta.png'),'Decodifica imagem da resposta IA');
+    Check(not SalvarRetornoIA('{"data":[]}',Saida+'ia-invalida.png'),'Recusa resposta vazia');
+    {$endif}
+    ProvedoresImagem(P);
+    Check((P.Count>=10) and (P.IndexOf('LocalAI')>=0) and (P.IndexOf('vLLM-Omni')>=0),'Catálogo de imagem');
+    for I:=0 to P.Count-1 do
+    begin
+      ModelosImagem(P[I],M);
+      Check(ProvedorValido(P[I]) and (M.Count>0),'Modelos de '+P[I]);
+    end;
+    Check(not ProvedorValido('inexistente'),'Bloqueia provedor desconhecido');
+  finally M.Free; P.Free end;
+end;
+
+procedure TestarPagamento;
+const K = '123e4567-e12b-12d1-a456-426655440000';
+var F: TfrmPIX; Gerar, Imprimir: TButton; Codigo, Valor: TEdit; Livre: TCheckBox;
+    P: TImage; S: string; I: Integer;
+begin
+  F := TfrmPIX.Create(nil);
+  try
+    F.CarregarPerfil(Saida + 'pix-teste.ini');
+    F.Show;
+    Gerar := TButton(F.FindComponent('GerarPix'));
+    Imprimir := TButton(F.FindComponent('ImprimirPix'));
+    Codigo := TEdit(F.FindComponent('CodigoPix'));
+    Valor := TEdit(F.FindComponent('ValorPixBR'));
+    Livre := TCheckBox(F.FindComponent('ValorLivre'));
+    P := TImage(F.FindComponent('PreviaPix'));
+    for I := 0 to 2 do begin
+      F.SelecionarPapel(I);
+      Check(TComboBox(F.FindComponent('PapelPix')).ItemIndex=I,'Papel Pix '+IntToStr(I));
+    end;
+    TEdit(F.FindComponent('ChavePix')).Text := K;
+    TEdit(F.FindComponent('RecebedorPix')).Text := 'Fulano de Tal';
+    TEdit(F.FindComponent('CidadePix')).Text := 'BRASILIA';
+    Gerar.Click;
+    Check(not Imprimir.Enabled, 'Exige valor no modo fixo');
+    Valor.Text := '26,90';
+    Gerar.Click;
+    S := Codigo.Text;
+    Check(Imprimir.Enabled and (Pos('540526.905802BR',S)>0), 'Pix fixo');
+    SalvarImagem(P.Picture.Bitmap,'pix-fixo');
+    Livre.Checked := True;
+    Check(not Imprimir.Enabled and (Codigo.Text=''), 'Descarta Pix anterior');
+    Gerar.Click;
+    Check(Imprimir.Enabled and (Pos('63041D3D',Codigo.Text)>0), 'Pix livre do manual BCB');
+    SalvarImagem(P.Picture.Bitmap,'pix-livre');
+    Codigo.Text := S+'1'; Gerar.Click;
+    Check(not Imprimir.Enabled, 'Bloqueia CRC incorreto');
+    Codigo.Text := S; Gerar.Click;
+    Check(Imprimir.Enabled and not Livre.Checked and (Valor.Text='26,90'), 'Importa Pix');
+  finally F.Free end;
+end;
+
+procedure TestarWifi;
+var F: TfrmQRMidia; C: TComboBox; Rede, Senha: TEdit; Tel, Detalhe, Link: TEdit; Contato: TCheckBox;
+  P: TImage; Btn: TButton; I: Integer;
+begin
+  F := TfrmQRMidia.CreateParaImpressora(nil, 0);
+  try
+    F.Show;
+    C := TComboBox(F.FindComponent('FinalidadeQR'));
+    Check(F.FindComponent('BancoQR') = nil, 'Editor sem listagem');
+    Rede := TEdit(F.FindComponent('RedeWifi'));
+    Senha := TEdit(F.FindComponent('SenhaWifi'));
+    P := TImage(F.FindComponent('PreviaEtiqueta'));
+    Btn := nil;
+    for I := 0 to F.ComponentCount-1 do
+      if (F.Components[I] is TButton) and (TButton(F.Components[I]).Caption = 'Salvar imagem PNG') then
+        Btn := TButton(F.Components[I]);
+    C.ItemIndex := 4;
+    C.OnChange(C);
+    Check(Rede.Visible and Senha.Visible, 'Wi-Fi sem banco');
+    Rede.Text := 'MinhaRede';
+    Check(not Btn.Enabled and (Senha.PasswordChar <> #0), 'Senha obrigatória e mascarada');
+    Senha.Text := '12345678';
+    Check(Btn.Enabled, 'Wi-Fi pronto');
+    SalvarImagem(P.Picture.Bitmap, 'wifi-padrao');
+    Rede.Text := 'Loja;A:B';
+    Senha.Text := 'a,b\c"d ';
+    SalvarImagem(P.Picture.Bitmap, 'wifi-especial');
+    C.ItemIndex := 0;
+    C.OnChange(C);
+    Tel := TEdit(F.FindComponent('TelefoneWhatsApp'));
+    Detalhe := TEdit(F.FindComponent('DetalheWhatsApp'));
+    Contato := TCheckBox(F.FindComponent('SalvarContato'));
+    Link := TEdit(F.FindComponent('LinkConteudo'));
+    C.ItemIndex := 5; C.OnChange(C);
+    Tel.Text := '123';
+    Check(not Btn.Enabled, 'Telefone incompleto');
+    Tel.Text := '(16) 99999-0000';
+    Detalhe.Text := 'Olá & oi';
+    Check(Btn.Enabled, 'WhatsApp válido');
+    SalvarImagem(P.Picture.Bitmap, 'whats');
+    Contato.Checked := True;
+    Detalhe.Text := 'Loja ABC';
+    Check(Btn.Enabled, 'vCard válido');
+    SalvarImagem(P.Picture.Bitmap, 'contato');
+    C.ItemIndex := 6; C.OnChange(C);
+    Link.Text := 'javascript:teste';
+    Check(not Btn.Enabled, 'Bloqueia URL inválida');
+    Link.Text := 'https://example.com/avaliar?id=123';
+    Check(Btn.Enabled, 'Link de avaliação');
+    SalvarImagem(P.Picture.Bitmap, 'avaliacao');
+    Check((Senha.Text = '') and not Senha.Visible, 'Limpeza ao sair do Wi-Fi');
+  finally F.Free end;
 end;
 
 procedure TestarQR;
@@ -383,9 +537,20 @@ begin
   Log := TStringList.Create;
   try
     try
+      if ParamStr(1) = '--teste-ia-local' then
+      begin
+        Check(GerarArquivoIA('LocalAI','stablediffusion',
+          'http://127.0.0.1:'+IntToStr(StrToInt(ParamStr(2)))+'/v1/images/generations',
+          '','standard','teste local',Saida+'ia-local.png',512,512),'Imagem de teste');
+        Exit;
+      end;
       TestarImportacao;
       TestarInicio;
       TestarSobre;
+      TestarCertificados;
+      TestarProvedores;
+      TestarPagamento;
+      TestarWifi;
       TestarQR;
       TestarJanelaEnvios;
       TestarBancoETelas;

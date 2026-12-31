@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
                         continue
                     z.write(p, name + "/" + rel)
     for arch in ("amd64", "arm64", "armhf"):
-        out = Path(f"etiquetas_0.41_linux_{arch}.pyz")
+        out = Path(f"etiquetas_0142_linux_{arch}.pyz")
         shutil.copyfile(payload, out)
         with ZipFile(out, "a") as z:
             z.writestr("arch", arch)

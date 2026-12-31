@@ -43,6 +43,7 @@ type
     ImagemAltura: Integer;
   end;
 
+  TGerarPaginaA4 = function(Indice: Integer): TBitmap of object;
   TListaTokens = array of TTokenHtml;
 
 function SubstituirTagsNota(const HtmlModelo: string; const Modelo: TModeloNota;
@@ -52,6 +53,9 @@ function RenderizarHtmlPaginas(const Html: string; LarguraPx, AlturaPx, MargemPx
   FonteBasePx: Integer = 16): TFPList;
 
 procedure LiberarPaginasBitmap(Paginas: TFPList);
+
+procedure ImprimirLoteA4(AOwner: TComponent; Total: Integer; Gerar: TGerarPaginaA4;
+  const Titulo: string; Previa, Paisagem: Boolean);
 
 procedure ImprimirPaginasFortes(AOwner: TComponent; Paginas: TFPList;
   const TituloRelatorio: string; SomentePrevia: Boolean; Paisagem: Boolean = False);
@@ -65,7 +69,8 @@ type
   TImpressorHtml = class(TComponent)
   private
     FPaginas: TFPList;
-    FIndice: Integer;
+    FIndice, FTotal: Integer;
+    FGerar: TGerarPaginaA4;
     FImagemRel: TRLImage;
     procedure RelatorioNeedData(Sender: TObject; var MoreData: Boolean);
     procedure BandaBeforePrint(Sender: TObject; var PrintIt: Boolean);
@@ -842,14 +847,33 @@ end;
 procedure TImpressorHtml.RelatorioNeedData(Sender: TObject; var MoreData: Boolean);
 begin
   Inc(FIndice);
-  MoreData := Assigned(FPaginas) and (FIndice < FPaginas.Count);
+  MoreData := FIndice < FTotal;
 end;
 
 procedure TImpressorHtml.BandaBeforePrint(Sender: TObject; var PrintIt: Boolean);
+var B: TBitmap;
 begin
-  PrintIt := (FIndice >= 0) and (FIndice < FPaginas.Count);
-  if PrintIt then
-    FImagemRel.Picture.Assign(TBitmap(FPaginas[FIndice]));
+  PrintIt := (FIndice >= 0) and (FIndice < FTotal);
+  if not PrintIt then Exit;
+  if Assigned(FGerar) then
+  begin
+    B := FGerar(FIndice);
+    try FImagemRel.Picture.Assign(B) finally B.Free end;
+  end
+  else FImagemRel.Picture.Assign(TBitmap(FPaginas[FIndice]));
+end;
+
+procedure ImprimirLoteA4(AOwner: TComponent; Total: Integer; Gerar: TGerarPaginaA4;
+  const Titulo: string; Previa, Paisagem: Boolean);
+var Imp: TImpressorHtml;
+begin
+  if (Total <= 0) or not Assigned(Gerar) then Exit;
+  Imp := TImpressorHtml.Create(AOwner);
+  try
+    Imp.FTotal := Total;
+    Imp.FGerar := Gerar;
+    Imp.Executar(nil, Titulo, Previa, Paisagem);
+  finally Imp.Free end;
 end;
 
 procedure TImpressorHtml.Executar(Paginas: TFPList; const Titulo: string; SomentePrevia, Paisagem: Boolean);
@@ -858,9 +882,8 @@ var
   Banda: TRLBand;
   LargMM, AltMM: Integer;
 begin
-  if (not Assigned(Paginas)) or (Paginas.Count = 0) then
-    Exit;
-
+  if Assigned(Paginas) then FTotal := Paginas.Count;
+  if FTotal <= 0 then Exit;
   FPaginas := Paginas;
   FIndice := -1;
 

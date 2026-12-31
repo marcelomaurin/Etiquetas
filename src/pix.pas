@@ -1,246 +1,247 @@
 unit pix;
 
-{$mode ObjFPC}{$H+}
+{$mode objfpc}{$H+}{$codepage utf8}
 
 interface
 
-uses
-  Classes, SysUtils, Math, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls,
-  Printers, PrintersDlgs, ubarcodes, LCLIntf, LCLType, tabelafinalidade, crudfinalidade, wizardimpressao;
+uses Classes, SysUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls;
 
 type
-  { TfrmPIX }
   TfrmPIX = class(TForm)
-    BarcodeQR1: TBarcodeQR;
-    Button1: TButton;
-    edStringPIX: TEdit;
-    imgpix: TImage;
-    Label1: TLabel;
-    procedure edStringPIXChange(Sender: TObject);
-    procedure Button1Click(Sender: TObject);
-    procedure FormShow(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
   private
-    { Private declarations }
-    FPainelBanco: TPainelBancoFinalidade;
-    procedure ExecutarWizardPIX(const OpcaoPapel: TOpcaoPapelWizard;
-      Modo: TModoImpressaoWizard; Repeticoes: Integer;
-      const Registros: TListaLinhasTabela; ApenasPrevia: Boolean);
-    procedure CarregarValoresBanco(const Valores: array of string);
-    procedure ObterValoresBanco(out Valores: TStringArray);
+    Chave, Valor, Nome, Cidade: TEdit;
+    Imagem: TImage;
+    Livre, Lembrar: TCheckBox;
+    Saida: TComboBox;
+    CodigoPix: TEdit;
+    Alterando: Boolean;
+    Aviso, Perfil: TLabel;
+    Copiar, Imprimir, Editar: TButton;
+    Payload, Arquivo: string;
+    procedure EditarCodigo(Sender: TObject);
+    procedure TrocarValor(Sender: TObject);
+    procedure Invalidar(Sender: TObject);
+    procedure Configurar(Sender: TObject);
+    procedure Gerar(Sender: TObject);
+    procedure Executar(Sender: TObject);
   public
-    { Public declarations }
-    function CalcCRC16(const s: AnsiString): string;
-    procedure ImprimirImagem;
+    procedure SelecionarPapel(Tipo: Integer);
+    procedure CarregarPerfil(const Caminho: string);
   end;
 
-var
-  frmPIX: TfrmPIX;
+var frmPIX: TfrmPIX;
 
 implementation
 
+uses IniFiles, Dialogs, Clipbrd, pixpos58, pixbrcode;
 {$R *.lfm}
 
-{======================================================================
- Função: CalcCRC16
- Descrição: Calcula o CRC16/CCITT-FALSE para uma string (payload)
-======================================================================}
-function TfrmPIX.CalcCRC16(const s: AnsiString): string;
-var
-  i, j: Integer;
-  crc: Word;
-begin
-  crc := $FFFF;
-  for i := 1 to Length(s) do
+procedure TfrmPIX.FormCreate(Sender: TObject);
+  function Rotulo(const S: string; Y: Integer): TLabel;
   begin
-    crc := crc xor (Ord(s[i]) shl 8);
-    for j := 1 to 8 do
-    begin
-      if (crc and $8000) <> 0 then
-        crc := (crc shl 1) xor $1021
-      else
-        crc := crc shl 1;
+    Result := TLabel.Create(Self);
+    Result.Parent := Self;
+    Result.AutoSize := False;
+    Result.WordWrap := True;
+    Result.SetBounds(20,Y,340,40);
+    Result.Caption := S;
+  end;
+  function Campo(const Id, S: string; Y: Integer): TEdit;
+  begin
+    Result := TEdit.Create(Self);
+    Result.Parent := Self;
+    Result.Name := Id;
+    Result.TextHint := S;
+    Result.AccessibleName := S;
+    Result.SetBounds(20,Y,340,30);
+    Result.OnChange := @Invalidar;
+  end;
+  function Botao(const S: string; X,Y,W: Integer; Evento: TNotifyEvent): TButton;
+  begin
+    Result := TButton.Create(Self);
+    Result.Parent := Self;
+    Result.Caption := S;
+    Result.SetBounds(X,Y,W,36);
+    Result.OnClick := Evento;
+  end;
+begin
+  Rotulo('Chave Pix',16);
+  Chave := Campo('ChavePix','CPF/CNPJ, +55, e-mail ou chave aleatória',40);
+  Rotulo('Valor (R$)',82);
+  Livre := TCheckBox.Create(Self);
+  Livre.Parent := Self;
+  Livre.Name := 'ValorLivre';
+  Livre.Caption := 'Cliente digita o valor';
+  Livre.SetBounds(135,78,220,24);
+  Livre.OnChange := @TrocarValor;
+  Valor := Campo('ValorPixBR','Exemplo 26,90',106);
+  Perfil := Rotulo('',158);
+  Nome := Campo('RecebedorPix','Nome sem acentos (até 25 caracteres)',188);
+  Cidade := Campo('CidadePix','Cidade sem acentos (até 15 caracteres)',226);
+  Editar := Botao('Alterar recebedor',20,266,340,@Configurar);
+  Lembrar := TCheckBox.Create(Self);
+  Lembrar.Parent := Self;
+  Lembrar.SetBounds(20,266,340,32);
+  Lembrar.Caption := 'Lembrar nome e cidade neste computador';
+  Saida := TComboBox.Create(Self);
+  Saida.Parent := Self;
+  Saida.Name := 'PapelPix';
+  Saida.Style := csDropDownList;
+  Saida.SetBounds(20,422,340,30);
+  Saida.Items.AddStrings(['Ribbon / etiqueta (driver)', 'POS-80 (driver)', 'POS-58 (driver)', 'Folha A4 (driver)']);
+  {$ifdef windows}Saida.Items.Add('POS-58 USB direta (0416:5011)');{$endif}
+  Saida.ItemIndex := 0;
+  Rotulo('Pix Copia e Cola editável. Para importar, cole o código e clique em Gerar QR Code.',524).Width := 740;
+  CodigoPix := Campo('CodigoPix','Cole aqui um Pix estático ou use os campos acima',551);
+  CodigoPix.Width := 742;
+  CodigoPix.OnChange := @EditarCodigo;
+  Botao('Gerar QR Code',20,318,340,@Gerar).Name := 'GerarPix';
+  Copiar := Botao('Copiar Pix',20,366,160,@Executar);
+  Imprimir := Botao('Imprimir',190,366,170,@Executar);
+  Imprimir.Name := 'ImprimirPix';
+  Aviso := Rotulo('',462);
+  Aviso.Height := 60;
+  Imagem := TImage.Create(Self);
+  Imagem.Parent := Self;
+  Imagem.Name := 'PreviaPix';
+  Imagem.SetBounds(382,12,384,500);
+  CarregarPerfil(GetAppConfigDir(False) + 'recebedor-pix.ini');
+end;
+
+procedure TfrmPIX.SelecionarPapel(Tipo: Integer);
+begin
+  if Tipo in [0..3] then Saida.ItemIndex := Tipo;
+end;
+
+procedure TfrmPIX.EditarCodigo(Sender: TObject);
+begin
+  if Alterando then Exit;
+  Invalidar(CodigoPix);
+  if CodigoPix.Text <> '' then
+    Aviso.Caption := 'Clique em Gerar QR Code para validar e conferir os dados do código colado.';
+end;
+
+procedure TfrmPIX.TrocarValor(Sender: TObject);
+begin
+  Valor.Enabled := not Livre.Checked;
+  if Livre.Checked then Valor.Clear;
+  Invalidar(Sender);
+end;
+
+procedure TfrmPIX.CarregarPerfil(const Caminho: string);
+var Ini: TMemIniFile;
+begin
+  Arquivo := Caminho;
+  Ini := TMemIniFile.Create(Arquivo);
+  try
+    Nome.Text := Ini.ReadString('Pix','Nome','');
+    Cidade.Text := Ini.ReadString('Pix','Cidade','');
+  finally Ini.Free end;
+  Invalidar(nil);
+  if (Nome.Text = '') or (Cidade.Text = '') then Configurar(nil)
+  else begin
+    Lembrar.Visible := False;
+    Nome.Visible := False;
+    Cidade.Visible := False;
+    Perfil.Caption := Nome.Text + ' / ' + Cidade.Text;
+    Editar.Visible := True;
+  end;
+end;
+
+procedure TfrmPIX.Configurar(Sender: TObject);
+begin
+  Invalidar(nil);
+  Perfil.Caption := 'Dados do recebedor';
+  Lembrar.Visible := True;
+  Nome.Visible := True;
+  Cidade.Visible := True;
+  Editar.Visible := False;
+end;
+
+procedure TfrmPIX.Invalidar(Sender: TObject);
+begin
+  if Alterando then Exit;
+  if Sender <> CodigoPix then begin
+    Alterando := True;
+    try CodigoPix.Clear finally Alterando := False end;
+  end;
+  Payload := '';
+  Imagem.Picture.Clear;
+  Imprimir.Enabled := False;
+  Copiar.Enabled := False;
+  Aviso.Caption := 'Telefone com +55 e DDD. CPF ou CNPJ apenas com dígitos. Confira o destinatário no aplicativo do banco.';
+end;
+
+procedure TfrmPIX.Gerar(Sender: TObject);
+var B: TBitmap; Ini: TMemIniFile; Codigo, K, N, C, V: string; Importado: Boolean;
+begin
+  Invalidar(CodigoPix);
+  try
+    Codigo := Trim(CodigoPix.Text);
+    Importado := Codigo <> '';
+    if Importado then
+      LerPixEstatico(Codigo,K,N,C,V)
+    else begin
+      K := Trim(Chave.Text);
+      N := Trim(Nome.Text);
+      C := Trim(Cidade.Text);
+      if Livre.Checked then V := '' else V := ValorPix(Valor.Text);
+      Codigo := PixEstaticoBR(K,N,C,V,'');
     end;
-  end;
-  crc := crc and $FFFF;
-  Result := UpperCase(IntToHex(crc, 4));
-end;
-
-{======================================================================
- Procedimento: ImprimirImagem
- Descrição: Captura a área visível do componente imgpix (fundo e QR Code)
-            e envia a imagem capturada para a impressora padrão.
-======================================================================}
-procedure TfrmPIX.ImprimirImagem;
-var
-  bmp: TBitmap;
-  QRRect: TRect;
-begin
-  bmp := TBitmap.Create;
-  try
-    bmp.SetSize(imgpix.Width, imgpix.Height);
-    bmp.Canvas.Brush.Color := clWhite;
-    bmp.Canvas.FillRect(0, 0, bmp.Width, bmp.Height);
-    if Assigned(imgpix.Picture) and Assigned(imgpix.Picture.Graphic) and (not imgpix.Picture.Graphic.Empty) then
-      bmp.Canvas.StretchDraw(Rect(0, 0, bmp.Width, bmp.Height), imgpix.Picture.Graphic);
-
-    QRRect := Rect(BarcodeQR1.Left - imgpix.Left,
-                   BarcodeQR1.Top - imgpix.Top,
-                   BarcodeQR1.Left - imgpix.Left + BarcodeQR1.Width,
-                   BarcodeQR1.Top - imgpix.Top + BarcodeQR1.Height);
-    BarcodeQR1.PaintOnCanvas(bmp.Canvas, QRRect);
-
-    Printer.BeginDoc;
+    B := DesenharPix('PAGAMENTO',V,N,Codigo);
     try
-      Printer.Canvas.Draw(0, 0, bmp);
-    finally
-      Printer.EndDoc;
-    end;
-  finally
-    bmp.Free;
-  end;
-end;
-
-{======================================================================
- Evento: edStringPIXChange
- Descrição: Atualiza o QR Code com base no texto digitado e realiza a
-            impressão (print screen) da área do imgpix.
-======================================================================}
-procedure TfrmPIX.edStringPIXChange(Sender: TObject);
-begin
-  // Atualiza o QR Code com o texto informado
-  BarcodeQR1.Text := edStringPIX.Text;
-
-
-end;
-
-{======================================================================
- Evento: Button1Click
- Descrição: Permite disparar a impressão manualmente, se necessário.
-======================================================================}
-procedure TfrmPIX.ExecutarWizardPIX(const OpcaoPapel: TOpcaoPapelWizard;
-  Modo: TModoImpressaoWizard; Repeticoes: Integer;
-  const Registros: TListaLinhasTabela; ApenasPrevia: Boolean);
-var
-  Itens: TListaLinhasTabela;
-  I, Qtd: Integer;
-  Dlg: TPrintDialog;
-  bmp: TBitmap;
-  QRRect: TRect;
-begin
-  if Modo = miwUmRegistroNVezes then
-  begin
-    Qtd := Max(1, Repeticoes);
-    SetLength(Itens, Qtd);
-    for I := 0 to Qtd - 1 do Itens[I] := Registros[0];
-  end
-  else
-    Itens := Registros;
-
-  if Length(Itens) = 0 then Exit;
-
-  if ApenasPrevia then
-  begin
-    CarregarValoresBanco(Itens[0].Valores);
-    ShowMessage('Prévia do QR Code PIX atualizada na janela.');
-    Exit;
-  end;
-
-  Dlg := TPrintDialog.Create(Self);
-  try
-    if not Dlg.Execute then Exit;
-  finally
-    Dlg.Free;
-  end;
-
-  bmp := TBitmap.Create;
-  try
-    bmp.SetSize(imgpix.Width, imgpix.Height);
-    QRRect := Rect(BarcodeQR1.Left - imgpix.Left,
-                   BarcodeQR1.Top - imgpix.Top,
-                   BarcodeQR1.Left - imgpix.Left + BarcodeQR1.Width,
-                   BarcodeQR1.Top - imgpix.Top + BarcodeQR1.Height);
-    Printer.Title := 'QR Code PIX';
-    Printer.BeginDoc;
-    try
-      for I := 0 to High(Itens) do
+      if not Importado and Nome.Visible and Lembrar.Checked then
       begin
-        CarregarValoresBanco(Itens[I].Valores);
-        bmp.Canvas.Brush.Color := clWhite;
-        bmp.Canvas.FillRect(0, 0, bmp.Width, bmp.Height);
-        if Assigned(imgpix.Picture) and Assigned(imgpix.Picture.Graphic) and (not imgpix.Picture.Graphic.Empty) then
-          bmp.Canvas.StretchDraw(Rect(0, 0, bmp.Width, bmp.Height), imgpix.Picture.Graphic);
-        BarcodeQR1.PaintOnCanvas(bmp.Canvas, QRRect);
-        if I > 0 then
-          Printer.NewPage;
-        Printer.Canvas.Draw(0, 0, bmp);
+        if not ForceDirectories(ExtractFileDir(Arquivo)) then
+          raise Exception.Create('Não foi possível criar a pasta de configuração.');
+        Ini := TMemIniFile.Create(Arquivo);
+        try
+          Ini.WriteString('Pix','Nome',Trim(Nome.Text));
+          Ini.WriteString('Pix','Cidade',Trim(Cidade.Text));
+          Ini.UpdateFile;
+        finally Ini.Free end;
+        CarregarPerfil(Arquivo);
       end;
-      Printer.EndDoc;
-    except
-      Printer.Abort;
-      raise;
-    end;
-    ShowMessage(Format('%d etiqueta(s) PIX enviada(s) para impressão.', [Length(Itens)]));
-  finally
-    bmp.Free;
+      Alterando := True;
+      try
+        if Importado then begin
+          if (N <> Nome.Text) or (C <> Cidade.Text) then begin
+            Configurar(nil);
+            Lembrar.Checked := False;
+          end;
+          Nome.Text := N;
+          Cidade.Text := C;
+          Chave.Text := K;
+          Livre.Checked := V = '';
+          Valor.Text := StringReplace(V,'.',',',[]);
+        end;
+        CodigoPix.Text := Codigo;
+      finally Alterando := False end;
+      Imagem.Picture.Assign(B);
+      Payload := Codigo;
+      Copiar.Enabled := True;
+      Imprimir.Enabled := True;
+    finally B.Free end;
+  except
+    on E: Exception do begin Invalidar(CodigoPix); Aviso.Caption := E.Message end;
   end;
 end;
 
-procedure TfrmPIX.Button1Click(Sender: TObject);
-var
-  Opcoes: TOpcoesPapelWizard;
-  ValoresAtuais: TStringArray;
-  Wiz: TfrmWizardImpressao;
+procedure TfrmPIX.Executar(Sender: TObject);
+const Larguras: array[0..3] of Integer = (76,68,48,90);
+var Descricao: string;
 begin
-  SetLength(Opcoes, 1);
-  Opcoes[0].Codigo := 'pix';
-  Opcoes[0].Descricao := 'Etiqueta QR Code PIX';
-  Opcoes[0].ChaveFinalidade := 'pix';
-  ObterValoresBanco(ValoresAtuais);
-  Wiz := TfrmWizardImpressao.CreateWizard(Self, 'pix', Opcoes, 0, ValoresAtuais, 1);
-  try
-    Wiz.OnExecutarImpressao := @ExecutarWizardPIX;
-    Wiz.ShowModal;
-  finally
-    Wiz.Free;
-  end;
-  if Assigned(FPainelBanco) then
-    FPainelBanco.AtualizarLista;
+  if Payload = '' then Exit;
+  if Sender = Copiar then begin Clipboard.AsText := Payload; Exit end;
+  if Livre.Checked then Descricao := 'sem valor fixo'
+  else Descricao := 'de R$ ' + StringReplace(ValorPix(Valor.Text),'.',',',[]);
+  if MessageDlg('Imprimir Pix ' + Descricao + ' para a chave ' + Trim(Chave.Text) + '?',
+    mtConfirmation,[mbYes,mbNo],0) <> mrYes then Exit;
+  {$ifdef windows}
+  if Saida.ItemIndex = 4 then begin EnviarUSB58(Raster58(Imagem.Picture.Bitmap)); Exit end;
+  {$endif}
+  if Saida.ItemIndex in [0..3] then
+    ImprimirPixDriver(Imagem.Picture.Bitmap,Larguras[Saida.ItemIndex]);
 end;
-
-procedure TfrmPIX.FormShow(Sender: TObject);
-begin
-  if not Assigned(FPainelBanco) then
-  begin
-    ClientWidth := 540;
-    ClientHeight := 604;
-    FPainelBanco := TPainelBancoFinalidade.Create(Self);
-    FPainelBanco.Parent := Self;
-    FPainelBanco.SetBounds(16, 492, 508, 100);
-    FPainelBanco.OnCarregarValores := @CarregarValoresBanco;
-    FPainelBanco.OnObterValores := @ObterValoresBanco;
-    FPainelBanco.DefinirFinalidade('pix');
-  end
-  else
-    FPainelBanco.AtualizarLista;
-  // Atualiza o QR Code com o texto informado
-  BarcodeQR1.Text := edStringPIX.Text;
-end;
-
-procedure TfrmPIX.CarregarValoresBanco(const Valores: array of string);
-begin
-  if Length(Valores) > 1 then
-    edStringPIX.Text := Valores[1]
-  else if Length(Valores) > 0 then
-    edStringPIX.Text := Valores[0];
-  BarcodeQR1.Text := edStringPIX.Text;
-end;
-
-procedure TfrmPIX.ObterValoresBanco(out Valores: TStringArray);
-begin
-  SetLength(Valores, 2);
-  Valores[0] := Copy(Trim(edStringPIX.Text), 1, 40);
-  Valores[1] := Trim(edStringPIX.Text);
-end;
-
 end.
-

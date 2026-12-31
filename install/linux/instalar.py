@@ -8,7 +8,7 @@ import sys
 import tempfile
 import zipfile
 
-VERSION = "0.41"
+VERSION = "0142"
 PACKAGES = [
     "zeosdbo/packages/lazarus/" + name for name in
     ("zcore", "zparsesql", "zplain", "zdbc", "zcomponent", "zcomponentdesign")
